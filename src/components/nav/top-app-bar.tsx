@@ -9,8 +9,8 @@ import { useAuth } from "@/lib/hooks";
 import { useAuthStore } from "@/lib/auth-store";
 import { getApiBaseUrl } from "@/lib/api-client";
 import { useCartCount } from "@/lib/cart";
+import { useAuthModal } from "@/lib/auth-modal";
 import { trackRecentSearch } from "@/lib/history";
-import { cn } from "@/lib/utils";
 
 type Suggestion = {
   id: string;
@@ -28,6 +28,7 @@ export function TopAppBar() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const cartCount = useCartCount();
+  const openAuth = useAuthModal((s) => s.open);
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -104,10 +105,13 @@ export function TopAppBar() {
   }
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 w-full bg-bg font-sans">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full bg-bg font-sans"
+    >
       {/* 1. Top Announcement Bar */}
       <div className="bg-primary px-4 h-7 flex items-center justify-center text-center text-[10px] font-normal tracking-wide text-white md:text-[11px]">
-        Free shipping on orders over 200 AED · Authenticated in Dubai · New arrivals daily
+        Pre-loved fashion in the UAE · Protected payments · New arrivals daily
       </div>
 
       {/* 2. Main Navigation Bar */}
@@ -121,7 +125,10 @@ export function TopAppBar() {
         </Link>
 
         {/* Search Input Box */}
-        <div ref={wrapRef} className="relative flex-1 max-w-3xl mx-3 md:mx-6 hidden sm:block">
+        <div
+          ref={wrapRef}
+          className="relative flex-1 max-w-3xl mx-3 md:mx-6 hidden sm:block"
+        >
           <form onSubmit={onSearch} className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             <input
@@ -194,7 +201,7 @@ export function TopAppBar() {
           {/* Sell an item button */}
           <Link
             href="/sell"
-            className="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-surface hover:bg-primary/90 transition-colors shadow-sm"
+            className="inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-primary px-2 min-[400px]:px-3 text-xs font-medium text-surface hover:bg-primary/90 transition-colors shadow-sm"
           >
             Sell an item
           </Link>
@@ -222,12 +229,20 @@ export function TopAppBar() {
             </div>
           ) : (
             <div className="flex items-center gap-2.5 text-xs font-medium text-text">
-              <Link href="/login" className="hover:opacity-80">
+              <button
+                type="button"
+                onClick={() => openAuth("login")}
+                className="hover:opacity-80"
+              >
                 Sign in
-              </Link>
-              <Link href="/signup" className="underline underline-offset-4 hover:opacity-80">
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuth("signup")}
+                className="hidden underline underline-offset-4 hover:opacity-80 min-[400px]:block"
+              >
                 Sign up
-              </Link>
+              </button>
             </div>
           )}
 
@@ -238,13 +253,11 @@ export function TopAppBar() {
             aria-label="Bag"
           >
             <ShoppingBag className="h-4 w-4 stroke-[1.75]" />
-            <span
-              className={cn(
-                "absolute -top-0.5 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#9dc462] px-1 text-[9px] font-bold text-primary shadow-sm",
-              )}
-            >
-              {cartCount > 0 ? (cartCount > 9 ? "9+" : cartCount) : "2"}
-            </span>
+            {cartCount > 0 ? (
+              <span className="absolute -top-0.5 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-accent-soft px-1 text-[9px] font-bold text-primary shadow-sm">
+                {cartCount > 9 ? "9+" : cartCount}
+              </span>
+            ) : null}
           </Link>
         </div>
       </div>
@@ -302,4 +315,3 @@ export function TopAppBar() {
     </header>
   );
 }
-

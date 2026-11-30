@@ -47,14 +47,14 @@ export function Sheet({
       <button
         type="button"
         aria-label="Close sheet"
-        className="absolute inset-0 bg-text/40 animate-fade-in"
+        className="absolute inset-0 bg-[rgba(0,0,0,0.4)] animate-fade-in"
         onClick={onClose}
       />
       <div
         className={cn(
           "absolute z-10 flex flex-col bg-bg shadow-card",
           isBottom
-            ? "inset-x-0 bottom-0 max-h-[90vh] rounded-t-[20px] animate-sheet-up"
+            ? "inset-x-0 bottom-0 mx-auto max-h-[90vh] w-full max-w-xl rounded-t-[20px] animate-sheet-up"
             : "inset-y-0 right-0 h-full w-full max-w-md animate-sheet-right sm:rounded-l-card",
           className,
         )}

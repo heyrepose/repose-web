@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAuthModal } from "@/lib/auth-modal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, apiFetch, signOut } from "@/lib/api-client";
@@ -45,7 +46,9 @@ function Section({
   return (
     <section className="rounded-card border border-card-border bg-surface p-4 shadow-card">
       <h2 className="text-sm font-semibold">{title}</h2>
-      {description ? <p className="mt-1 text-xs text-muted">{description}</p> : null}
+      {description ? (
+        <p className="mt-1 text-xs text-muted">{description}</p>
+      ) : null}
       <div className="mt-4 flex flex-col gap-3">{children}</div>
     </section>
   );
@@ -66,24 +69,32 @@ function Badge({ ok, children }: { ok: boolean; children: ReactNode }) {
 
 function describeClient(userAgent?: string): string {
   if (!userAgent) return "Unknown device";
-  const browser =
-    /Edg\//.test(userAgent) ? "Edge"
-    : /Chrome\//.test(userAgent) ? "Chrome"
-    : /Firefox\//.test(userAgent) ? "Firefox"
-    : /Safari\//.test(userAgent) ? "Safari"
-    : "Browser";
-  const os =
-    /Windows/.test(userAgent) ? "Windows"
-    : /Android/.test(userAgent) ? "Android"
-    : /iPhone|iPad/.test(userAgent) ? "iOS"
-    : /Mac OS/.test(userAgent) ? "macOS"
-    : /Linux/.test(userAgent) ? "Linux"
-    : "";
+  const browser = /Edg\//.test(userAgent)
+    ? "Edge"
+    : /Chrome\//.test(userAgent)
+      ? "Chrome"
+      : /Firefox\//.test(userAgent)
+        ? "Firefox"
+        : /Safari\//.test(userAgent)
+          ? "Safari"
+          : "Browser";
+  const os = /Windows/.test(userAgent)
+    ? "Windows"
+    : /Android/.test(userAgent)
+      ? "Android"
+      : /iPhone|iPad/.test(userAgent)
+        ? "iOS"
+        : /Mac OS/.test(userAgent)
+          ? "macOS"
+          : /Linux/.test(userAgent)
+            ? "Linux"
+            : "";
   return os ? `${browser} on ${os}` : browser;
 }
 
 export default function SecurityPage() {
   const { toast } = useToast();
+  const openAuth = useAuthModal((s) => s.open);
   const qc = useQueryClient();
   const setSession = useAuthStore((s) => s.setSession);
 
@@ -98,7 +109,8 @@ export default function SecurityPage() {
   const [emailPassword, setEmailPassword] = useState("");
 
   const sendVerification = useMutation({
-    mutationFn: () => apiFetch("/auth/email/verify/request", { method: "POST" }),
+    mutationFn: () =>
+      apiFetch("/auth/email/verify/request", { method: "POST" }),
     onSuccess: () => toast("Verification email sent", "success"),
     onError: (e) => toast("Could not send the email", "error", e),
   });
@@ -142,7 +154,10 @@ export default function SecurityPage() {
     mutationFn: () =>
       apiFetch("/auth/phone/change/verify", {
         method: "POST",
-        body: JSON.stringify({ phone: newPhone.trim(), code: phoneCode.trim() }),
+        body: JSON.stringify({
+          phone: newPhone.trim(),
+          code: phoneCode.trim(),
+        }),
       }),
     onSuccess: () => {
       setPhoneStep("enter");
@@ -183,7 +198,8 @@ export default function SecurityPage() {
   });
 
   const revokeSession = useMutation({
-    mutationFn: (id: string) => apiFetch(`/auth/sessions/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) =>
+      apiFetch(`/auth/sessions/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["auth", "sessions"] });
       toast("Device signed out", "success");
@@ -279,7 +295,9 @@ export default function SecurityPage() {
 
       <Section title="Email">
         <div className="flex items-center justify-between gap-3">
-          <span className="truncate text-sm">{me?.email ?? "No email on this account"}</span>
+          <span className="truncate text-sm">
+            {me?.email ?? "No email on this account"}
+          </span>
           {me?.email ? (
             <Badge ok={Boolean(me.isEmailVerified)}>
               {me.isEmailVerified ? "Verified" : "Not verified"}
@@ -295,7 +313,10 @@ export default function SecurityPage() {
             Send verification email
           </Button>
         ) : null}
-        <form onSubmit={onSubmit(() => changeEmail.mutate())} className="flex flex-col gap-3">
+        <form
+          onSubmit={onSubmit(() => changeEmail.mutate())}
+          className="flex flex-col gap-3"
+        >
           <Input
             label={me?.email ? "New email" : "Add an email"}
             type="email"
@@ -324,15 +345,17 @@ export default function SecurityPage() {
             {me?.email ? "Change email" : "Add email"}
           </Button>
           <p className="text-xs text-muted">
-            We&apos;ll send a confirmation link to the new address. Nothing changes until you
-            click it.
+            We&apos;ll send a confirmation link to the new address. Nothing
+            changes until you click it.
           </p>
         </form>
       </Section>
 
       <Section title="Phone">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm">{me?.phone ?? "No phone on this account"}</span>
+          <span className="text-sm">
+            {me?.phone ?? "No phone on this account"}
+          </span>
           {me?.phone ? (
             <Badge ok={Boolean(me.isPhoneVerified)}>
               {me.isPhoneVerified ? "Verified" : "Not verified"}
@@ -340,7 +363,10 @@ export default function SecurityPage() {
           ) : null}
         </div>
         {phoneStep === "enter" ? (
-          <form onSubmit={onSubmit(() => requestPhone.mutate())} className="flex flex-col gap-3">
+          <form
+            onSubmit={onSubmit(() => requestPhone.mutate())}
+            className="flex flex-col gap-3"
+          >
             <Input
               label={me?.phone ? "New phone number" : "Add a phone number"}
               placeholder="+971…"
@@ -358,7 +384,10 @@ export default function SecurityPage() {
             </Button>
           </form>
         ) : (
-          <form onSubmit={onSubmit(() => verifyPhone.mutate())} className="flex flex-col gap-3">
+          <form
+            onSubmit={onSubmit(() => verifyPhone.mutate())}
+            className="flex flex-col gap-3"
+          >
             <Input
               label={`6-digit code sent to ${newPhone}`}
               inputMode="numeric"
@@ -378,7 +407,9 @@ export default function SecurityPage() {
               <Button
                 type="submit"
                 className="flex-1"
-                disabled={verifyPhone.isPending || phoneCode.trim().length !== 6}
+                disabled={
+                  verifyPhone.isPending || phoneCode.trim().length !== 6
+                }
               >
                 Verify
               </Button>
@@ -395,12 +426,13 @@ export default function SecurityPage() {
                 ? "You sign in with Google. You can also add a password to log in with your email."
                 : "Your account signs in with phone codes only. You can add a password too."}
             </p>
-            <Link
-              href="/forgot-password"
+            <button
+              type="button"
+              onClick={() => openAuth("forgot")}
               className="text-sm font-medium text-primary underline-offset-2 hover:underline"
             >
               Set a password
-            </Link>
+            </button>
           </>
         ) : (
           <form
@@ -425,16 +457,19 @@ export default function SecurityPage() {
             />
             <Button
               type="submit"
-              disabled={changePassword.isPending || !currentPassword || !passwordValid}
+              disabled={
+                changePassword.isPending || !currentPassword || !passwordValid
+              }
             >
               Change password
             </Button>
-            <Link
-              href="/forgot-password"
+            <button
+              type="button"
+              onClick={() => openAuth("forgot")}
               className="text-center text-xs text-muted underline-offset-2 hover:underline"
             >
               Forgot your current password?
-            </Link>
+            </button>
           </form>
         )}
       </Section>
@@ -446,11 +481,18 @@ export default function SecurityPage() {
         {sessions?.length ? (
           <ul className="flex flex-col gap-3">
             {sessions.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 text-sm">
+              <li
+                key={s.id}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
                 <div className="min-w-0">
                   <p className="truncate font-medium">
                     {describeClient(s.userAgent)}
-                    {s.current ? <span className="ml-2 text-xs text-primary">This device</span> : null}
+                    {s.current ? (
+                      <span className="ml-2 text-xs text-primary">
+                        This device
+                      </span>
+                    ) : null}
                   </p>
                   <p className="truncate text-xs text-muted">
                     {s.ip ? `${s.ip} · ` : ""}
@@ -534,7 +576,9 @@ export default function SecurityPage() {
               variant="outline"
               disabled={
                 deleteAccount.isPending ||
-                (me?.hasPassword ? !deletePassword : deleteCode.trim().length !== 6)
+                (me?.hasPassword
+                  ? !deletePassword
+                  : deleteCode.trim().length !== 6)
               }
               onClick={() => deleteAccount.mutate()}
             >
@@ -545,9 +589,9 @@ export default function SecurityPage() {
       >
         <div className="flex flex-col gap-3">
           <p className="text-muted">
-            This removes your listings and personal details and signs you out everywhere. It
-            can&apos;t be undone. Past orders stay visible to the other person without your
-            details.
+            This removes your listings and personal details and signs you out
+            everywhere. It can&apos;t be undone. Past orders stay visible to the
+            other person without your details.
           </p>
           {me?.hasPassword ? (
             <Input
@@ -562,9 +606,13 @@ export default function SecurityPage() {
               {!me?.phone ? (
                 <p className="text-sm text-muted">
                   To confirm it&apos;s you, first add a password under{" "}
-                  <Link href="/forgot-password" className="text-primary">
+                  <button
+                    type="button"
+                    onClick={() => openAuth("forgot")}
+                    className="text-primary"
+                  >
                     Set a password
-                  </Link>
+                  </button>
                   , then come back here.
                 </p>
               ) : null}
@@ -586,17 +634,25 @@ export default function SecurityPage() {
             </>
           )}
           {deleteBlockers.length ? (
-            <div className="rounded-card border border-card-border bg-accent-soft/40 p-3 text-sm">
-              <p className="font-medium">You can&apos;t delete your account yet:</p>
+            <div className="rounded-card border border-card-border bg-tint p-3 text-sm">
+              <p className="font-medium">
+                You can&apos;t delete your account yet:
+              </p>
               <ul className="mt-1 list-disc pl-5 text-muted">
                 {deleteBlockers.includes("OPEN_ORDERS") ? (
                   <li>
-                    You have orders in progress. <Link href="/orders" className="text-primary">View orders</Link>
+                    You have orders in progress.{" "}
+                    <Link href="/orders" className="text-primary">
+                      View orders
+                    </Link>
                   </li>
                 ) : null}
                 {deleteBlockers.includes("WALLET_BALANCE") ? (
                   <li>
-                    Your wallet still has a balance. <Link href="/profile/wallet" className="text-primary">Withdraw it</Link>
+                    Your wallet still has a balance.{" "}
+                    <Link href="/profile/wallet" className="text-primary">
+                      Withdraw it
+                    </Link>
                   </li>
                 ) : null}
               </ul>

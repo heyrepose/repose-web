@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
 import { Check, X } from "lucide-react";
+import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { OrderStatusChip } from "@/components/orders/order-status";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { useToast } from "@/components/ui/toast";
 import { formatAed } from "@/lib/utils";
@@ -18,9 +21,15 @@ type OrderDetail = {
   status: string;
   totalAed: string;
   items?: Array<{
-    listing: { title: string };
+    listing: { title: string; mainImageUrl?: string | null };
     priceAed: string;
   }>;
+  address?: {
+    name?: string | null;
+    line1: string;
+    city: string;
+    emirate: string;
+  };
 };
 
 function ConfirmationInner() {
@@ -78,10 +87,16 @@ function ConfirmationInner() {
       window.location.assign(res.url);
     } catch (e) {
       setRetrying(false);
-      if (e instanceof ApiError && e.errorCode === "PAYMENT_ORDER_NOT_PENDING") {
+      if (
+        e instanceof ApiError &&
+        e.errorCode === "PAYMENT_ORDER_NOT_PENDING"
+      ) {
         // Expired/cancelled (or already paid) — the order can't be paid again.
         void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-        toast("This checkout has ended. Start again from the item page.", "default");
+        toast(
+          "This checkout has ended. Start again from the item page.",
+          "default",
+        );
       } else {
         toast("Could not restart payment.", "error", e);
       }
@@ -125,85 +140,150 @@ function ConfirmationInner() {
   const cancelled = data.status === "CANCELLED";
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-8 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-primary">
-        {pending ? (
-          <Spinner />
-        ) : cancelled ? (
-          <X className="h-8 w-8" strokeWidth={2.5} />
-        ) : (
-          <Check className="h-8 w-8" strokeWidth={2.5} />
-        )}
-      </div>
-      <div>
-        <h1 className="text-2xl font-semibold">
-          {pending
-            ? "Processing payment…"
-            : cancelled
-              ? "Payment not completed"
-              : "Order confirmed"}
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          Order {data.id.slice(0, 8)} · {formatAed(data.totalAed)}
-        </p>
-        {pending ? (
-          <p className="mt-2 text-sm text-muted">
-            We&apos;re confirming your payment with Stripe. This usually takes a
-            few seconds — if you left the payment page early, you can try again
-            below.
+    <div className="mx-auto flex max-w-xl flex-col gap-6">
+      <CheckoutSteps current={pending ? 1 : cancelled ? 1 : 3} />
+
+      <div className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
+        <div className="flex flex-col items-center gap-3 bg-tint px-5 py-8 text-center">
+          <div className="flex h-20 w-20 animate-scale-in items-center justify-center rounded-full bg-primary text-surface ring-8 ring-accent-soft">
+            {pending ? (
+              <Spinner className="border-surface border-t-surface" />
+            ) : cancelled ? (
+              <X className="h-10 w-10" strokeWidth={2.5} />
+            ) : (
+              <Check className="h-10 w-10" strokeWidth={2.5} />
+            )}
+          </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+            {pending
+              ? "Processing payment…"
+              : cancelled
+                ? "Payment not completed"
+                : "Order confirmed"}
+          </h1>
+          <p className="max-w-sm text-sm text-text">
+            {pending
+              ? "We're confirming your payment with Stripe. This usually takes a few seconds — if you left the payment page early, you can try again below."
+              : cancelled
+                ? "You haven't been charged. This checkout has ended — start again from the item page."
+                : "Thank you for your purchase. The seller has been notified to ship your item."}
           </p>
-        ) : cancelled ? (
-          <p className="mt-2 text-sm text-muted">
-            You haven&apos;t been charged. This checkout has ended — start again
-            from the item page.
-          </p>
-        ) : (
-          <p className="mt-1 text-xs uppercase tracking-wide text-primary">
-            {data.status.replaceAll("_", " ")}
-          </p>
-        )}
+        </div>
+
+        <div className="flex flex-col gap-4 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold">
+              Order #{data.id.slice(0, 8).toUpperCase()}
+            </p>
+            <OrderStatusChip status={data.status} />
+          </div>
+
+          {data.items?.length ? (
+            <ul className="flex flex-col gap-3 border-t border-card-border pt-4">
+              {data.items.map((item, i) => (
+                <li key={i} className="flex items-center gap-3">
+                  <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                    {item.listing.mainImageUrl ? (
+                      <Image
+                        src={item.listing.mainImageUrl}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    ) : null}
+                  </div>
+                  <span className="line-clamp-2 flex-1 text-sm font-semibold">
+                    {item.listing.title}
+                  </span>
+                  <span className="text-sm tabular-nums">
+                    {formatAed(item.priceAed)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="flex items-baseline justify-between border-t border-card-border pt-4">
+            <span className="text-sm font-bold">
+              {pending || cancelled ? "Total" : "Total paid"}
+            </span>
+            <span className="text-xl font-bold tabular-nums">
+              {formatAed(data.totalAed)}
+            </span>
+          </div>
+
+          {data.address && !cancelled ? (
+            <div className="border-t border-card-border pt-4 text-sm">
+              <p className="font-bold">Delivering to</p>
+              <p className="mt-1 text-muted">
+                {[
+                  data.address.name,
+                  data.address.line1,
+                  data.address.city,
+                  data.address.emirate,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      {data.items?.length ? (
-        <ul className="w-full rounded-card border border-card-border bg-surface p-4 text-left text-sm shadow-card">
-          {data.items.map((item, i) => (
-            <li key={i} className="flex justify-between gap-2 py-1">
-              <span className="line-clamp-1">{item.listing.title}</span>
-              <span>{formatAed(item.priceAed)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {pending ? (
-        <div className="flex w-full flex-col gap-2">
-          <button
-            type="button"
-            className="text-sm text-primary underline"
-            onClick={() => refetch()}
-          >
-            Refresh status
-          </button>
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={retrying}
-            onClick={() => void retryPayment()}
-          >
-            {retrying ? <Spinner className="h-4 w-4" /> : null}
-            Retry payment
-          </Button>
+      {!pending && !cancelled ? (
+        <div className="rounded-card border border-card-border bg-surface p-5 shadow-card">
+          <h2 className="text-base font-bold">What happens next</h2>
+          <ol className="mt-3 flex flex-col gap-3">
+            {[
+              "The seller ships your item and adds the tracking number.",
+              "You receive it and check it matches the listing.",
+              "You confirm receipt, and the seller gets paid.",
+            ].map((text, i) => (
+              <li key={text} className="flex items-start gap-3 text-sm">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-primary">
+                  {i + 1}
+                </span>
+                <span className="text-text">{text}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       ) : null}
 
-      {!cancelled ? (
-        <Link href={`/orders/${data.id}`} className="w-full">
-          <Button className="w-full">Track order</Button>
+      <div className="flex flex-col gap-3">
+        {!cancelled ? (
+          <Link href={`/orders/${data.id}`} className="w-full">
+            <Button className="w-full">Track order</Button>
+          </Link>
+        ) : null}
+        {pending ? (
+          <>
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={retrying}
+              onClick={() => void retryPayment()}
+            >
+              {retrying ? <Spinner className="h-4 w-4" /> : null}
+              Retry payment
+            </Button>
+            <button
+              type="button"
+              className="min-h-[44px] text-sm font-bold text-primary underline-offset-2 hover:underline"
+              onClick={() => refetch()}
+            >
+              Refresh status
+            </button>
+          </>
+        ) : null}
+        <Link
+          href="/search"
+          className="py-2 text-center text-sm font-semibold text-muted hover:text-primary"
+        >
+          Continue shopping
         </Link>
-      ) : null}
-      <Link href="/" className="text-sm text-muted">
-        Continue shopping
-      </Link>
+      </div>
     </div>
   );
 }

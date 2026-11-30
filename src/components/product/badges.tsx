@@ -17,7 +17,7 @@ export function SoldOverlay({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "absolute inset-0 flex items-center justify-center bg-text/45",
+        "absolute inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.45)]",
         className,
       )}
     >

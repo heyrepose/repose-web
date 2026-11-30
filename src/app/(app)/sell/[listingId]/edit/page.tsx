@@ -272,7 +272,7 @@ export default function EditListingPage() {
                     aria-label="Set as main"
                     onClick={() => setMainIndex(i)}
                     className={cn(
-                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface/95",
+                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface",
                       mainIndex === i ? "text-primary" : "text-muted",
                     )}
                   >
@@ -284,7 +284,7 @@ export default function EditListingPage() {
                   <button
                     type="button"
                     onClick={() => clearSlot(i)}
-                    className="absolute right-1.5 top-1.5 rounded-full bg-text/70 px-2 py-0.5 text-[10px] font-medium text-surface"
+                    className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(0,0,0,0.7)] px-2 py-0.5 text-[10px] font-medium text-surface"
                   >
                     Remove
                   </button>

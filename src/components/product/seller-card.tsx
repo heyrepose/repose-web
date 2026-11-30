@@ -17,10 +17,10 @@ export function SellerCard({ seller }: Props) {
   return (
     <Link
       href={`/seller/${seller.username}`}
-      className="group mt-4 flex items-center justify-between rounded-[12px] border border-card-border bg-surface p-4 transition-all duration-200 hover:bg-accent-soft/30 hover:border-primary/20"
+      className="group mt-6 flex items-center justify-between gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:border-primary"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full bg-accent-soft">
+        <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full bg-accent-soft">
           {seller.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -35,7 +35,10 @@ export function SellerCard({ seller }: Props) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-text truncate">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Sold by
+          </p>
+          <p className="truncate text-sm font-bold text-text">
             @{seller.username}
           </p>
           <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted">
@@ -44,14 +47,20 @@ export function SellerCard({ seller }: Props) {
                 {Number(seller.ratingAvg).toFixed(1)}★
               </span>
             )}
-            {reviewCount ? <span>({reviewCount})</span> : null}
+            {reviewCount ? (
+              <span>
+                ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+              </span>
+            ) : (
+              <span>New seller</span>
+            )}
           </div>
         </div>
       </div>
-      
-      <div className="text-xs font-semibold uppercase tracking-wider text-primary group-hover:underline">
-        View Closet
-      </div>
+
+      <span className="shrink-0 rounded-pill border-[1.5px] border-primary px-4 py-2 text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-surface">
+        View closet
+      </span>
     </Link>
   );
 }

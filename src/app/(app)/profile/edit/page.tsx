@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
+import { PageHeader } from "@/components/ui/page-header";
 
 const schema = z.object({
   fullName: z.string().min(2).max(80),
@@ -65,8 +66,7 @@ export default function EditProfilePage() {
       queryClient.invalidateQueries({ queryKey: ["me"] });
       toast("Profile updated", "success");
     },
-    onError: (e) =>
-      toast("Could not save profile", "error", e),
+    onError: (e) => toast("Could not save profile", "error", e),
   });
 
   if (isLoading) {
@@ -78,12 +78,41 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="font-display text-2xl">Edit profile</h1>
+    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+      <PageHeader
+        title="Edit profile"
+        subtitle="This is how buyers and sellers see you."
+        crumbs={[
+          { label: "Account", href: "/profile" },
+          { label: "Edit profile" },
+        ]}
+      />
       <form
         onSubmit={handleSubmit((v) => save.mutate(v))}
-        className="mt-6 flex flex-col gap-4"
+        className="flex flex-col gap-5 rounded-card border border-card-border bg-surface p-5 shadow-card md:p-8"
       >
+        <div className="flex items-center gap-4">
+          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-accent-soft">
+            {data?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={data.avatarUrl}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-primary">
+                {data?.fullName?.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-base font-bold">{data?.fullName}</p>
+            <p className="text-sm text-muted">
+              Change your photo with the link below.
+            </p>
+          </div>
+        </div>
         <Input
           label="Full name"
           error={errors.fullName?.message}
@@ -99,8 +128,12 @@ export default function EditProfilePage() {
           error={errors.avatarUrl?.message}
           {...register("avatarUrl")}
         />
-        <Button type="submit" disabled={isSubmitting || save.isPending}>
-          Save
+        <Button
+          type="submit"
+          className="sm:self-end sm:px-12"
+          disabled={isSubmitting || save.isPending}
+        >
+          Save changes
         </Button>
       </form>
     </div>

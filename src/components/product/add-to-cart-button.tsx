@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 
 export function AddToCartButton({
   listingId,
-  prominent = false,
+  className,
 }: {
   listingId: string;
-  prominent?: boolean;
+  className?: string;
 }) {
   const requireAuth = useRequireAuth();
   const { toast } = useToast();
@@ -36,12 +36,8 @@ export function AddToCartButton({
 
   return (
     <Button
-      variant="primary"
-      size={prominent ? "lg" : "default"}
-      className={cn(
-        "w-full uppercase tracking-[0.12em]",
-        prominent && "min-h-[56px] text-[13px] font-semibold",
-      )}
+      variant="outline"
+      className={cn("w-full", className)}
       disabled={mutation.isPending}
       onClick={() => {
         if (!requireAuth()) return;

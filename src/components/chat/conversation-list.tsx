@@ -35,7 +35,7 @@ export function ConversationList({
         <li key={c.id}>
           <Link
             href={`/messages/${c.id}`}
-            className="flex gap-3 p-3 transition-colors hover:bg-accent-soft/40"
+            className="flex gap-3 p-3 transition-colors hover:bg-tint"
           >
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-card bg-accent-soft">
               {c.listing.mainImageUrl ? (

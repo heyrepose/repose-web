@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
 import { useCallback } from "react";
+import { useAuthModal } from "./auth-modal";
 import { useAuthStore, type AuthUser } from "./auth-store";
 
 export function useAuth(): {
@@ -27,20 +27,17 @@ export function useAuth(): {
 
 /**
  * Call before gated actions (save, message, checkout).
- * Redirects to login with return path when unauthenticated.
+ * Opens the login modal over the current page when signed out.
  * Returns true if authenticated and action may proceed.
  */
-export function useRequireAuth(redirectPath?: string) {
-  const router = useRouter();
-  const pathname = usePathname();
+export function useRequireAuth() {
+  const open = useAuthModal((s) => s.open);
   const { isAuthenticated, hydrated } = useAuth();
 
   return useCallback(() => {
     if (!hydrated) return false;
     if (isAuthenticated) return true;
-
-    const current = redirectPath ?? pathname;
-    router.push(`/login?redirect=${encodeURIComponent(current)}`);
+    open("login");
     return false;
-  }, [hydrated, isAuthenticated, pathname, redirectPath, router]);
+  }, [hydrated, isAuthenticated, open]);
 }

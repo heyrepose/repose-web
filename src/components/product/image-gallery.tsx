@@ -111,7 +111,7 @@ export function ImageGallery({ images, alt, className }: Props) {
                   key={i}
                   className={cn(
                     "h-1.5 w-1.5 rounded-full transition-colors duration-300",
-                    i === index ? "bg-surface" : "bg-surface/50",
+                    i === index ? "bg-surface" : "bg-[rgba(255,255,255,0.5)]",
                   )}
                 />
               ))}
@@ -140,7 +140,7 @@ export function ImageGallery({ images, alt, className }: Props) {
               <button
                 type="button"
                 aria-label="Previous"
-                className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface/20 text-surface"
+                className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(255,255,255,0.2)] text-surface"
                 onClick={() => go(-1)}
               >
                 <ChevronLeft />
@@ -165,7 +165,7 @@ export function ImageGallery({ images, alt, className }: Props) {
               <button
                 type="button"
                 aria-label="Next"
-                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface/20 text-surface"
+                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(255,255,255,0.2)] text-surface"
                 onClick={() => go(1)}
               >
                 <ChevronRight />
@@ -181,7 +181,7 @@ export function ImageGallery({ images, alt, className }: Props) {
                 onClick={() => setIndex(i)}
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  i === index ? "bg-surface" : "bg-surface/40",
+                  i === index ? "bg-surface" : "bg-[rgba(255,255,255,0.4)]",
                 )}
               />
             ))}

@@ -12,6 +12,8 @@ const config: Config = {
         "accent-soft": "var(--color-accent-soft)",
         muted: "var(--color-muted)",
         "card-border": "var(--color-card-border)",
+        // Light wash of accent-soft; opacity modifiers don't work with var() colours.
+        tint: "color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-surface))",
       },
       borderRadius: {
         card: "var(--radius-card)",

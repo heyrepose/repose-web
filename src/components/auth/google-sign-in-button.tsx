@@ -1,9 +1,9 @@
 "use client";
 
 import { GoogleLogin } from "@react-oauth/google";
-import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api-client";
-import { useAuthStore, type AuthUser } from "@/lib/auth-store";
+import type { AuthUser } from "@/lib/auth-store";
+import { useCompleteSignIn } from "./auth-parts";
 import { useToast } from "@/components/ui/toast";
 
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? "";
@@ -13,9 +13,8 @@ export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? "";
  * returns the same session as a normal login (access token in memory, refresh cookie).
  * Renders nothing when no client id is configured.
  */
-export function GoogleSignInButton({ redirectTo = "/" }: { redirectTo?: string }) {
-  const router = useRouter();
-  const setSession = useAuthStore((s) => s.setSession);
+export function GoogleSignInButton() {
+  const completeSignIn = useCompleteSignIn();
   const { toast } = useToast();
 
   if (!GOOGLE_CLIENT_ID) return null;
@@ -34,25 +33,15 @@ export function GoogleSignInButton({ redirectTo = "/" }: { redirectTo?: string }
           body: JSON.stringify({ credential }),
         },
       );
-      setSession({ accessToken: data.accessToken, user: data.user });
-      try {
-        const me = await apiFetch<AuthUser>("/users/me");
-        setSession({
-          accessToken: data.accessToken,
-          user: { ...data.user, ...me },
-        });
-      } catch {
-        /* role/avatar enrichment is optional */
-      }
       toast("You're signed in", "success");
-      router.replace(redirectTo);
+      await completeSignIn(data);
     } catch (e) {
       toast("Google sign-in failed. Try again.", "error", e);
     }
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-4">
       <div className="flex w-full items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-card-border" />
         or
@@ -63,7 +52,8 @@ export function GoogleSignInButton({ redirectTo = "/" }: { redirectTo?: string }
         onError={() => toast("Google sign-in failed. Try again.", "error")}
         text="continue_with"
         shape="rectangular"
-        width="320"
+        // Google needs a pixel width; shrink it on narrow phones.
+        width={String(Math.min(320, window.innerWidth - 72))}
       />
     </div>
   );

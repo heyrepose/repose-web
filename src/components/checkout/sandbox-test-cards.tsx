@@ -31,7 +31,7 @@ export function SandboxTestCards() {
   }
 
   return (
-    <div className="rounded-card border border-dashed border-card-border bg-accent-soft/40 p-3 text-xs">
+    <div className="rounded-card border border-dashed border-card-border bg-tint p-3 text-xs">
       <p className="font-semibold text-text">Stripe sandbox test cards (dev only)</p>
       <ul className="mt-2 flex flex-col gap-1.5">
         {CARDS.map((card) => (

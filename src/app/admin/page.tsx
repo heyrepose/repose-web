@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
             <Link
               key={c.label}
               href={c.href}
-              className="rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:bg-accent-soft/30"
+              className="rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:bg-tint"
             >
               {inner}
             </Link>

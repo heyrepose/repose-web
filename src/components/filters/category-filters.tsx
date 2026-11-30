@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
-import { FilterDrawer, type FilterState } from "@/components/filters/filter-drawer";
+import {
+  FilterDrawer,
+  type FilterState,
+} from "@/components/filters/filter-drawer";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -90,7 +93,7 @@ export function CategoryFilters({ slug }: { slug: string }) {
 
   return (
     <>
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-card-border pb-4">
         {FILTER_PILLS.map((pill) => (
           <button
             key={pill.sort}
@@ -98,8 +101,8 @@ export function CategoryFilters({ slug }: { slug: string }) {
             onClick={() => push({ sort: pill.sort })}
             className={
               sort === pill.sort
-                ? "shrink-0 rounded-pill bg-primary px-4 py-2 text-sm font-medium text-surface"
-                : "shrink-0 rounded-pill bg-accent-soft px-4 py-2 text-sm font-medium text-muted"
+                ? "min-h-[44px] shrink-0 rounded-pill border border-primary bg-primary px-4 text-sm font-semibold text-surface"
+                : "min-h-[44px] shrink-0 rounded-pill border border-card-border bg-surface px-4 text-sm font-semibold text-muted hover:text-primary"
             }
           >
             {pill.label}
@@ -109,7 +112,7 @@ export function CategoryFilters({ slug }: { slug: string }) {
           type="button"
           variant="outline"
           size="sm"
-          className={cn("shrink-0 gap-2")}
+          className={cn("ml-auto shrink-0 gap-2")}
           onClick={() => setDrawerOpen(true)}
         >
           <SlidersHorizontal className="h-4 w-4" />

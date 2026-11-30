@@ -57,60 +57,57 @@ export default async function SellerPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col items-center gap-4 rounded-card border border-card-border bg-surface p-6 text-center shadow-card sm:flex-row sm:text-left">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full bg-accent-soft">
-          {seller.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={seller.avatarUrl}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center text-2xl font-semibold text-primary">
-              {seller.username.slice(0, 1).toUpperCase()}
-            </span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold">@{seller.username}</h1>
-          {seller.fullName ? (
-            <p className="text-sm text-muted">{seller.fullName}</p>
-          ) : null}
-          {seller.bio ? (
-            <p className="mt-2 text-sm text-text/90">{seller.bio}</p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm sm:justify-start">
-            <span>
-              <strong className="text-primary">
-                {seller.itemsSoldCount ?? 0}
-              </strong>{" "}
-              <span className="text-muted">sold</span>
-            </span>
-            <span>
-              <strong className="text-primary">
-                {ratingAvg != null && !Number.isNaN(ratingAvg)
-                  ? ratingAvg.toFixed(1)
-                  : "—"}
-              </strong>{" "}
-              <span className="text-muted">
-                rating{reviewCount ? ` (${reviewCount})` : ""}
+      <header className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
+        <div className="h-24 bg-primary md:h-32" aria-hidden />
+        <div className="flex flex-col items-center gap-4 px-5 pb-6 text-center md:flex-row md:items-end md:px-8 md:text-left">
+          <div className="relative -mt-12 h-28 w-28 shrink-0 overflow-hidden rounded-full bg-accent-soft ring-4 ring-surface">
+            {seller.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={seller.avatarUrl}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center text-3xl font-bold text-primary">
+                {seller.username.slice(0, 1).toUpperCase()}
               </span>
-            </span>
-            <span className="text-muted">
-              {(listings.data ?? []).length} active
-            </span>
+            )}
           </div>
+          <div className="min-w-0 flex-1 md:pt-4">
+            <h1 className="text-2xl font-bold tracking-tight">
+              @{seller.username}
+            </h1>
+            {seller.fullName ? (
+              <p className="text-sm text-muted">{seller.fullName}</p>
+            ) : null}
+            {seller.bio ? (
+              <p className="mt-2 max-w-xl text-sm text-text">{seller.bio}</p>
+            ) : null}
+          </div>
+          <dl className="grid w-full grid-cols-3 divide-x divide-card-border rounded-card border border-card-border md:w-auto md:min-w-[300px]">
+            {[
+              { label: "Sold", value: seller.itemsSoldCount ?? 0 },
+              {
+                label: reviewCount ? `Rating (${reviewCount})` : "Rating",
+                value:
+                  reviewCount && ratingAvg != null && !Number.isNaN(ratingAvg)
+                    ? ratingAvg.toFixed(1)
+                    : "—",
+              },
+              { label: "For sale", value: (listings.data ?? []).length },
+            ].map((stat) => (
+              <div key={stat.label} className="px-3 py-3 text-center">
+                <dd className="text-xl font-bold text-primary">{stat.value}</dd>
+                <dt className="text-xs text-muted">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </header>
 
       <section>
-        <h2 className="mb-4 text-lg font-semibold">Reviews</h2>
-        <SellerReviews userId={seller.id} />
-      </section>
-
-      <section>
-        <h2 className="mb-4 text-lg font-semibold">Closet</h2>
+        <h2 className="mb-4 text-xl font-bold tracking-tight">Closet</h2>
         <ProductGrid
           items={listings.data ?? []}
           emptyTitle="Empty closet"
@@ -120,6 +117,11 @@ export default async function SellerPage({
               : "This seller has no active listings right now."
           }
         />
+      </section>
+
+      <section className="w-full max-w-2xl">
+        <h2 className="mb-4 text-xl font-bold tracking-tight">Reviews</h2>
+        <SellerReviews userId={seller.id} />
       </section>
     </div>
   );

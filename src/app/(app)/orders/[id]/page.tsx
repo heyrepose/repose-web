@@ -17,7 +17,14 @@ import { useToast } from "@/components/ui/toast";
 import { OrderStatusTimeline } from "@/components/orders/order-status-timeline";
 import { LeaveReview } from "@/components/orders/leave-review";
 import { useAuth } from "@/lib/hooks";
-import { MessageCircle, ShieldCheck } from "lucide-react";
+import { MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import {
+  OrderStatusChip,
+  formatDate,
+  formatDateTime,
+  orderStatusLabel,
+} from "@/components/orders/order-status";
 
 type OrderDetail = {
   id: string;
@@ -67,19 +74,21 @@ export default function OrderDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [shipOpen, setShipOpen] = useState(false);
   const [disputeOpen, setDisputeOpen] = useState(false);
-  const [disputeReason, setDisputeReason] =
-    useState<(typeof DISPUTE_REASONS)[number]["value"]>("ITEM_NOT_AS_DESCRIBED");
+  const [disputeReason, setDisputeReason] = useState<
+    (typeof DISPUTE_REASONS)[number]["value"]
+  >("ITEM_NOT_AS_DESCRIBED");
   const [disputeNote, setDisputeNote] = useState("");
 
-  const { data: order, isLoading, error } = useQuery({
+  const {
+    data: order,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["order", id],
     queryFn: () => apiFetch<OrderDetail>(`/orders/${id}`),
   });
 
-  const {
-    data: wallet,
-    isLoading: walletLoading,
-  } = useQuery({
+  const { data: wallet, isLoading: walletLoading } = useQuery({
     queryKey: ["wallet"],
     queryFn: () => apiFetch<{ onboardingComplete: boolean }>("/wallet"),
     enabled: Boolean(user?.id),
@@ -131,8 +140,7 @@ export default function OrderDetailPage() {
       setConfirmOpen(false);
       toast("Receipt confirmed", "success");
     },
-    onError: (e) =>
-      toast("Could not confirm", "error", e),
+    onError: (e) => toast("Could not confirm", "error", e),
   });
 
   const dispute = useMutation({
@@ -149,8 +157,7 @@ export default function OrderDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ["order", id] });
       toast("Dispute opened — we'll review this order", "success");
     },
-    onError: (e) =>
-      toast("Could not open dispute", "error", e),
+    onError: (e) => toast("Could not open dispute", "error", e),
   });
 
   const messageOther = useMutation({
@@ -178,8 +185,7 @@ export default function OrderDetailPage() {
       toast("Opening chat…", "default");
       router.push(`/messages/${conv.id}`);
     },
-    onError: (e) =>
-      toast("Could not open chat", "error", e),
+    onError: (e) => toast("Could not open chat", "error", e),
   });
 
   const shipHint = useMemo(() => {
@@ -191,15 +197,15 @@ export default function OrderDetailPage() {
     if (msLeft < 0) {
       return {
         overdue: true,
-        label: `Shipping overdue since ${by.toLocaleDateString()}`,
+        label: `Shipping overdue since ${formatDate(by.toISOString())}`,
       };
     }
     return {
       overdue: false,
       label:
         daysLeft <= 1
-          ? `Ship by today (${by.toLocaleDateString()})`
-          : `Ship within ${daysLeft} days · by ${by.toLocaleDateString()}`,
+          ? `Ship by today (${formatDate(by.toISOString())})`
+          : `Ship within ${daysLeft} days · by ${formatDate(by.toISOString())}`,
     };
   }, [order]);
 
@@ -221,216 +227,301 @@ export default function OrderDetailPage() {
   );
   const isSeller = Boolean(user?.id && sellerIds.has(user.id));
   const canReview =
-    isBuyer &&
-    (order.status === "DELIVERED" || order.status === "RELEASED");
+    isBuyer && (order.status === "DELIVERED" || order.status === "RELEASED");
   const canDispute =
     (isBuyer || isSeller) &&
     ["PAID_HELD", "SHIPPED", "DELIVERED"].includes(order.status);
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6">
-      <header>
-        <p className="text-xs uppercase tracking-wide text-muted">
-          Order {order.id.slice(0, 8)}
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold">
-          {formatAed(order.totalAed)}
-        </h1>
-      </header>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <PageHeader
+        title={`Order #${order.id.slice(0, 8).toUpperCase()}`}
+        subtitle={
+          order.statusHistory?.[0]
+            ? `Placed ${formatDate(order.statusHistory[0].createdAt)}`
+            : undefined
+        }
+        crumbs={[
+          { label: "Account", href: "/profile" },
+          {
+            label: "Orders",
+            href: isSeller ? "/orders?role=seller" : "/orders",
+          },
+          { label: `#${order.id.slice(0, 8).toUpperCase()}` },
+        ]}
+        action={<OrderStatusChip status={order.status} />}
+      />
 
       <OrderStatusTimeline status={order.status} />
 
-      {isSeller && shipHint ? (
-        <div
-          className={cn(
-            "rounded-card border p-4 text-sm",
-            shipHint.overdue
-              ? "border-text bg-accent-soft/60"
-              : "border-card-border bg-accent-soft/40",
-          )}
-        >
-          <p className="font-semibold text-primary">{shipHint.label}</p>
-          <p className="mt-1 text-muted">
-            Buyers expect prompt shipping. You&apos;ll get reminder
-            notifications as the window closes.
-          </p>
-        </div>
-      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {isSeller && shipHint ? (
+            <div
+              className={cn(
+                "rounded-card border p-4 text-sm",
+                shipHint.overdue
+                  ? "border-text bg-tint"
+                  : "border-card-border bg-tint",
+              )}
+            >
+              <p className="font-bold text-primary">{shipHint.label}</p>
+              <p className="mt-1 text-text">
+                Buyers expect prompt shipping. You&apos;ll get reminder
+                notifications as the window closes.
+              </p>
+            </div>
+          ) : null}
 
-      {isBuyer ? (
-        <div className="flex gap-3 rounded-card border border-card-border bg-accent-soft/40 p-4 text-sm">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <div>
-            <p className="font-semibold text-primary">Buyer protection</p>
-            <p className="mt-1 text-muted">
-              Your payment is held until you confirm receipt. If you stay
-              silent after shipping, delivery auto-confirms after 7 days.
-            </p>
+          {order.status === "PAID_HELD" && isSeller ? (
+            <div className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-5 shadow-card">
+              <h2 className="text-base font-bold">Ship this order</h2>
+              {walletLoading ? (
+                <div className="flex justify-center py-4">
+                  <Spinner />
+                </div>
+              ) : wallet && !wallet.onboardingComplete ? (
+                <div className="rounded-card bg-tint p-4 text-sm">
+                  <p className="font-bold text-primary">
+                    Payout setup required
+                  </p>
+                  <p className="mt-1 text-text">
+                    Complete wallet onboarding before you can mark this as
+                    shipped.
+                  </p>
+                  <Link href="/profile/wallet" className="mt-3 inline-block">
+                    <Button size="sm">Go to wallet</Button>
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <p className="mb-2 text-sm font-semibold">Courier</p>
+                    <div className="flex flex-wrap gap-2">
+                      {COURIERS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setCourierName(c === "Other" ? "" : c)}
+                          className={cn(
+                            "min-h-[44px] rounded-pill border px-4 text-xs font-bold",
+                            courierName === c ||
+                              (c === "Other" &&
+                                !COURIERS.slice(0, -1).includes(courierName) &&
+                                courierName)
+                              ? "border-primary bg-primary text-surface"
+                              : "border-card-border bg-surface text-muted",
+                          )}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <Input
+                    label="Courier name"
+                    value={courierName}
+                    onChange={(e) => setCourierName(e.target.value)}
+                  />
+                  <Input
+                    label="Tracking number"
+                    value={trackingNumber}
+                    onChange={(e) => setTrackingNumber(e.target.value)}
+                  />
+                  <Button
+                    disabled={ship.isPending || !courierName || !trackingNumber}
+                    onClick={() => setShipOpen(true)}
+                  >
+                    Mark shipped
+                  </Button>
+                </>
+              )}
+            </div>
+          ) : null}
+
+          {order.status === "SHIPPED" && isBuyer ? (
+            <div className="flex flex-col gap-3 rounded-card border-[1.5px] border-primary bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-base font-bold">Has your item arrived?</p>
+                <p className="mt-1 text-sm text-muted">
+                  Confirm once you&apos;ve checked it. This pays the seller.
+                </p>
+              </div>
+              <Button
+                className="shrink-0"
+                disabled={confirm.isPending}
+                onClick={() => setConfirmOpen(true)}
+              >
+                Confirm receipt
+              </Button>
+            </div>
+          ) : null}
+
+          <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
+            <h2 className="text-base font-bold">
+              {order.items?.length === 1 ? "Item" : "Items"}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-4">
+              {order.items?.map((item, i) => (
+                <li key={i}>
+                  <Link
+                    href={`/listing/${item.listing.id}`}
+                    className="group flex items-center gap-4"
+                  >
+                    <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                      {item.listing.mainImageUrl ? (
+                        <Image
+                          src={item.listing.mainImageUrl}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          sizes="80px"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-semibold group-hover:text-primary">
+                        {item.listing.title}
+                      </p>
+                      <p className="mt-1 text-base font-bold tabular-nums">
+                        {formatAed(item.priceAed)}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {(isBuyer || isSeller) && order.items[0]?.listing.id ? (
+              <Button
+                variant="outline"
+                className="mt-4 w-full"
+                disabled={messageOther.isPending}
+                onClick={() => messageOther.mutate()}
+              >
+                <MessageCircle className="h-4 w-4" />
+                {isSeller ? "Message buyer" : "Message seller"}
+              </Button>
+            ) : null}
+          </section>
+
+          {order.statusHistory?.length ? (
+            <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
+              <h2 className="text-base font-bold">Order history</h2>
+              <ol className="ml-1.5 mt-4 space-y-4 border-l-2 border-accent-soft pl-5">
+                {order.statusHistory.map((h, i) => (
+                  <li key={i} className="relative text-xs text-muted">
+                    <span className="absolute -left-[1.7rem] top-1 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-surface" />
+                    <span className="block text-sm font-semibold capitalize text-text">
+                      {orderStatusLabel(h.status)}
+                    </span>
+                    {formatDateTime(h.createdAt)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {canReview ? <LeaveReview orderId={order.id} /> : null}
+        </div>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-32">
+          <div className="rounded-card border border-card-border bg-surface p-5 shadow-card">
+            <h2 className="text-base font-bold">
+              {isSeller ? "Sale summary" : "Payment summary"}
+            </h2>
+            <dl className="mt-3 flex flex-col gap-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Item price</dt>
+                <dd className="tabular-nums">{formatAed(order.subtotalAed)}</dd>
+              </div>
+              {isSeller ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Platform commission</dt>
+                  <dd className="tabular-nums">
+                    − {formatAed(order.commissionAed)}
+                  </dd>
+                </div>
+              ) : null}
+              <div className="flex items-baseline justify-between gap-3 border-t border-card-border pt-3">
+                <dt className="font-bold">
+                  {isSeller ? "Your earnings" : "Total"}
+                </dt>
+                <dd className="text-xl font-bold tabular-nums">
+                  {formatAed(
+                    isSeller
+                      ? Number(order.subtotalAed) - Number(order.commissionAed)
+                      : order.totalAed,
+                  )}
+                </dd>
+              </div>
+            </dl>
           </div>
-        </div>
-      ) : null}
 
-      <ul className="flex flex-col gap-2">
-        {order.items?.map((item, i) => (
-          <li
-            key={i}
-            className="flex gap-3 rounded-card border border-card-border bg-surface p-3 shadow-card"
-          >
-            <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-card bg-accent-soft">
-              {item.listing.mainImageUrl ? (
-                <Image
-                  src={item.listing.mainImageUrl}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="56px"
-                />
+          {order.courierName || order.trackingNumber ? (
+            <div className="rounded-card border border-card-border bg-surface p-5 text-sm shadow-card">
+              <p className="flex items-center gap-2 font-bold">
+                <Truck className="h-5 w-5 text-primary" />
+                Shipping
+              </p>
+              {order.courierName ? (
+                <p className="mt-2 text-muted">{order.courierName}</p>
+              ) : null}
+              {order.trackingNumber ? (
+                <p className="mt-1 break-all font-bold text-primary">
+                  {order.trackingNumber}
+                </p>
               ) : null}
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm font-medium">
-                {item.listing.title}
+          ) : null}
+
+          {order.address ? (
+            <div className="rounded-card border border-card-border bg-surface p-5 text-sm shadow-card">
+              <p className="flex items-center gap-2 font-bold">
+                <MapPin className="h-5 w-5 text-primary" />
+                Delivery address
               </p>
-              <p className="mt-1 text-sm font-semibold">
-                {formatAed(item.priceAed)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {(isBuyer || isSeller) && order.items[0]?.listing.id ? (
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled={messageOther.isPending}
-          onClick={() => messageOther.mutate()}
-        >
-          <MessageCircle className="h-4 w-4" />
-          {isSeller ? "Message buyer" : "Message seller"}
-        </Button>
-      ) : null}
-
-      {order.courierName || order.trackingNumber ? (
-        <div className="rounded-card border border-card-border bg-surface p-4 text-sm shadow-card">
-          <p className="font-semibold">Shipping</p>
-          {order.courierName ? (
-            <p className="mt-1 text-muted">{order.courierName}</p>
-          ) : null}
-          {order.trackingNumber ? (
-            <p className="font-medium text-primary">{order.trackingNumber}</p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {order.address ? (
-        <div className="rounded-card border border-card-border bg-surface p-4 text-sm shadow-card">
-          <p className="font-semibold">Delivery</p>
-          <p className="mt-1 text-muted">
-            {[order.address.name, order.address.line1, order.address.city, order.address.emirate]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
-          {order.address.phone ? (
-            <p className="mt-1 text-muted">{order.address.phone}</p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {order.statusHistory?.length ? (
-        <div>
-          <h2 className="mb-2 text-sm font-semibold">Timeline</h2>
-          <ol className="space-y-2 border-l border-card-border pl-4">
-            {order.statusHistory.map((h, i) => (
-              <li key={i} className="relative text-xs text-muted">
-                <span className="absolute -left-[1.15rem] top-1 h-2 w-2 rounded-full bg-primary" />
-                <span className="font-medium text-text">
-                  {h.status.replaceAll("_", " ")}
-                </span>
-                <br />
-                {new Date(h.createdAt).toLocaleString()}
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-
-      {order.status === "PAID_HELD" && isSeller ? (
-        <div className="flex flex-col gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card">
-          <p className="text-sm font-semibold">Ship this order</p>
-          {walletLoading ? (
-            <div className="flex justify-center py-4">
-              <Spinner />
-            </div>
-          ) : wallet && !wallet.onboardingComplete ? (
-            <div className="rounded-card border border-card-border bg-accent-soft/40 p-3 text-sm">
-              <p className="font-medium text-primary">Payout setup required</p>
+              {order.address.name ? (
+                <p className="mt-2 font-semibold">{order.address.name}</p>
+              ) : null}
               <p className="mt-1 text-muted">
-                Complete wallet onboarding before you can mark this as shipped.
+                {[
+                  order.address.line1,
+                  order.address.city,
+                  order.address.emirate,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
               </p>
-              <Link href="/profile/wallet" className="mt-3 inline-block">
-                <Button size="sm">Go to wallet</Button>
-              </Link>
+              {order.address.phone ? (
+                <p className="mt-1 text-muted">{order.address.phone}</p>
+              ) : null}
             </div>
-          ) : (
-            <>
+          ) : null}
+
+          {isBuyer ? (
+            <div className="flex gap-3 rounded-card bg-tint p-4 text-sm">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div>
-                <p className="mb-2 text-xs font-medium text-muted">Courier</p>
-                <div className="flex flex-wrap gap-2">
-                  {COURIERS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCourierName(c === "Other" ? "" : c)}
-                      className={cn(
-                        "rounded-pill border px-3 py-1.5 text-xs font-medium",
-                        courierName === c || (c === "Other" && !COURIERS.slice(0, -1).includes(courierName) && courierName)
-                          ? "border-primary bg-primary text-surface"
-                          : "border-card-border bg-surface text-muted",
-                      )}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
+                <p className="font-bold text-primary">Buyer protection</p>
+                <p className="mt-1 text-xs leading-relaxed text-text">
+                  Your payment is held until you confirm receipt. If you stay
+                  silent after shipping, delivery auto-confirms after 7 days.
+                </p>
               </div>
-              <Input
-                label="Courier name"
-                value={courierName}
-                onChange={(e) => setCourierName(e.target.value)}
-              />
-              <Input
-                label="Tracking number"
-                value={trackingNumber}
-                onChange={(e) => setTrackingNumber(e.target.value)}
-              />
-              <Button
-                disabled={ship.isPending || !courierName || !trackingNumber}
-                onClick={() => setShipOpen(true)}
-              >
-                Mark shipped
-              </Button>
-            </>
-          )}
-        </div>
-      ) : null}
+            </div>
+          ) : null}
 
-      {order.status === "SHIPPED" && isBuyer ? (
-        <Button
-          disabled={confirm.isPending}
-          onClick={() => setConfirmOpen(true)}
-        >
-          Confirm receipt
-        </Button>
-      ) : null}
-
-      {canDispute ? (
-        <Button variant="outline" onClick={() => setDisputeOpen(true)}>
-          Open a dispute
-        </Button>
-      ) : null}
-
-      {canReview ? <LeaveReview orderId={order.id} /> : null}
+          {canDispute ? (
+            <button
+              type="button"
+              onClick={() => setDisputeOpen(true)}
+              className="min-h-[44px] text-sm font-semibold text-muted underline underline-offset-2 hover:text-primary"
+            >
+              Open a dispute
+            </button>
+          ) : null}
+        </aside>
+      </div>
 
       <ConfirmDialog
         open={shipOpen}
@@ -484,10 +575,7 @@ export default function OrderDetailPage() {
             value={disputeNote}
             onChange={(e) => setDisputeNote(e.target.value)}
           />
-          <Button
-            disabled={dispute.isPending}
-            onClick={() => dispute.mutate()}
-          >
+          <Button disabled={dispute.isPending} onClick={() => dispute.mutate()}>
             {dispute.isPending ? <Spinner className="h-4 w-4" /> : null}
             Submit dispute
           </Button>

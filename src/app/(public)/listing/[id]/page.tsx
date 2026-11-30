@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ListingCondition } from "@repose/api-types";
-import { ConditionBadge } from "@/components/product/condition-badge";
+import {
+  CONDITION_DESCRIPTION,
+  ConditionBadge,
+} from "@/components/product/condition-badge";
+import { CONDITION_BADGE } from "@repose/ui";
+import { Breadcrumbs } from "@/components/ui/page-header";
 import { PriceTag } from "@/components/product/price-tag";
 import { ImageGallery } from "@/components/product/image-gallery";
 import { RareFindBadge, SoldOverlay } from "@/components/product/badges";
@@ -14,7 +19,6 @@ import { RecentlyViewedRail } from "@/components/product/recently-viewed-rail";
 import { ListingCtaBlock } from "@/components/product/listing-cta-block";
 import { SaveButton } from "@/components/product/listing-actions";
 import { SellerCard } from "@/components/product/seller-card";
-import { DeliveryOptions } from "@/components/product/delivery-options";
 import { TrustSection } from "@/components/product/trust-section";
 import { DescriptionAccordion } from "@/components/product/description-accordion";
 import { serverFetch } from "@/lib/api-client";
@@ -85,6 +89,12 @@ export default async function ListingPage({
   }
 
   const sold = listing.status === "SOLD";
+  const details = [
+    { label: "Brand", value: listing.brand },
+    { label: "Size", value: listing.size },
+    { label: "Condition", value: CONDITION_BADGE[listing.condition]?.label },
+    { label: "Category", value: listing.category?.name },
+  ].filter((d): d is { label: string; value: string } => Boolean(d.value));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -126,9 +136,22 @@ export default async function ListingPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mx-auto max-w-[1440px] pb-28 pt-4 lg:pb-16 lg:pt-8">
+      <div className="mx-auto max-w-[1280px] pb-10 lg:pb-16">
+        <Breadcrumbs
+          className="mb-2"
+          items={[
+            { label: "Home", href: "/" },
+            listing.category
+              ? {
+                  label: listing.category.name,
+                  href: `/category/${listing.category.slug}`,
+                }
+              : { label: "Explore", href: "/search" },
+            { label: listing.title },
+          ]}
+        />
         <div className="grid items-start gap-8 lg:grid-cols-[11fr_9fr] xl:gap-14">
-          <div className="relative">
+          <div className="relative min-w-0">
             <ImageGallery images={listing.images ?? []} alt={listing.title} />
             {listing.isFeatured ? (
               <div className="pointer-events-none absolute right-4 top-4 z-20">
@@ -142,19 +165,19 @@ export default async function ListingPage({
             ) : null}
           </div>
 
-          <div className="flex flex-col pb-8 lg:sticky lg:top-24 lg:pb-0">
+          <div className="flex min-w-0 flex-col">
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 {listing.brand ? (
-                  <h2 className="mb-1.5 font-sans text-[13px] font-bold uppercase tracking-widest text-text">
+                  <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
                     {listing.brand}
                   </h2>
                 ) : null}
-                <h1 className="mb-2 font-sans text-3xl font-bold leading-[1.1] text-text lg:text-[2.5rem]">
+                <h1 className="text-2xl font-bold leading-tight tracking-tight text-text lg:text-4xl">
                   {listing.title}
                 </h1>
               </div>
-              <div className="-mr-2 -mt-2">
+              <div className="-mr-2 -mt-1 shrink-0">
                 <SaveButton
                   listingId={listing.id}
                   initiallySaved={Boolean(listing.isSavedByCurrentUser)}
@@ -162,22 +185,18 @@ export default async function ListingPage({
               </div>
             </div>
 
-            <div className="mb-8 mt-2">
-              <PriceTag
-                priceAed={listing.priceAed}
-                className="mb-6 inline-block text-3xl"
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <PriceTag priceAed={listing.priceAed} className="text-4xl" />
+              <ConditionBadge
+                condition={listing.condition}
+                className="px-3 py-1.5 text-[11px]"
               />
-              <div className="flex flex-wrap items-center gap-2.5">
-                <ConditionBadge condition={listing.condition} />
-                {listing.size ? (
-                  <span className="flex h-10 items-center justify-center rounded-full border border-card-border bg-surface px-4 text-xs font-bold uppercase tracking-wider text-muted">
-                    Size: {listing.size}
-                  </span>
-                ) : null}
-              </div>
             </div>
+            <p className="mt-2 text-sm text-muted">
+              {CONDITION_DESCRIPTION[listing.condition]}
+            </p>
 
-            <div className="hidden w-full lg:block">
+            <div className="mt-6 hidden w-full lg:block">
               <ListingCtaBlock
                 listingId={listing.id}
                 sellerId={listing.seller.id}
@@ -186,18 +205,32 @@ export default async function ListingPage({
               />
             </div>
 
-            <SellerCard seller={listing.seller} />
-            <DeliveryOptions />
+            <TrustSection />
+
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-card-border bg-card-border">
+              {details.map((d) => (
+                <div
+                  key={d.label}
+                  className="bg-surface px-4 py-3 last:odd:col-span-2"
+                >
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    {d.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold">{d.value}</dd>
+                </div>
+              ))}
+            </dl>
+
             <DescriptionAccordion
               description={listing.description}
               condition={listing.condition}
             />
-            <TrustSection />
+            <SellerCard seller={listing.seller} />
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-screen pb-24 lg:pb-8">
+      <div className="mx-auto max-w-[1280px] pb-24 lg:pb-8">
         <SimilarListingsRail listingId={listing.id} />
         <SellerListingsRail
           sellerId={listing.seller.id}
@@ -207,8 +240,8 @@ export default async function ListingPage({
       </div>
 
       {/* Sit above mobile bottom nav */}
-      <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 border-t border-card-border bg-surface/95 px-screen py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2">
+      <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 border-t border-card-border bg-surface px-screen py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] backdrop-blur lg:hidden">
+        <div className="mx-auto w-full max-w-lg">
           <ListingCtaBlock
             listingId={listing.id}
             sellerId={listing.seller.id}

@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  type HTMLAttributes,
-  type ReactNode,
-} from "react";
+import { useEffect, type HTMLAttributes, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
@@ -17,6 +13,10 @@ type DialogProps = {
   className?: string;
   /** Primary / secondary action row */
   footer?: ReactNode;
+  /** For content that draws its own heading and close button. */
+  hideHeader?: boolean;
+  /** Id of the heading inside the content, when `title` isn't used. */
+  labelledBy?: string;
 };
 
 export function Dialog({
@@ -26,6 +26,8 @@ export function Dialog({
   children,
   className,
   footer,
+  hideHeader,
+  labelledBy,
 }: DialogProps) {
   useEffect(() => {
     if (!open) return;
@@ -47,12 +49,12 @@ export function Dialog({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "dialog-title" : undefined}
+      aria-labelledby={title ? "dialog-title" : labelledBy}
     >
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 bg-text/40 animate-fade-in"
+        className="absolute inset-0 bg-[rgba(0,0,0,0.4)] animate-fade-in"
         onClick={onClose}
       />
       <div
@@ -61,25 +63,34 @@ export function Dialog({
           className,
         )}
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          {title ? (
-            <h2 id="dialog-title" className="text-lg font-semibold text-text">
-              {title}
-            </h2>
-          ) : (
-            <span />
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            onClick={onClose}
-            className="shrink-0"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
-        <div className="text-sm text-text">{children}</div>
+        {hideHeader ? (
+          children
+        ) : (
+          <>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              {title ? (
+                <h2
+                  id="dialog-title"
+                  className="text-lg font-semibold text-text"
+                >
+                  {title}
+                </h2>
+              ) : (
+                <span />
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close"
+                onClick={onClose}
+                className="shrink-0"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="text-sm text-text">{children}</div>
+          </>
+        )}
         {footer ? <div className="mt-5 flex gap-3">{footer}</div> : null}
       </div>
     </div>
@@ -92,7 +103,10 @@ export function DialogActions({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex w-full flex-col-reverse gap-2 sm:flex-row", className)}
+      className={cn(
+        "flex w-full flex-col-reverse gap-2 sm:flex-row",
+        className,
+      )}
       {...props}
     />
   );

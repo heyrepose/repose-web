@@ -227,7 +227,7 @@ export default function SellPhotosPage() {
                     aria-label="Set as main photo"
                     onClick={() => setMainIndex(i)}
                     className={cn(
-                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface/95",
+                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface",
                       mainIndex === i ? "text-primary" : "text-muted",
                     )}
                   >
@@ -240,7 +240,7 @@ export default function SellPhotosPage() {
                     type="button"
                     aria-label="Remove"
                     onClick={() => clearSlot(i)}
-                    className="absolute right-1.5 top-1.5 rounded-full bg-text/70 px-2 py-0.5 text-[10px] font-medium text-surface"
+                    className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(0,0,0,0.7)] px-2 py-0.5 text-[10px] font-medium text-surface"
                   >
                     Remove
                   </button>
@@ -260,7 +260,7 @@ export default function SellPhotosPage() {
                   className={cn(
                     "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed bg-surface text-muted",
                     isRequiredEmpty
-                      ? "border-primary/40"
+                      ? "border-primary"
                       : "border-card-border",
                   )}
                 >

@@ -153,7 +153,7 @@ export default function SellerDashboardPage() {
                 key={d.date}
                 title={`${d.date}: ${formatAed(d.amountAed)}`}
                 className={cn(
-                  "min-w-0 flex-1 rounded-t-sm bg-primary/80",
+                  "min-w-0 flex-1 rounded-t-sm bg-tint",
                   h < 2 && Number(d.amountAed) === 0 && "bg-accent-soft",
                 )}
                 style={{ height: `${Math.max(h, Number(d.amountAed) > 0 ? 4 : 2)}%` }}

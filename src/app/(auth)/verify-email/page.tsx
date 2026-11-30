@@ -32,7 +32,7 @@ function VerifyEmail() {
   }, [token]);
 
   return (
-    <div className="mx-auto w-full max-w-md text-center">
+    <div className="w-full text-center">
       {state === "working" ? (
         <>
           <Spinner />
@@ -41,7 +41,7 @@ function VerifyEmail() {
       ) : null}
       {state === "done" ? (
         <>
-          <h1 className="text-2xl font-semibold">Email verified</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Email verified</h1>
           <p className="mt-2 text-sm text-muted">
             {email ? `${email} is now confirmed.` : "Your email is confirmed."}
           </p>
@@ -55,7 +55,7 @@ function VerifyEmail() {
       ) : null}
       {state === "failed" ? (
         <>
-          <h1 className="text-2xl font-semibold">Link expired</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Link expired</h1>
           <p className="mt-2 text-sm text-muted">
             This verification link is invalid or has already been used. You can
             request a new one from Settings → Security &amp; account.
@@ -74,8 +74,10 @@ function VerifyEmail() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<Spinner />}>
-      <VerifyEmail />
-    </Suspense>
+    <div className="mx-auto my-8 w-full max-w-md rounded-card border border-card-border bg-surface px-6 py-12 shadow-card">
+      <Suspense fallback={<Spinner />}>
+        <VerifyEmail />
+      </Suspense>
+    </div>
   );
 }

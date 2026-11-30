@@ -5,7 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Package } from "lucide-react";
+import { ChevronRight, Package } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import { Segmented } from "@/components/ui/segmented";
+import {
+  OrderStatusChip,
+  formatDate,
+  orderStatusLabel,
+} from "@/components/orders/order-status";
 import { apiFetch } from "@/lib/api-client";
 import { formatAed, cn } from "@/lib/utils";
 import { getChatSocket } from "@/lib/socket";
@@ -20,6 +27,7 @@ type OrderSummary = {
   totalAed: string;
   mainImageUrl?: string | null;
   title?: string;
+  createdAt?: string;
   items?: Array<{
     listing: { title: string; mainImageUrl?: string | null };
   }>;
@@ -48,7 +56,7 @@ function nextStep(status: string, role: "buyer" | "seller"): string {
       case "RELEASED":
         return "Order complete";
       default:
-        return status.replaceAll("_", " ");
+        return orderStatusLabel(status);
     }
   }
   switch (status) {
@@ -60,7 +68,7 @@ function nextStep(status: string, role: "buyer" | "seller"): string {
     case "RELEASED":
       return "Sale complete";
     default:
-      return status.replaceAll("_", " ");
+      return orderStatusLabel(status);
   }
 }
 
@@ -84,8 +92,7 @@ function OrdersInner() {
     searchParams.get("role") === "seller" ? "seller" : "buyer";
   const [role, setRole] = useState<"buyer" | "seller">(initialRole);
   const [status, setStatus] = useState(
-    searchParams.get("status") ??
-      (initialRole === "seller" ? "PAID_HELD" : ""),
+    searchParams.get("status") ?? (initialRole === "seller" ? "PAID_HELD" : ""),
   );
   const queryClient = useQueryClient();
 
@@ -119,33 +126,36 @@ function OrdersInner() {
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Orders</h1>
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <PageHeader
+        title="Orders"
+        subtitle="Track what you've bought and manage what you've sold."
+        crumbs={[{ label: "Account", href: "/profile" }, { label: "Orders" }]}
+      />
 
-      <div className="mt-4 flex gap-2">
-        {(["buyer", "seller"] as const).map((r) => (
-          <Button
-            key={r}
-            size="sm"
-            variant={role === r ? "primary" : "outline"}
-            onClick={() => switchRole(r)}
-          >
-            {r === "buyer" ? "Buying" : "Selling"}
-          </Button>
-        ))}
-      </div>
+      <Segmented
+        label="Buying or selling"
+        value={role}
+        onChange={switchRole}
+        options={[
+          { value: "buyer", label: "Buying" },
+          { value: "seller", label: "Selling" },
+        ]}
+        className="sm:max-w-xs"
+      />
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
         {STATUS_FILTERS.map((f) => (
           <button
             key={f.value || "all"}
             type="button"
+            aria-pressed={status === f.value}
             onClick={() => setStatus(f.value)}
             className={cn(
-              "shrink-0 rounded-pill border px-3 py-1.5 text-xs font-medium",
+              "min-h-[44px] shrink-0 rounded-pill border px-4 text-xs font-bold transition-colors",
               status === f.value
-                ? "border-primary bg-primary text-surface"
-                : "border-card-border bg-surface text-muted",
+                ? "border-primary bg-accent-soft text-primary"
+                : "border-card-border bg-surface text-muted hover:text-primary",
             )}
           >
             {f.label}
@@ -158,9 +168,10 @@ function OrdersInner() {
           <Spinner />
         </div>
       ) : error ? (
-        <p className="mt-4 text-sm text-muted">Could not load orders.</p>
+        <p className="text-sm text-muted">Could not load orders.</p>
       ) : !data?.length ? (
         <EmptyState
+          className="rounded-card border border-card-border bg-surface"
           title="No orders yet"
           description={
             role === "buyer"
@@ -181,7 +192,7 @@ function OrdersInner() {
           }
         />
       ) : (
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="flex flex-col gap-3">
           {data.map((o) => {
             const thumb =
               o.mainImageUrl ?? o.items?.[0]?.listing.mainImageUrl ?? null;
@@ -193,31 +204,38 @@ function OrdersInner() {
               <li key={o.id}>
                 <Link
                   href={`/orders/${o.id}`}
-                  className="flex gap-3 rounded-card border border-card-border bg-surface p-3 shadow-card"
+                  className="group flex items-center gap-4 rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:border-primary"
                 >
-                  <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                  <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
                     {thumb ? (
                       <Image
                         src={thumb}
                         alt=""
                         fill
                         className="object-cover"
-                        sizes="56px"
+                        sizes="80px"
                       />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-sm font-semibold">{title}</p>
-                    <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted">
-                      {o.status.replaceAll("_", " ")}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <OrderStatusChip status={o.status} />
+                      <span className="text-xs text-muted">
+                        #{o.id.slice(0, 8).toUpperCase()}
+                        {o.createdAt ? ` · ${formatDate(o.createdAt)}` : ""}
+                      </span>
+                    </div>
+                    <p className="mt-2 line-clamp-1 text-sm font-bold">
+                      {title}
                     </p>
-                    <p className="mt-1 text-xs text-primary">
+                    <p className="mt-0.5 text-xs text-primary">
                       {nextStep(o.status, role)}
                     </p>
-                    <p className="mt-1 text-sm font-bold">
+                    <p className="mt-1 text-base font-bold tabular-nums">
                       {formatAed(o.totalAed)}
                     </p>
                   </div>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
                 </Link>
               </li>
             );

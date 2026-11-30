@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { refreshSession } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/auth-store";
+import { AuthModal } from "@/components/auth/auth-modal";
 import { ToastProvider } from "@/components/ui/toast";
 
 /**
@@ -53,7 +54,10 @@ export function Providers({ children }: { children: ReactNode }) {
   const app = (
     <QueryClientProvider client={client}>
       <AuthHydration>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          {children}
+          <AuthModal />
+        </ToastProvider>
       </AuthHydration>
     </QueryClientProvider>
   );

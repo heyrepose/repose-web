@@ -1,4 +1,5 @@
 import type { ApiErrorBody, ApiSuccess } from "@repose/api-types";
+import { useAuthModal } from "./auth-modal";
 import { useAuthStore } from "./auth-store";
 
 const API_BASE =
@@ -126,6 +127,7 @@ export async function signOut(): Promise<void> {
   } catch {
     // Offline: still sign out locally; the refresh token expires on its own.
   }
+  useAuthModal.setState({ signingOut: true });
   useAuthStore.getState().clearSession();
 }
 

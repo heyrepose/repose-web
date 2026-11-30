@@ -122,7 +122,7 @@ export function SellerReviews({ userId }: { userId: string }) {
               </span>
             </div>
             {r.comment ? (
-              <p className="mt-2 text-sm text-text/90">{r.comment}</p>
+              <p className="mt-2 text-sm text-text">{r.comment}</p>
             ) : null}
           </li>
         ))}

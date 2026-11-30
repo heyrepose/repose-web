@@ -39,7 +39,8 @@ export function SimilarListingsRail({
 }) {
   const { data, isLoading } = useQuery({
     queryKey: ["listings", listingId, "similar"],
-    queryFn: () => apiFetch<RawCard[]>(`/listings/${listingId}/similar?limit=8`),
+    queryFn: () =>
+      apiFetch<RawCard[]>(`/listings/${listingId}/similar?limit=8`),
   });
 
   if (isLoading) {
@@ -54,7 +55,7 @@ export function SimilarListingsRail({
 
   return (
     <section className="mt-10">
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <h2 className="mb-4 text-xl font-bold tracking-tight">{title}</h2>
       <ProductGrid items={toGridItems(data)} />
     </section>
   );
@@ -72,9 +73,7 @@ export function SellerListingsRail({
   const { data, isLoading } = useQuery({
     queryKey: ["users", sellerId, "listings", "rail"],
     queryFn: () =>
-      apiFetch<RawCard[]>(
-        `/users/${sellerId}/listings?status=ACTIVE&limit=8`,
-      ),
+      apiFetch<RawCard[]>(`/users/${sellerId}/listings?status=ACTIVE&limit=8`),
   });
 
   const items = (data ?? []).filter((i) => i.id !== excludeId);
@@ -89,7 +88,7 @@ export function SellerListingsRail({
 
   return (
     <section className="mt-10">
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <h2 className="mb-4 text-xl font-bold tracking-tight">{title}</h2>
       <ProductGrid items={toGridItems(items)} />
     </section>
   );
@@ -112,7 +111,7 @@ export function TrendingRail({ title = "Trending now" }: { title?: string }) {
 
   return (
     <section className="mt-6">
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <h2 className="mb-4 text-xl font-bold tracking-tight">{title}</h2>
       <ProductGrid items={toGridItems(data)} />
     </section>
   );

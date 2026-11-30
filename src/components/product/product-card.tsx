@@ -1,7 +1,7 @@
 "use client";
 
 import type { ProductCardItem } from "@repose/api-types";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ConditionBadge } from "./condition-badge";
@@ -22,23 +22,23 @@ export function ProductCard({ item, onSave, saved, className }: Props) {
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-card border border-card-border bg-surface shadow-card",
+        "group relative flex flex-col overflow-hidden rounded-card border border-card-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(0,0,0,0.08)]",
         className,
       )}
     >
-      <Link href={`/listing/${item.id}`} className="block">
-        <div className="relative aspect-[4/5] w-full bg-accent-soft">
+      <Link href={`/listing/${item.id}`} className="flex flex-1 flex-col">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-accent-soft">
           {item.mainImageUrl ? (
             <Image
               src={item.mainImageUrl}
               alt={item.title}
               fill
-              sizes="(max-width: 768px) 50vw, 240px"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 280px"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-muted">
-              No photo
+            <div className="flex h-full items-center justify-center text-muted">
+              <ImageOff className="h-6 w-6" aria-label="No photo" />
             </div>
           )}
           {sold ? <SoldOverlay /> : null}
@@ -48,17 +48,24 @@ export function ProductCard({ item, onSave, saved, className }: Props) {
             </div>
           ) : null}
         </div>
-        <div className="flex flex-col gap-1.5 p-3">
+        <div className="flex flex-1 flex-col gap-1 p-3">
           {item.brand ? (
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="line-clamp-1 text-[11px] font-bold uppercase tracking-widest text-text">
               {item.brand}
             </p>
           ) : null}
-          <h3 className="line-clamp-2 text-sm font-medium leading-snug">
+          <h3
+            className={cn(
+              "line-clamp-1 text-sm leading-snug",
+              item.brand ? "text-muted" : "text-text",
+            )}
+          >
             {item.title || "Untitled"}
           </h3>
-          <PriceTag priceAed={item.priceAed} className="text-base font-bold" />
-          <ConditionBadge condition={item.condition} />
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+            <PriceTag priceAed={item.priceAed} className="text-lg" />
+            <ConditionBadge condition={item.condition} />
+          </div>
         </div>
       </Link>
       {onSave && !sold ? (
@@ -70,7 +77,7 @@ export function ProductCard({ item, onSave, saved, className }: Props) {
             onSave(item.id);
           }}
           className={cn(
-            "absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface/95 text-primary shadow-card",
+            "absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-primary shadow-card transition-transform hover:scale-110",
             saved && "animate-heart",
           )}
         >

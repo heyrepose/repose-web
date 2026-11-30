@@ -80,7 +80,7 @@ function Pill({
         <span
           className={cn(
             "text-xs tabular-nums",
-            active ? "text-surface/80" : "text-muted",
+            active ? "text-[rgba(255,255,255,0.8)]" : "text-muted",
           )}
         >
           {count}

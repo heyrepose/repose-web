@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default function SavedPage() {
   const { data, isLoading, error } = useQuery({
@@ -19,10 +20,15 @@ export default function SavedPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Saved</h1>
-        <p className="mt-1 text-sm text-muted">Items you&apos;ve hearted.</p>
-      </header>
+      <PageHeader
+        title="Saved items"
+        subtitle={
+          data?.length
+            ? `${data.length} ${data.length === 1 ? "piece" : "pieces"} on your wishlist`
+            : "Items you've hearted."
+        }
+        crumbs={[{ label: "Account", href: "/profile" }, { label: "Saved" }]}
+      />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -45,11 +51,7 @@ export default function SavedPage() {
           <TrendingRail title="Inspired for you" />
         </>
       ) : (
-        <ProductGrid
-          items={data}
-          enableSave
-          savedIds={data.map((i) => i.id)}
-        />
+        <ProductGrid items={data} enableSave savedIds={data.map((i) => i.id)} />
       )}
     </div>
   );

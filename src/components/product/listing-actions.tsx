@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Heart } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api-client";
@@ -61,9 +61,15 @@ export function SaveButton({ listingId, initiallySaved }: SaveProps) {
 type MessageProps = {
   listingId: string;
   sellerId: string;
+  /** Round icon button, for the mobile sticky bar. */
+  iconOnly?: boolean;
 };
 
-export function MessageSellerButton({ listingId, sellerId }: MessageProps) {
+export function MessageSellerButton({
+  listingId,
+  sellerId,
+  iconOnly = false,
+}: MessageProps) {
   const requireAuth = useRequireAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -85,14 +91,21 @@ export function MessageSellerButton({ listingId, sellerId }: MessageProps) {
 
   return (
     <Button
-      className="h-14 w-full rounded-full border-[1.5px] border-primary bg-transparent font-bold text-primary hover:bg-accent-soft"
+      variant="ghost"
+      className={
+        iconOnly
+          ? "h-[52px] w-[52px] shrink-0 border-[1.5px] border-primary px-0 text-primary"
+          : "w-full text-primary"
+      }
+      aria-label="Message seller"
       disabled={messageMutation.isPending}
       onClick={() => {
         if (!requireAuth()) return;
         messageMutation.mutate();
       }}
     >
-      Message Seller
+      <MessageCircle className="h-5 w-5" />
+      {iconOnly ? null : "Message seller"}
     </Button>
   );
 }

@@ -4,7 +4,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-card bg-accent-soft/70",
+        "animate-pulse rounded-card bg-tint",
         className,
       )}
     />

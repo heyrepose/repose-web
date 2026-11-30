@@ -74,7 +74,7 @@ export default function SellStartPage() {
       </p>
 
       {(drafts ?? []).length > 0 ? (
-        <div className="mt-4 rounded-card border border-card-border bg-accent-soft/40 p-4">
+        <div className="mt-4 rounded-card border border-card-border bg-tint p-4">
           <p className="text-sm font-semibold text-primary">
             You have {(drafts ?? []).length} unfinished draft
             {(drafts ?? []).length === 1 ? "" : "s"}

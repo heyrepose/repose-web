@@ -2,10 +2,12 @@ import { ShieldCheck } from "lucide-react";
 
 export function TrustSection() {
   return (
-    <div className="mt-4 flex items-start gap-2 border-t border-card-border/50 pt-4">
-      <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-      <p className="text-xs text-muted leading-tight">
-        <strong className="text-text font-semibold">Trust starts with transparency.</strong> Every item is carefully verified for authenticity and condition before it reaches you.
+    <div className="mt-5 flex items-start gap-3 rounded-card bg-tint p-4">
+      <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+      <p className="text-xs leading-relaxed text-text">
+        <strong className="text-text font-semibold">Protected payment.</strong>{" "}
+        Your money is held until you confirm delivery. Condition is described by
+        the seller.
       </p>
     </div>
   );

@@ -32,7 +32,7 @@ export function LeaveReview({ orderId }: { orderId: string }) {
 
   if (done) {
     return (
-      <p className="rounded-card border border-card-border bg-accent-soft/40 p-4 text-sm text-primary">
+      <p className="rounded-card border border-card-border bg-tint p-4 text-sm text-primary">
         Review submitted — thank you.
       </p>
     );

@@ -212,14 +212,14 @@ export default function SellCheckoutPage() {
             </div>
           </dl>
           {listing.description?.trim() ? (
-            <p className="line-clamp-4 border-t border-card-border pt-3 text-sm leading-relaxed text-text/85">
+            <p className="line-clamp-4 border-t border-card-border pt-3 text-sm leading-relaxed text-text">
               {listing.description}
             </p>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 rounded-card border border-card-border bg-accent-soft/30 p-3 text-sm">
+      <div className="mt-4 flex flex-col gap-2 rounded-card border border-card-border bg-tint p-3 text-sm">
         <p className="font-medium text-primary">Summary</p>
         <p className="text-muted">
           Buyers will pay{" "}

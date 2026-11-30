@@ -11,6 +11,9 @@ import { SandboxTestCards } from "@/components/checkout/sandbox-test-cards";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { PageHeader } from "@/components/ui/page-header";
+import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { Check, Lock, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 
@@ -201,148 +204,180 @@ function CheckoutInner() {
     );
   }
 
-  const imageUrl =
-    listing?.images?.[0]?.url ?? listing?.mainImageUrl ?? null;
+  const imageUrl = listing?.images?.[0]?.url ?? listing?.mainImageUrl ?? null;
   const displayTotal = listing?.priceAed ?? order?.totalAed ?? "0";
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Checkout</h1>
-        <p className="mt-1 text-sm text-muted">
-          One listing per order — pay and ship with that seller only.
-        </p>
-      </div>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <CheckoutSteps current={step === "address" ? 0 : 1} />
+      <PageHeader
+        title="Checkout"
+        subtitle="One listing per order — you pay and receive it from that seller."
+        crumbs={[{ label: "Bag", href: "/cart" }, { label: "Checkout" }]}
+      />
 
-      {listing ? (
-        <div className="flex gap-3 rounded-card border border-card-border bg-surface p-3 shadow-card">
-          <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
-            {imageUrl ? (
-              <Image
-                src={imageUrl}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="80px"
-              />
-            ) : null}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm font-semibold">{listing.title}</p>
-            <p className="mt-1 text-lg font-bold">
-              {formatAed(listing.priceAed)}
-            </p>
-          </div>
-        </div>
-      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {step === "address" ? (
+            <>
+              {canceled ? (
+                <p className="rounded-card bg-tint px-4 py-3 text-sm text-primary">
+                  Payment was cancelled — you haven&apos;t been charged. Choose
+                  an address to try again.
+                </p>
+              ) : null}
+              <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="flex items-center gap-2 text-base font-bold">
+                    <MapPin className="h-5 w-5 text-primary" />
+                    Delivery address
+                  </h2>
+                  <button
+                    type="button"
+                    className="flex min-h-[44px] items-center gap-1 text-sm font-bold text-primary"
+                    onClick={() => setAddOpen(true)}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add new
+                  </button>
+                </div>
+                {!addresses.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setAddOpen(true)}
+                    className="w-full rounded-card border border-dashed border-primary p-6 text-sm text-muted hover:bg-tint"
+                  >
+                    Add a delivery address to continue.
+                  </button>
+                ) : (
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {addresses.map((a) => {
+                      const selected = addressId === a.id;
+                      return (
+                        <li key={a.id}>
+                          <button
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => setAddressId(a.id)}
+                            className={cn(
+                              "relative h-full w-full rounded-card border-[1.5px] p-4 pr-12 text-left text-sm transition-colors",
+                              selected
+                                ? "border-primary bg-tint"
+                                : "border-card-border bg-surface hover:border-primary",
+                            )}
+                          >
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border",
+                                selected
+                                  ? "border-primary bg-primary text-surface"
+                                  : "border-card-border",
+                              )}
+                            >
+                              {selected ? <Check className="h-3 w-3" /> : null}
+                            </span>
+                            <p className="font-bold">{a.label ?? "Address"}</p>
+                            <p className="mt-1 text-muted">
+                              {a.line1}
+                              {a.line2 ? `, ${a.line2}` : ""}
+                            </p>
+                            <p className="text-muted">
+                              {a.city}, {a.emirate}
+                            </p>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
 
-      {step === "address" ? (
-        <>
-          {canceled ? (
-            <p className="rounded-card border border-card-border bg-accent-soft/40 px-3 py-2 text-sm text-muted">
-              Payment was cancelled — you haven&apos;t been charged. Choose an
-              address to try again.
-            </p>
-          ) : null}
-          <section>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Delivery address</h2>
-              <button
-                type="button"
-                className="text-sm text-primary"
-                onClick={() => setAddOpen(true)}
-              >
-                Add new
-              </button>
-            </div>
-            {!addresses.length ? (
-              <p className="rounded-card border border-card-border bg-surface p-4 text-sm text-muted">
-                Add a delivery address to continue.
+              <SandboxTestCards />
+            </>
+          ) : order ? (
+            <div className="flex flex-col items-center gap-4 rounded-card border border-card-border bg-surface px-5 py-12 text-center shadow-card">
+              <Spinner />
+              <p className="text-sm text-muted">
+                Taking you to our secure payment page…
               </p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {addresses.map((a) => (
-                  <li key={a.id}>
-                    <button
-                      type="button"
-                      onClick={() => setAddressId(a.id)}
-                      className={cn(
-                        "w-full rounded-card border p-3 text-left text-sm",
-                        addressId === a.id
-                          ? "border-primary bg-accent-soft/40"
-                          : "border-card-border bg-surface",
-                      )}
-                    >
-                      <p className="font-medium">{a.label ?? "Address"}</p>
-                      <p className="mt-1 text-muted">
-                        {a.line1}
-                        {a.line2 ? `, ${a.line2}` : ""}
-                      </p>
-                      <p className="text-muted">
-                        {a.city}, {a.emirate}
-                      </p>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+              <a
+                href={order.checkoutUrl}
+                className="text-sm font-bold text-primary underline-offset-2 hover:underline"
+              >
+                Not redirected? Continue to payment
+              </a>
+              <p className="max-w-sm text-xs text-muted">
+                Funds are held securely until you confirm receipt (or after 7
+                days of shipping).
+              </p>
+            </div>
+          ) : null}
+        </div>
 
-          <div className="rounded-card border border-card-border bg-surface p-4 shadow-card">
+        <aside className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-5 shadow-card lg:sticky lg:top-32">
+          <h2 className="text-base font-bold">Order summary</h2>
+          {listing ? (
+            <div className="flex gap-3">
+              <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                {imageUrl ? (
+                  <Image
+                    src={imageUrl}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="80px"
+                  />
+                ) : null}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm font-semibold">
+                  {listing.title}
+                </p>
+                <p className="mt-1 text-xs text-muted">Quantity 1</p>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="border-t border-card-border pt-4">
             <div className="flex justify-between text-sm">
               <span className="text-muted">Item price</span>
-              <span>{formatAed(displayTotal)}</span>
+              <span className="tabular-nums">{formatAed(displayTotal)}</span>
             </div>
-            <p className="mt-2 text-xs text-muted">
-              Platform commission is deducted from the seller — you pay the
-              listed price. Payment is held until you confirm delivery.
-            </p>
-            <div className="mt-3 flex justify-between border-t border-card-border pt-3 text-base font-bold">
-              <span>Total</span>
-              <span>{formatAed(displayTotal)}</span>
+            <div className="mt-3 flex items-baseline justify-between border-t border-card-border pt-3">
+              <span className="text-base font-bold">Total</span>
+              <span className="text-xl font-bold tabular-nums">
+                {formatAed(displayTotal)}
+              </span>
             </div>
           </div>
 
-          <SandboxTestCards />
+          {error ? <p className="text-sm font-semibold">{error}</p> : null}
 
-          {error ? <p className="text-sm text-muted">{error}</p> : null}
-
-          <Button
-            className="w-full"
-            disabled={!addressId || creating || !listing}
-            onClick={createOrder}
-          >
-            {creating ? <Spinner className="h-4 w-4" /> : null}
-            Continue to payment
-          </Button>
-        </>
-      ) : order ? (
-        <>
-          <div className="rounded-card border border-card-border bg-surface p-4 shadow-card">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted">Order total</span>
-              <span className="font-bold">{formatAed(order.totalAed)}</span>
-            </div>
-            <p className="mt-2 text-xs text-muted">
-              Funds are held securely until you confirm receipt (or after 7 days
-              of shipping).
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Spinner />
-            <p className="text-sm text-muted">
-              Taking you to our secure payment page…
-            </p>
-            <a
-              href={order.checkoutUrl}
-              className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+          {step === "address" ? (
+            <Button
+              className="w-full"
+              disabled={!addressId || creating || !listing}
+              onClick={createOrder}
             >
-              Not redirected? Continue to payment
-            </a>
+              {creating ? (
+                <Spinner className="h-4 w-4" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
+              Continue to payment
+            </Button>
+          ) : null}
+
+          <div className="flex gap-3 rounded-card bg-tint p-3">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <p className="text-xs leading-relaxed text-text">
+              You pay the listed price — platform commission comes from the
+              seller. Payment is held until you confirm delivery.
+            </p>
           </div>
-        </>
-      ) : null}
+        </aside>
+      </div>
 
       <Sheet
         open={addOpen}

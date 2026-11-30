@@ -19,10 +19,7 @@ export function BuyButton({
 
   return (
     <Button
-      className={cn(
-        "h-14 w-full rounded-full font-bold shadow-none transition-shadow hover:shadow-[0_4px_12px_rgba(38,74,46,0.25)]",
-        className,
-      )}
+      className={cn("w-full text-base font-bold", className)}
       onClick={() => {
         if (!requireAuth()) return;
         sessionStorage.setItem(

@@ -16,6 +16,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { PageHeader } from "@/components/ui/page-header";
+import { Segmented } from "@/components/ui/segmented";
 
 type InventoryItem = ProductCardItem & {
   status?: string;
@@ -44,9 +46,7 @@ export default function MyListingsPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["my-listings", status],
     queryFn: () =>
-      apiFetch<InventoryItem[]>(
-        `/users/me/listings?status=${status}&limit=40`,
-      ),
+      apiFetch<InventoryItem[]>(`/users/me/listings?status=${status}&limit=40`),
   });
 
   const remove = useMutation({
@@ -57,8 +57,7 @@ export default function MyListingsPage() {
       void qc.invalidateQueries({ queryKey: ["my-listings"] });
       toast("Listing removed", "success");
     },
-    onError: (e) =>
-      toast("Could not remove", "error", e),
+    onError: (e) => toast("Could not remove", "error", e),
   });
 
   const unpublish = useMutation({
@@ -69,8 +68,7 @@ export default function MyListingsPage() {
       void qc.invalidateQueries({ queryKey: ["my-listings"] });
       toast("Listing unpublished — publish again when ready", "success");
     },
-    onError: (e) =>
-      toast("Could not unpublish", "error", e),
+    onError: (e) => toast("Could not unpublish", "error", e),
   });
 
   const updatePrice = useMutation({
@@ -84,8 +82,7 @@ export default function MyListingsPage() {
       void qc.invalidateQueries({ queryKey: ["my-listings"] });
       toast("Price updated", "success");
     },
-    onError: (e) =>
-      toast("Could not update price", "error", e),
+    onError: (e) => toast("Could not update price", "error", e),
   });
 
   const relist = useMutation({
@@ -96,8 +93,7 @@ export default function MyListingsPage() {
       void qc.invalidateQueries({ queryKey: ["my-listings"] });
       window.location.href = `/sell/${data.id}/edit`;
     },
-    onError: (e) =>
-      toast("Could not relist", "error", e),
+    onError: (e) => toast("Could not relist", "error", e),
   });
 
   async function shareItem(item: InventoryItem) {
@@ -118,29 +114,35 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">My listings</h1>
-        <Link href="/sell">
-          <Button size="sm">
-            <Plus className="h-4 w-4" />
-            List new
-          </Button>
-        </Link>
-      </div>
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <PageHeader
+        title="My listings"
+        subtitle="Manage what's in your closet."
+        crumbs={[
+          { label: "Account", href: "/profile" },
+          { label: "My listings" },
+        ]}
+        action={
+          <Link href="/sell">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              List new item
+            </Button>
+          </Link>
+        }
+      />
 
-      <div className="flex gap-2">
-        {(["ACTIVE", "SOLD", "DRAFT"] as const).map((s) => (
-          <Button
-            key={s}
-            size="sm"
-            variant={status === s ? "primary" : "outline"}
-            onClick={() => setStatus(s)}
-          >
-            {s.charAt(0) + s.slice(1).toLowerCase()}
-          </Button>
-        ))}
-      </div>
+      <Segmented
+        label="Listing status"
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: "ACTIVE", label: "Active" },
+          { value: "SOLD", label: "Sold" },
+          { value: "DRAFT", label: "Drafts" },
+        ]}
+        className="sm:max-w-md"
+      />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -150,6 +152,7 @@ export default function MyListingsPage() {
         <p className="text-sm text-muted">Could not load listings.</p>
       ) : !(data ?? []).length ? (
         <EmptyState
+          className="rounded-card border border-card-border bg-surface"
           title="Nothing here"
           description={
             status === "DRAFT"
@@ -170,14 +173,14 @@ export default function MyListingsPage() {
               key={item.id}
               className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card"
             >
-              <div className="flex gap-3 p-3">
+              <div className="flex gap-4 p-4">
                 <Link
                   href={
                     status === "DRAFT"
                       ? continueHref(item)
                       : `/listing/${item.id}`
                   }
-                  className="relative h-24 w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft"
+                  className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-card bg-accent-soft sm:w-28"
                 >
                   {item.mainImageUrl ? (
                     <Image
@@ -185,17 +188,17 @@ export default function MyListingsPage() {
                       alt=""
                       fill
                       className="object-cover"
-                      sizes="80px"
+                      sizes="112px"
                     />
                   ) : null}
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm font-semibold">
+                  <p className="line-clamp-2 text-base font-semibold">
                     {item.title || "Untitled draft"}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                     {item.priceAed ? (
-                      <span className="text-sm font-bold text-primary">
+                      <span className="text-lg font-bold text-text">
                         {formatAed(item.priceAed)}
                       </span>
                     ) : null}

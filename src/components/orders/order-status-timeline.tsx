@@ -1,85 +1,67 @@
+import { Check, CreditCard, Home, PackageCheck, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { orderStatusLabel } from "./order-status";
 
 const STEPS = [
-  "PENDING_PAYMENT",
-  "PAID_HELD",
-  "SHIPPED",
-  "DELIVERED",
-  "RELEASED",
+  { status: "PENDING_PAYMENT", label: "Ordered", icon: CreditCard },
+  { status: "PAID_HELD", label: "Paid", icon: Check },
+  { status: "SHIPPED", label: "Shipped", icon: Truck },
+  { status: "DELIVERED", label: "Delivered", icon: Home },
+  { status: "RELEASED", label: "Complete", icon: PackageCheck },
 ] as const;
-
-const LABELS: Record<string, string> = {
-  PENDING_PAYMENT: "Payment",
-  PAID_HELD: "Paid",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  RELEASED: "Complete",
-  CANCELLED: "Cancelled",
-  REFUNDED: "Refunded",
-  DISPUTED: "Disputed",
-};
 
 export function OrderStatusTimeline({ status }: { status: string }) {
   const terminal = ["CANCELLED", "REFUNDED", "DISPUTED"].includes(status);
-  const activeIdx = STEPS.indexOf(status as (typeof STEPS)[number]);
+  const activeIdx = STEPS.findIndex((s) => s.status === status);
 
   if (terminal) {
     return (
       <div className="rounded-card border border-card-border bg-surface p-4 text-center shadow-card">
-        <p className="text-sm font-semibold text-primary">
-          {LABELS[status] ?? status}
+        <p className="text-sm font-bold text-primary">
+          Order {orderStatusLabel(status).toLowerCase()}
         </p>
       </div>
     );
   }
 
   return (
-    <ol className="flex items-start justify-between gap-1">
+    <ol className="flex items-start rounded-card border border-card-border bg-surface px-1 py-5 shadow-card">
       {STEPS.map((step, i) => {
         const done = activeIdx >= i;
-        const current = activeIdx === i;
+        const Icon = step.icon;
         return (
-          <li key={step} className="flex flex-1 flex-col items-center gap-2">
-            <div className="flex w-full items-center">
-              {i > 0 ? (
-                <div
-                  className={cn(
-                    "h-0.5 flex-1",
-                    activeIdx >= i ? "bg-primary" : "bg-card-border",
-                  )}
-                />
-              ) : (
-                <div className="flex-1" />
-              )}
-              <div
+          <li
+            key={step.status}
+            aria-current={activeIdx === i ? "step" : undefined}
+            className="relative flex flex-1 flex-col items-center gap-2"
+          >
+            {i > 0 ? (
+              <span
+                aria-hidden
                 className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                  done
-                    ? "bg-primary text-surface"
-                    : "border border-card-border bg-surface text-muted",
-                  current && "ring-2 ring-accent-soft ring-offset-2",
+                  "absolute right-1/2 top-[19px] h-0.5 w-full",
+                  done ? "bg-primary" : "bg-card-border",
                 )}
-              >
-                {i + 1}
-              </div>
-              {i < STEPS.length - 1 ? (
-                <div
-                  className={cn(
-                    "h-0.5 flex-1",
-                    activeIdx > i ? "bg-primary" : "bg-card-border",
-                  )}
-                />
-              ) : (
-                <div className="flex-1" />
-              )}
-            </div>
+              />
+            ) : null}
             <span
               className={cn(
-                "text-center text-[10px] font-medium",
+                "relative z-10 flex h-10 w-10 items-center justify-center rounded-full",
+                done
+                  ? "bg-primary text-surface"
+                  : "border border-card-border bg-surface text-muted",
+                activeIdx === i && "ring-4 ring-accent-soft",
+              )}
+            >
+              <Icon className="h-4 w-4" />
+            </span>
+            <span
+              className={cn(
+                "text-center text-[11px] font-semibold",
                 done ? "text-primary" : "text-muted",
               )}
             >
-              {LABELS[step]}
+              {step.label}
             </span>
           </li>
         );

@@ -81,7 +81,7 @@ export default function NotificationsPage() {
               <div
                 className={cn(
                   "rounded-card border border-card-border p-4 shadow-card transition-colors",
-                  unread ? "bg-accent-soft/50" : "bg-surface",
+                  unread ? "bg-tint" : "bg-surface",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">

@@ -1,29 +1,12 @@
 "use client";
 
-import {
-  useInfiniteQuery,
-  useQuery,
-} from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-  FormEvent,
-} from "react";
-import {
-  SlidersHorizontal,
-  Search as SearchIcon,
-  X,
-} from "lucide-react";
+import { Suspense, useEffect, useMemo, useState, FormEvent } from "react";
+import { SlidersHorizontal, Search as SearchIcon, X } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
 import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
-import {
-  apiFetchWithMeta,
-  ApiError,
-  apiFetch,
-} from "@/lib/api-client";
+import { apiFetchWithMeta, ApiError, apiFetch } from "@/lib/api-client";
 import { ProductGrid } from "@/components/product/product-grid";
 import { TrendingRail } from "@/components/product/recommendation-rails";
 import {
@@ -35,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   clearRecentSearches,
   getRecentSearches,
@@ -48,13 +32,7 @@ type SearchFacets = {
   condition?: FacetBucket[];
 };
 
-const FALLBACK_TRENDING = [
-  "Leather",
-  "Silk",
-  "Blazer",
-  "Loafers",
-  "Burberry",
-];
+const FALLBACK_TRENDING = ["Leather", "Silk", "Blazer", "Loafers", "Burberry"];
 
 function conditionLabel(value: string): string {
   return (
@@ -137,9 +115,9 @@ function SearchInner() {
     activeCategories.find((c) => c.slug === slug)?.name ?? slug;
 
   const queryString = useMemo(() => {
-      const params = new URLSearchParams();
-      if (qParam) params.set("q", qParam);
-      if (sortParam) params.set("sort", sortParam);
+    const params = new URLSearchParams();
+    if (qParam) params.set("q", qParam);
+    if (sortParam) params.set("sort", sortParam);
     Object.entries(filtersFromUrl).forEach(([k, v]) => {
       if (v) params.set(k, v);
     });
@@ -170,17 +148,13 @@ function SearchInner() {
     placeholderData: (prev) => prev,
   });
 
-  const items = useMemo(
-    () => data?.pages.flatMap((p) => p.data) ?? [],
-    [data],
-  );
+  const items = useMemo(() => data?.pages.flatMap((p) => p.data) ?? [], [data]);
   const meta = data?.pages[0]?.meta;
   const facets = meta?.facets as SearchFacets | undefined;
   const resultCount = meta?.resultCount;
 
-  const activeFilterCount = Object.values(filtersFromUrl).filter(
-    Boolean,
-  ).length;
+  const activeFilterCount =
+    Object.values(filtersFromUrl).filter(Boolean).length;
   const hasQueryContext = Boolean(qParam) || activeFilterCount > 0;
 
   const showInitialSkeleton = isLoading && !data;
@@ -265,28 +239,30 @@ function SearchInner() {
     return chips;
   }, [filtersFromUrl, activeCategories]);
 
-  const trending =
-    homeFeed?.trendingTags?.length ? homeFeed.trendingTags : FALLBACK_TRENDING;
+  const trending = homeFeed?.trendingTags?.length
+    ? homeFeed.trendingTags
+    : FALLBACK_TRENDING;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Explore</h1>
-        {typeof resultCount === "number" && !showInitialSkeleton ? (
-          <span className="text-sm text-muted tabular-nums">
-            {resultCount} {resultCount === 1 ? "result" : "results"}
-          </span>
-        ) : null}
-      </div>
+      <PageHeader
+        title={qParam ? `Results for “${qParam}”` : "Explore"}
+        subtitle={
+          typeof resultCount === "number" && !showInitialSkeleton
+            ? `${resultCount} ${resultCount === 1 ? "piece" : "pieces"} available`
+            : "Pre-loved fashion from closets across the UAE."
+        }
+        crumbs={[{ label: "Home", href: "/" }, { label: "Explore" }]}
+      />
 
       <form onSubmit={onSubmit} className="flex gap-2">
         <div className="relative flex-1">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Brand, style, keyword…"
-            className="h-12 w-full rounded-pill border border-card-border bg-surface pl-10 pr-10 text-sm outline-none focus:border-primary"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Brand, style, keyword…"
+            className="h-[52px] w-full rounded-pill border border-card-border bg-surface pl-11 pr-11 text-sm outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-accent-soft"
             enterKeyHint="search"
             autoComplete="off"
           />
@@ -345,7 +321,9 @@ function SearchInner() {
             </section>
           ) : null}
           <section>
-            <h2 className="mb-2 text-sm font-semibold text-muted">Trending</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
+              Trending
+            </h2>
             <div className="flex flex-wrap gap-2">
               {trending.map((tag) => (
                 <button
@@ -356,7 +334,7 @@ function SearchInner() {
                     trackRecentSearch(tag);
                     pushParams({ q: tag, sort: "relevance" });
                   }}
-                  className="min-h-[44px] rounded-pill bg-accent-soft px-3 py-2 text-sm font-medium text-primary"
+                  className="min-h-[44px] rounded-pill border border-card-border bg-surface px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-accent-soft"
                 >
                   {tag}
                 </button>
@@ -366,7 +344,7 @@ function SearchInner() {
         </>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-y border-card-border py-3">
         <Button
           type="button"
           variant="outline"
@@ -382,7 +360,7 @@ function SearchInner() {
             </span>
           ) : null}
         </Button>
-        <div className="min-w-[150px] flex-1 sm:flex-none">
+        <div className="order-last ml-auto min-w-[180px] flex-1 sm:flex-none">
           <Select
             value={sortParam}
             onChange={(e) => pushParams({ sort: e.target.value })}
@@ -398,7 +376,7 @@ function SearchInner() {
           <button
             type="button"
             onClick={clearAll}
-            className="ml-auto min-h-[44px] text-sm font-medium text-primary underline"
+            className="min-h-[44px] px-2 text-sm font-bold text-primary underline-offset-2 hover:underline"
           >
             Clear all
           </button>
@@ -438,7 +416,7 @@ function SearchInner() {
       ) : null}
 
       {showInitialSkeleton ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -472,7 +450,7 @@ function SearchInner() {
               isFetching && !isFetchingNextPage ? "opacity-70" : "opacity-100",
             )}
           >
-        <ProductGrid
+            <ProductGrid
               items={items}
               emptyTitle="No matches"
               emptyMessage="Try a search or open filters to browse."

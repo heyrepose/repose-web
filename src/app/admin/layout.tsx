@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/lib/hooks";
 import { useAuthStore } from "@/lib/auth-store";
+import { AuthGate } from "@/components/auth/auth-gate";
 import { Spinner } from "@/components/ui/spinner";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -14,7 +15,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const router = useRouter();
 
-  const { data: me, isLoading, isError } = useQuery({
+  const {
+    data: me,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["me-role"],
     enabled: hydrated && isAuthenticated,
     queryFn: () =>
@@ -25,13 +30,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         username?: string | null;
       }>("/users/me"),
   });
-
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!isAuthenticated) {
-      router.replace("/login?redirect=/admin");
-    }
-  }, [hydrated, isAuthenticated, router]);
 
   useEffect(() => {
     if (me && accessToken) {
@@ -54,13 +52,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     }
   }, [hydrated, isAuthenticated, isLoading, isError, me, router]);
 
-  if (
-    !hydrated ||
-    !isAuthenticated ||
-    isLoading ||
-    !me ||
-    me.role !== "ADMIN"
-  ) {
+  if (hydrated && !isAuthenticated) return <AuthGate />;
+
+  if (!hydrated || isLoading || !me || me.role !== "ADMIN") {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
         <Spinner />

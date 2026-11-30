@@ -32,26 +32,44 @@ export function ListingCtaBlock({
     return <OwnerListingActions listingId={listingId} status={status} />;
   }
 
+  if (compact) {
+    return status === "ACTIVE" ? (
+      <div className="flex gap-2">
+        <MessageSellerButton
+          listingId={listingId}
+          sellerId={sellerId}
+          iconOnly
+        />
+        <AddToCartButton listingId={listingId} className="flex-1 px-3" />
+        <BuyButton
+          listingId={listingId}
+          priceAed={priceAed}
+          className="flex-1 px-3 text-sm"
+        />
+      </div>
+    ) : (
+      <p className="w-full text-center text-sm text-muted">
+        This item is no longer available
+      </p>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {status === "ACTIVE" ? (
         <>
-          <AddToCartButton listingId={listingId} prominent />
           <BuyButton listingId={listingId} priceAed={priceAed} />
+          <AddToCartButton listingId={listingId} />
           <MessageSellerButton listingId={listingId} sellerId={sellerId} />
         </>
-      ) : !compact ? (
-        <p className="text-sm text-muted">This item is not available.</p>
       ) : (
-        <p className="w-full text-center text-sm text-muted">
-          This item is no longer available
+        <p className="rounded-card border border-card-border bg-surface p-4 text-center text-sm text-muted">
+          This item is no longer available.
         </p>
       )}
-      {!compact ? (
-        <div className="mt-2">
-          <ReportListingButton listingId={listingId} />
-        </div>
-      ) : null}
+      <div className="flex justify-center">
+        <ReportListingButton listingId={listingId} />
+      </div>
     </div>
   );
 }
