@@ -15,10 +15,10 @@ const nextConfig = {
   //   2. Next.js server (serverFetch, RSC, sitemap) — runs INSIDE the web
   //      container, can reach "api:4000" over the Docker bridge network.
   //
-  // Solution: set API_BASE_URL to the proxy path "/proxy/api/v1" so both
-  // callers use the same variable. The rewrite rule below forwards those
-  // requests from the Next.js server to the real API container.
-  // INTERNAL_API_URL is used by the rewrite destination only.
+  // Solution: set API_BASE_URL to the proxy path "/proxy/api/v1" for the
+  // browser; the rewrite rule below forwards those requests to the API
+  // container. Server-side fetches cannot use a relative URL, so serverFetch
+  // calls INTERNAL_API_URL directly (see src/lib/api-client.ts).
   env: {
     API_BASE_URL:
       process.env.API_BASE_URL ?? "http://localhost:4000/api/v1",

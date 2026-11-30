@@ -4,6 +4,13 @@ import { useAuthStore } from "./auth-store";
 const API_BASE =
   process.env.API_BASE_URL ?? "http://localhost:4000/api/v1";
 
+/**
+ * Base URL for requests made by the Next.js server. In Docker `API_BASE_URL` is the relative
+ * proxy path, which Node's fetch cannot resolve, so the server calls the API directly.
+ * `INTERNAL_API_URL` is never sent to the browser; unset (local dev, Vercel) uses `API_BASE`.
+ */
+const SERVER_API_BASE = process.env.INTERNAL_API_URL || API_BASE;
+
 export class ApiError extends Error {
   statusCode: number;
   errorCode: string;
@@ -257,7 +264,7 @@ export async function serverFetch<T>(
 ): Promise<{ data: T | null; error: string | null }> {
   try {
     const res = await fetch(
-      `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`,
+      `${SERVER_API_BASE}${path.startsWith("/") ? path : `/${path}`}`,
       {
         ...init,
         headers: {
@@ -290,7 +297,7 @@ export async function serverFetchWithMeta<T>(
 }> {
   try {
     const res = await fetch(
-      `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`,
+      `${SERVER_API_BASE}${path.startsWith("/") ? path : `/${path}`}`,
       {
         ...init,
         headers: {
