@@ -14,10 +14,16 @@ export function getChatSocket(): Socket | null {
   const token = useAuthStore.getState().accessToken;
   if (!token) return null;
 
-  if (socket?.connected) return socket;
+  // One connection per session: a socket that is still connecting must be reused,
+  // otherwise each caller opens another one.
+  if (socket) {
+    if (!socket.active) socket.connect();
+    return socket;
+  }
 
   socket = io(`${SOCKET_URL}/chat`, {
-    auth: { token },
+    // Read on every (re)connect so a refreshed access token is used.
+    auth: (cb) => cb({ token: useAuthStore.getState().accessToken }),
     transports: ["websocket", "polling"],
     autoConnect: true,
   });
@@ -29,3 +35,8 @@ export function disconnectChatSocket(): void {
   socket?.disconnect();
   socket = null;
 }
+
+// Never keep the previous account's connection after signing out.
+useAuthStore.subscribe((state) => {
+  if (!state.accessToken) disconnectChatSocket();
+});

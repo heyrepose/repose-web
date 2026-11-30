@@ -4,11 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, MapPin, Search, ShoppingBag, User } from "lucide-react";
+import {
+  Bell,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import { useAuth } from "@/lib/hooks";
 import { useAuthStore } from "@/lib/auth-store";
 import { getApiBaseUrl } from "@/lib/api-client";
 import { useCartCount } from "@/lib/cart";
+import { useUnreadMessages } from "@/lib/unread";
+import { CountBadge } from "@/components/ui/count-badge";
 import { useAuthModal } from "@/lib/auth-modal";
 import { trackRecentSearch } from "@/lib/history";
 
@@ -28,6 +38,7 @@ export function TopAppBar() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const cartCount = useCartCount();
+  const unreadMessages = useUnreadMessages();
   const openAuth = useAuthModal((s) => s.open);
 
   useLayoutEffect(() => {
@@ -209,6 +220,26 @@ export function TopAppBar() {
           {/* Auth links or Profile */}
           {isAuthenticated ? (
             <div className="flex items-center gap-1">
+              {/* Below md the bottom bar and profile page carry these. */}
+              <Link
+                href="/saved"
+                className="hidden h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40 md:flex"
+                aria-label="Saved items"
+              >
+                <Heart className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/messages"
+                className="relative hidden h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40 md:flex"
+                aria-label={
+                  unreadMessages
+                    ? `Messages, ${unreadMessages} unread`
+                    : "Messages"
+                }
+              >
+                <MessageCircle className="h-4 w-4" />
+                <CountBadge count={unreadMessages} />
+              </Link>
               <Link
                 href="/notifications"
                 className="relative flex h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40"
@@ -228,22 +259,17 @@ export function TopAppBar() {
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-2.5 text-xs font-medium text-text">
-              <button
-                type="button"
-                onClick={() => openAuth("login")}
-                className="hover:opacity-80"
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => openAuth("signup")}
-                className="hidden underline underline-offset-4 hover:opacity-80 min-[400px]:block"
-              >
-                Sign up
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => openAuth("login")}
+              aria-label="Sign in / Sign up"
+              className="flex h-8 min-w-8 items-center justify-center whitespace-nowrap text-xs font-medium text-text hover:opacity-80"
+            >
+              <User className="h-4 w-4 min-[400px]:hidden" />
+              <span className="hidden min-[400px]:inline">
+                Sign in / Sign up
+              </span>
+            </button>
           )}
 
           {/* Cart Bag Icon with badge */}
@@ -280,7 +306,7 @@ export function TopAppBar() {
               New Arrivals
             </Link>
             <Link
-              href="/category/designers"
+              href="/designers"
               className="shrink-0 text-text/80 hover:text-text transition-colors"
             >
               Designers

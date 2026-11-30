@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
-import { apiFetch } from "@/lib/api-client";
+import { usePagedList } from "@/lib/paged";
+import { LoadMore } from "@/components/ui/load-more";
 import { ProductGrid } from "@/components/product/product-grid";
 import { TrendingRail } from "@/components/product/recommendation-rails";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,18 +13,19 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default function SavedPage() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["saved"],
-    queryFn: () => apiFetch<ProductCardItem[]>("/listings/saved?limit=40"),
-  });
+  const list = usePagedList<ProductCardItem>(
+    ["saved"],
+    "/listings/saved?limit=24",
+  );
+  const { items: data, isLoading, error, hasNextPage } = list;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Saved items"
         subtitle={
-          data?.length
-            ? `${data.length} ${data.length === 1 ? "piece" : "pieces"} on your wishlist`
+          data.length
+            ? `${data.length}${hasNextPage ? "+" : ""} ${data.length === 1 ? "piece" : "pieces"} on your wishlist`
             : "Items you've hearted."
         }
         crumbs={[{ label: "Account", href: "/profile" }, { label: "Saved" }]}
@@ -36,7 +37,7 @@ export default function SavedPage() {
         </div>
       ) : error ? (
         <p className="text-sm text-muted">Could not load saved items.</p>
-      ) : !data?.length ? (
+      ) : !data.length ? (
         <>
           <EmptyState
             title="Nothing saved yet"
@@ -51,7 +52,14 @@ export default function SavedPage() {
           <TrendingRail title="Inspired for you" />
         </>
       ) : (
-        <ProductGrid items={data} enableSave savedIds={data.map((i) => i.id)} />
+        <>
+          <ProductGrid
+            items={data}
+            enableSave
+            savedIds={data.map((i) => i.id)}
+          />
+          <LoadMore list={list} />
+        </>
       )}
     </div>
   );

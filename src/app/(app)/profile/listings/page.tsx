@@ -1,12 +1,14 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ProductCardItem } from "@repose/api-types";
 import { Package, Plus, Share2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { usePagedList } from "@/lib/paged";
+import { LoadMore } from "@/components/ui/load-more";
 import { copyText } from "@/lib/copy-text";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -43,11 +45,11 @@ export default function MyListingsPage() {
   const [priceItem, setPriceItem] = useState<InventoryItem | null>(null);
   const [priceAed, setPriceAed] = useState("");
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["my-listings", status],
-    queryFn: () =>
-      apiFetch<InventoryItem[]>(`/users/me/listings?status=${status}&limit=40`),
-  });
+  const list = usePagedList<InventoryItem>(
+    ["my-listings", status],
+    `/users/me/listings?status=${status}&limit=20`,
+  );
+  const { items: data, isLoading, error } = list;
 
   const remove = useMutation({
     mutationFn: (id: string) =>
@@ -286,6 +288,7 @@ export default function MyListingsPage() {
           ))}
         </ul>
       )}
+      <LoadMore list={list} />
 
       <ConfirmDialog
         open={Boolean(removeId)}

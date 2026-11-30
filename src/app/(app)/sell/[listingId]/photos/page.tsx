@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { uploadToCloudinary } from "@/lib/upload";
 
 type UploadUrl = {
   uploadUrl: string;
@@ -20,43 +21,11 @@ type UploadUrl = {
   publicId: string;
 };
 
-type CloudinaryUploadResponse = {
-  secure_url: string;
-  public_id: string;
-  error?: { message?: string };
-};
-
 type Slot = { file?: File; preview: string; existingUrl?: string } | null;
 
 type ListingDetail = {
   images: Array<{ url: string; sortOrder: number }>;
 };
-
-async function uploadToCloudinary(
-  file: File,
-  signed: UploadUrl,
-): Promise<string> {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("api_key", signed.apiKey);
-  form.append("timestamp", String(signed.timestamp));
-  form.append("signature", signed.signature);
-  form.append("folder", signed.folder);
-  form.append("public_id", signed.publicId);
-
-  const cloudRes = await fetch(signed.uploadUrl, {
-    method: "POST",
-    body: form,
-  });
-  const cloudJson = (await cloudRes.json()) as CloudinaryUploadResponse;
-  if (!cloudRes.ok || !cloudJson.secure_url) {
-    throw new Error(
-      cloudJson.error?.message ??
-        `Cloudinary upload failed (${cloudRes.status})`,
-    );
-  }
-  return cloudJson.secure_url;
-}
 
 const MAX = 5;
 /** Only one photo is required; the rest are optional extras. */
@@ -95,10 +64,7 @@ export default function SellPhotosPage() {
 
   const filled = slots.filter(Boolean).length;
   // Show filled slots + one next empty up to MAX (don't force all 5 empty boxes).
-  const visibleCount = Math.min(
-    MAX,
-    Math.max(MIN + 1, filled + 1),
-  );
+  const visibleCount = Math.min(MAX, Math.max(MIN + 1, filled + 1));
 
   function onPick(fileList: FileList | null) {
     if (!fileList?.length) return;
@@ -259,9 +225,7 @@ export default function SellPhotosPage() {
                   }}
                   className={cn(
                     "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed bg-surface text-muted",
-                    isRequiredEmpty
-                      ? "border-primary"
-                      : "border-card-border",
+                    isRequiredEmpty ? "border-primary" : "border-card-border",
                   )}
                 >
                   <Camera className="h-5 w-5" />

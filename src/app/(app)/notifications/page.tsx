@@ -1,9 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import Link from "next/link";
-import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
+import { usePagedList } from "@/lib/paged";
+import { LoadMore } from "@/components/ui/load-more";
 import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
@@ -24,11 +26,11 @@ export default function NotificationsPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () =>
-      apiFetchWithMeta<NotificationItem[]>("/notifications?limit=40"),
-  });
+  const list = usePagedList<NotificationItem>(
+    ["notifications"],
+    "/notifications?limit=20",
+  );
+  const { items, meta, isLoading } = list;
 
   const markRead = useMutation({
     mutationFn: (id: string) =>
@@ -39,8 +41,6 @@ export default function NotificationsPage() {
     },
     onError: (e) => toast("Could not mark as read", "error", e),
   });
-
-  const items = data?.data ?? [];
 
   function hrefFor(n: NotificationItem): string | null {
     const d = n.data ?? {};
@@ -56,8 +56,8 @@ export default function NotificationsPage() {
       <header>
         <h1 className="text-2xl font-semibold">Notifications</h1>
         <p className="mt-1 text-sm text-muted">
-          {typeof data?.meta?.unreadCount === "number"
-            ? `${data.meta.unreadCount} unread`
+          {typeof meta?.unreadCount === "number"
+            ? `${meta.unreadCount} unread`
             : "Order updates, messages, and more"}
         </p>
       </header>
@@ -92,7 +92,13 @@ export default function NotificationsPage() {
                 </div>
                 <p className="mt-1 text-sm text-muted">{n.body}</p>
                 <p className="mt-2 text-xs text-muted">
-                  {new Date(n.createdAt).toLocaleString()}
+                  {new Date(n.createdAt).toLocaleString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </p>
               </div>
             );
@@ -125,6 +131,7 @@ export default function NotificationsPage() {
           })}
         </ul>
       )}
+      <LoadMore list={list} />
     </div>
   );
 }

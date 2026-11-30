@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ProductCardItem } from "@repose/api-types";
-import { ProductGrid } from "@/components/product/product-grid";
+import { PagedGrid } from "@/components/product/paged-grid";
 import { SellerReviews } from "@/components/reviews/seller-reviews";
-import { serverFetch } from "@/lib/api-client";
+import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 
 type SellerProfile = {
   id: string;
@@ -35,11 +36,13 @@ export default async function SellerPage({
   );
 
   const listings = seller
-    ? await serverFetch<ProductCardItem[]>(
-        `/users/${seller.id}/listings?status=ACTIVE&limit=40`,
+    ? await serverFetchWithMeta<ProductCardItem[]>(
+        `/users/${seller.id}/listings?status=ACTIVE&limit=24`,
         { cache: "no-store" },
       )
-    : { data: null, error: null };
+    : { data: null, meta: null, error: null };
+
+  if (error === "HTTP 404") notFound();
 
   if (error || !seller) {
     return (
@@ -95,7 +98,10 @@ export default async function SellerPage({
                     ? ratingAvg.toFixed(1)
                     : "—",
               },
-              { label: "For sale", value: (listings.data ?? []).length },
+              {
+                label: "For sale",
+                value: `${(listings.data ?? []).length}${listings.meta?.nextCursor ? "+" : ""}`,
+              },
             ].map((stat) => (
               <div key={stat.label} className="px-3 py-3 text-center">
                 <dd className="text-xl font-bold text-primary">{stat.value}</dd>
@@ -108,8 +114,11 @@ export default async function SellerPage({
 
       <section>
         <h2 className="mb-4 text-xl font-bold tracking-tight">Closet</h2>
-        <ProductGrid
-          items={listings.data ?? []}
+        <PagedGrid
+          key={seller.id}
+          path={`/users/${seller.id}/listings?status=ACTIVE&limit=24`}
+          initialItems={listings.data ?? []}
+          initialCursor={listings.meta?.nextCursor ?? null}
           emptyTitle="Empty closet"
           emptyMessage={
             listings.error

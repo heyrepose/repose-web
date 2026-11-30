@@ -2,10 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
+import { useAuthStore } from "@/lib/auth-store";
+import { uploadToCloudinary, type SignedUpload } from "@/lib/upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,11 +17,12 @@ import { PageHeader } from "@/components/ui/page-header";
 
 const schema = z.object({
   fullName: z.string().min(2).max(80),
-  bio: z.string().max(500).optional().or(z.literal("")),
-  avatarUrl: z.string().url().optional().or(z.literal("")),
+  bio: z.string().max(300).optional().or(z.literal("")),
 });
 
 type FormValues = z.infer<typeof schema>;
+
+const MAX_PHOTO_MB = 5;
 
 type Me = {
   fullName: string;
@@ -47,7 +50,6 @@ export default function EditProfilePage() {
       reset({
         fullName: data.fullName,
         bio: data.bio ?? "",
-        avatarUrl: data.avatarUrl ?? "",
       });
     }
   }, [data, reset]);
@@ -59,7 +61,6 @@ export default function EditProfilePage() {
         body: JSON.stringify({
           fullName: values.fullName,
           bio: values.bio || undefined,
-          avatarUrl: values.avatarUrl || undefined,
         }),
       }),
     onSuccess: () => {
@@ -67,6 +68,36 @@ export default function EditProfilePage() {
       toast("Profile updated", "success");
     },
     onError: (e) => toast("Could not save profile", "error", e),
+  });
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const photo = useMutation({
+    mutationFn: async (file: File) => {
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Choose an image file.");
+      }
+      if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+        throw new Error(`Choose a photo under ${MAX_PHOTO_MB} MB.`);
+      }
+      const signed = await apiFetch<SignedUpload>(
+        "/users/me/avatar/upload-url",
+        { method: "POST" },
+      );
+      const avatarUrl = await uploadToCloudinary(file, signed);
+      await apiFetch("/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({ avatarUrl }),
+      });
+      return avatarUrl;
+    },
+    onSuccess: (avatarUrl) => {
+      useAuthStore.setState(({ user }) => ({
+        user: user ? { ...user, avatarUrl } : user,
+      }));
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
+      toast("Photo updated", "success");
+    },
+    onError: (e) => toast("Could not upload photo", "error", e),
   });
 
   if (isLoading) {
@@ -108,9 +139,34 @@ export default function EditProfilePage() {
           </div>
           <div className="min-w-0">
             <p className="truncate text-base font-bold">{data?.fullName}</p>
-            <p className="text-sm text-muted">
-              Change your photo with the link below.
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              disabled={photo.isPending}
+              onClick={() => fileRef.current?.click()}
+            >
+              {photo.isPending
+                ? "Uploading…"
+                : data?.avatarUrl
+                  ? "Change photo"
+                  : "Upload photo"}
+            </Button>
+            <p className="mt-1 text-xs text-muted">
+              JPG or PNG, up to {MAX_PHOTO_MB} MB.
             </p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) photo.mutate(file);
+              }}
+            />
           </div>
         </div>
         <Input
@@ -122,11 +178,6 @@ export default function EditProfilePage() {
           label="Bio"
           error={errors.bio?.message}
           {...register("bio")}
-        />
-        <Input
-          label="Avatar URL"
-          error={errors.avatarUrl?.message}
-          {...register("avatarUrl")}
         />
         <Button
           type="submit"

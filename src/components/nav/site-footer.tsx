@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Instagram } from "lucide-react";
 
 const exploreLinks = [
   { href: "/category/women", label: "Women" },
@@ -69,33 +68,6 @@ export function SiteFooter() {
               Pre-loved fashion for the UAE. Peer-to-peer closets, curated
               pieces, and circular style you can trust.
             </p>
-            <div className="mt-6 flex items-center gap-3">
-              <a
-                href="https://www.instagram.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Repose on Instagram"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-surface/30 text-surface transition-colors hover:border-surface hover:bg-surface/10"
-              >
-                <Instagram className="h-5 w-5" strokeWidth={1.75} />
-              </a>
-              <a
-                href="https://x.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Repose on X"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-surface/30 text-surface transition-colors hover:border-surface hover:bg-surface/10"
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
-                </svg>
-              </a>
-            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8 md:gap-6">

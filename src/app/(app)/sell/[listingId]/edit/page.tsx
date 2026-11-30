@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { uploadToCloudinary } from "@/lib/upload";
 
 const CONDITIONS = Object.keys(CONDITION_BADGE) as ListingCondition[];
 const MAX = 5;
@@ -33,9 +34,7 @@ const schema = z.object({
     "GOOD",
     "SATISFACTORY",
   ]),
-  priceAed: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid AED amount"),
+  priceAed: z.string().regex(/^\d+(\.\d{1,2})?$/, "Enter a valid AED amount"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -63,25 +62,6 @@ type UploadUrl = {
   folder: string;
   publicId: string;
 };
-
-async function uploadToCloudinary(file: File, signed: UploadUrl): Promise<string> {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("api_key", signed.apiKey);
-  form.append("timestamp", String(signed.timestamp));
-  form.append("signature", signed.signature);
-  form.append("folder", signed.folder);
-  form.append("public_id", signed.publicId);
-  const cloudRes = await fetch(signed.uploadUrl, { method: "POST", body: form });
-  const cloudJson = (await cloudRes.json()) as {
-    secure_url?: string;
-    error?: { message?: string };
-  };
-  if (!cloudRes.ok || !cloudJson.secure_url) {
-    throw new Error(cloudJson.error?.message ?? "Upload failed");
-  }
-  return cloudJson.secure_url;
-}
 
 export default function EditListingPage() {
   const { listingId } = useParams<{ listingId: string }>();
@@ -258,56 +238,60 @@ export default function EditListingPage() {
           </p>
           <div className="grid grid-cols-3 gap-3">
             {slots.map((slot, i) => (
-            <div key={i} className="relative aspect-[4/5]">
-              {slot ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slot.preview}
-                    alt=""
-                    className="h-full w-full rounded-card border border-card-border object-cover"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Set as main"
-                    onClick={() => setMainIndex(i)}
-                    className={cn(
-                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface",
-                      mainIndex === i ? "text-primary" : "text-muted",
-                    )}
-                  >
-                    <Star
-                      className="h-4 w-4"
-                      fill={mainIndex === i ? "currentColor" : "none"}
+              <div key={i} className="relative aspect-[4/5]">
+                {slot ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slot.preview}
+                      alt=""
+                      className="h-full w-full rounded-card border border-card-border object-cover"
                     />
-                  </button>
+                    <button
+                      type="button"
+                      aria-label="Set as main"
+                      onClick={() => setMainIndex(i)}
+                      className={cn(
+                        "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface",
+                        mainIndex === i ? "text-primary" : "text-muted",
+                      )}
+                    >
+                      <Star
+                        className="h-4 w-4"
+                        fill={mainIndex === i ? "currentColor" : "none"}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => clearSlot(i)}
+                      className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(0,0,0,0.7)] px-2 py-0.5 text-[10px] font-medium text-surface"
+                    >
+                      Remove
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => clearSlot(i)}
-                    className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(0,0,0,0.7)] px-2 py-0.5 text-[10px] font-medium text-surface"
+                    onClick={() => {
+                      setPickSlot(i);
+                      inputRef.current?.click();
+                    }}
+                    className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-card-border bg-surface text-muted"
                   >
-                    Remove
+                    <Camera className="h-5 w-5" />
+                    <span className="text-xs">Add</span>
                   </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPickSlot(i);
-                    inputRef.current?.click();
-                  }}
-                  className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-card-border bg-surface text-muted"
-                >
-                  <Camera className="h-5 w-5" />
-                  <span className="text-xs">Add</span>
-                </button>
-              )}
-            </div>
-          ))}
+                )}
+              </div>
+            ))}
           </div>
         </div>
 
-        <Input label="Title" error={errors.title?.message} {...register("title")} />
+        <Input
+          label="Title"
+          error={errors.title?.message}
+          {...register("title")}
+        />
         <Input label="Brand (optional)" {...register("brand")} />
         <Input label="Size (optional)" {...register("size")} />
         <Textarea label="Description (optional)" {...register("description")} />

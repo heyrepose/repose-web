@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { ProductCardItem } from "@repose/api-types";
-import { ProductGrid } from "@/components/product/product-grid";
+import { PagedGrid } from "@/components/product/paged-grid";
 import { CategoryFilters } from "@/components/filters/category-filters";
-import { serverFetch } from "@/lib/api-client";
+import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 import { categoryIcon } from "@/lib/category-icons";
 import { Breadcrumbs } from "@/components/ui/page-header";
 
@@ -47,7 +48,7 @@ export default async function CategoryPage({
   const qs = new URLSearchParams({
     category: params.slug,
     sort,
-    limit: "40",
+    limit: "24",
   });
   if (searchParams?.brand) qs.set("brand", searchParams.brand);
   if (searchParams?.size) qs.set("size", searchParams.size);
@@ -59,10 +60,12 @@ export default async function CategoryPage({
     serverFetch<Category>(`/categories/${params.slug}`, {
       next: { revalidate: 120 },
     }),
-    serverFetch<ProductCardItem[]>(`/search?${qs.toString()}`, {
+    serverFetchWithMeta<ProductCardItem[]>(`/search?${qs.toString()}`, {
       next: { revalidate: 120 },
     }),
   ]);
+
+  if (catError === "HTTP 404") notFound();
 
   const listings = search.data ?? [];
   const Icon = categoryIcon(params.slug);
@@ -92,8 +95,11 @@ export default async function CategoryPage({
             ) : null}
             {!search.error ? (
               <p className="mt-3 text-sm text-accent-soft">
-                {listings.length >= 40 ? "40+" : listings.length}{" "}
-                {listings.length === 1 ? "piece" : "pieces"} available
+                {search.meta?.resultCount ?? listings.length}{" "}
+                {(search.meta?.resultCount ?? listings.length) === 1
+                  ? "piece"
+                  : "pieces"}{" "}
+                available
               </p>
             ) : null}
             {catError ? (
@@ -116,8 +122,11 @@ export default async function CategoryPage({
         <CategoryFilters slug={params.slug} />
       </Suspense>
 
-      <ProductGrid
-        items={listings}
+      <PagedGrid
+        key={qs.toString()}
+        path={`/search?${qs.toString()}`}
+        initialItems={listings}
+        initialCursor={search.meta?.nextCursor ?? null}
         emptyTitle="No listings yet"
         emptyMessage={
           search.error

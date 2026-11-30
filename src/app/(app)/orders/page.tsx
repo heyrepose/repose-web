@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, Suspense } from "react";
@@ -13,7 +12,8 @@ import {
   formatDate,
   orderStatusLabel,
 } from "@/components/orders/order-status";
-import { apiFetch } from "@/lib/api-client";
+import { usePagedList } from "@/lib/paged";
+import { LoadMore } from "@/components/ui/load-more";
 import { formatAed, cn } from "@/lib/utils";
 import { getChatSocket } from "@/lib/socket";
 import { Spinner } from "@/components/ui/spinner";
@@ -100,13 +100,11 @@ function OrdersInner() {
     if (searchParams.get("role") === "seller") setRole("seller");
   }, [searchParams]);
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["orders", role, status],
-    queryFn: () =>
-      apiFetch<OrderSummary[]>(
-        `/orders?role=${role}&limit=40${status ? `&status=${status}` : ""}`,
-      ),
-  });
+  const list = usePagedList<OrderSummary>(
+    ["orders", role, status],
+    `/orders?role=${role}&limit=20${status ? `&status=${status}` : ""}`,
+  );
+  const { items: data, isLoading, error } = list;
 
   useEffect(() => {
     const socket = getChatSocket();
@@ -169,7 +167,7 @@ function OrdersInner() {
         </div>
       ) : error ? (
         <p className="text-sm text-muted">Could not load orders.</p>
-      ) : !data?.length ? (
+      ) : !data.length ? (
         <EmptyState
           className="rounded-card border border-card-border bg-surface"
           title="No orders yet"
@@ -242,6 +240,7 @@ function OrdersInner() {
           })}
         </ul>
       )}
+      <LoadMore list={list} />
     </div>
   );
 }

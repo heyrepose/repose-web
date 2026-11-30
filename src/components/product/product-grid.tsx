@@ -9,7 +9,7 @@ import { useRequireAuth } from "@/lib/hooks";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { PackageOpen } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   items: ProductCardItem[];
@@ -36,6 +36,13 @@ export function ProductGrid({
     if (!savedIds) return new Set();
     return new Set(Array.isArray(savedIds) ? savedIds : [...savedIds]);
   });
+
+  // Later pages bring their own saved ids.
+  const savedKey = savedIds ? [...savedIds].join(",") : "";
+  useEffect(() => {
+    if (!savedKey) return;
+    setLocalSaved((prev) => new Set([...prev, ...savedKey.split(",")]));
+  }, [savedKey]);
 
   const saveMutation = useMutation({
     mutationFn: async ({

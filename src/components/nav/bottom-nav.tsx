@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Search, Plus, MessageCircle, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUnreadMessages } from "@/lib/unread";
+import { CountBadge } from "@/components/ui/count-badge";
 
 const sideItems = [
   { href: "/", label: "Home", icon: Home },
@@ -14,6 +16,7 @@ const sideItems = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const unreadMessages = useUnreadMessages();
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-card-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
@@ -49,23 +52,25 @@ export function BottomNav() {
             aria-label="Sell"
             className={cn(
               "absolute -top-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-surface shadow-card transition-transform active:scale-95",
-              pathname.startsWith("/sell") && "ring-2 ring-accent-soft ring-offset-2",
+              pathname.startsWith("/sell") &&
+                "ring-2 ring-accent-soft ring-offset-2",
             )}
           >
             <Plus className="h-8 w-8" strokeWidth={2.5} />
           </Link>
-          <span className="mt-12 text-[10px] font-medium text-primary">Sell</span>
+          <span className="mt-12 text-[10px] font-medium text-primary">
+            Sell
+          </span>
         </li>
 
         {sideItems.slice(2).map(({ href, label, icon: Icon }) => {
-          const active =
-            pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={href} className="flex-1">
               <Link
                 href={href}
                 className={cn(
-                  "flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
+                  "relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
                   active ? "text-primary" : "text-muted",
                 )}
               >
@@ -75,6 +80,12 @@ export function BottomNav() {
                   fill={active ? "currentColor" : "none"}
                 />
                 {label}
+                {href === "/messages" ? (
+                  <CountBadge
+                    count={unreadMessages}
+                    className="right-[calc(50%-1.25rem)] top-1.5"
+                  />
+                ) : null}
               </Link>
             </li>
           );

@@ -32,14 +32,7 @@ export function AuthGate() {
         </p>
       </div>
       <Button className="w-full" onClick={() => open("login")}>
-        Log in
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full"
-        onClick={() => open("signup")}
-      >
-        Create an account
+        Sign in / Sign up
       </Button>
       <Link
         href="/"

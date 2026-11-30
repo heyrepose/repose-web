@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { ListingCondition } from "@repose/api-types";
 import {
@@ -75,11 +76,14 @@ export default async function ListingPage({
     { cache: "no-store" },
   );
 
+  // 400 covers an id that is not a UUID.
+  if (error === "HTTP 404" || error === "HTTP 400") notFound();
+
   if (error || !listing) {
     return (
       <div className="rounded-card border border-card-border bg-surface p-6 text-center">
         <p className="text-sm text-muted">
-          Listing not found or the API is unavailable.
+          We could not load this listing. Please try again in a moment.
         </p>
         <Link href="/" className="mt-4 inline-block text-sm text-primary">
           Back home
