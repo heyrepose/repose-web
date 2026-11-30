@@ -8,6 +8,7 @@ import { Check } from "lucide-react";
 import type { ListingCondition } from "@repose/api-types";
 import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
+import { copyText } from "@/lib/copy-text";
 import { PriceTag } from "@/components/product/price-tag";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -97,8 +98,8 @@ export default function SellCheckoutPage() {
         /* fall through */
       }
     }
-    await navigator.clipboard.writeText(url);
-    toast("Link copied", "success");
+    if (await copyText(url)) toast("Link copied", "success");
+    else toast("Could not copy link", "error");
   }
 
   if (isLoading || !listing) {

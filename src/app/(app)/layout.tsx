@@ -13,7 +13,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     if (!isAuthenticated) {
-      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      // Keep the query string (e.g. checkout confirmation needs `orderId`).
+      const target = `${pathname}${window.location.search}`;
+      router.replace(`/login?redirect=${encodeURIComponent(target)}`);
     }
   }, [hydrated, isAuthenticated, pathname, router]);
 

@@ -15,7 +15,7 @@ const nextConfig = {
   //   2. Next.js server (serverFetch, RSC, sitemap) — runs INSIDE the web
   //      container, can reach "api:4000" over the Docker bridge network.
   //
-  // Solution: set API_BASE_URL to the proxy path "/proxy/api/v1" for the
+  // Solution: set API_BASE_URL to the proxy path "/api/v1" for the
   // browser; the rewrite rule below forwards those requests to the API
   // container. Server-side fetches cannot use a relative URL, so serverFetch
   // calls INTERNAL_API_URL directly (see src/lib/api-client.ts).
@@ -27,17 +27,18 @@ const nextConfig = {
     // Public OAuth client id (not a secret). Blank = Google sign-in buttons are hidden.
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
   },
-  // Proxy /proxy/api/v1/* → real API (used in Docker where INTERNAL_API_URL is set).
+  // Proxy /api/v1/* → real API (used in Docker where INTERNAL_API_URL is set).
   // In non-Docker environments INTERNAL_API_URL is unset and this rewrite is a no-op.
+  // The public path must match the API's own: the refresh cookie is scoped to
+  // /api/v1/auth, so under any other prefix the browser never sends it back.
+  // /proxy/api/v1 is kept for already-registered URLs (e.g. the Stripe webhook).
   async rewrites() {
     const internalApi = process.env.INTERNAL_API_URL;
     if (!internalApi) return [];
-    return [
-      {
-        source: "/proxy/api/v1/:path*",
-        destination: `${internalApi}/:path*`,
-      },
-    ];
+    return ["/api/v1", "/proxy/api/v1"].map((prefix) => ({
+      source: `${prefix}/:path*`,
+      destination: `${internalApi}/:path*`,
+    }));
   },
   images: {
     remotePatterns: [

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { copyText } from "@/lib/copy-text";
 
 const CARDS = [
   { number: "4242 4242 4242 4242", note: "Payment succeeds" },
@@ -23,13 +24,10 @@ export function SandboxTestCards() {
   if (process.env.NODE_ENV !== "development") return null;
 
   async function copy(number: string) {
-    try {
-      await navigator.clipboard.writeText(number.replaceAll(" ", ""));
-      setCopied(number);
-      window.setTimeout(() => setCopied(null), 1500);
-    } catch {
-      /* clipboard unavailable — the number is still visible */
-    }
+    // If copying fails the number is still visible.
+    if (!(await copyText(number.replaceAll(" ", "")))) return;
+    setCopied(number);
+    window.setTimeout(() => setCopied(null), 1500);
   }
 
   return (

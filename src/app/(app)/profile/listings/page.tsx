@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { ProductCardItem } from "@repose/api-types";
 import { Package, Plus, Share2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { copyText } from "@/lib/copy-text";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -112,8 +113,8 @@ export default function MyListingsPage() {
         /* fall through */
       }
     }
-    await navigator.clipboard.writeText(url);
-    toast("Link copied", "success");
+    if (await copyText(url)) toast("Link copied", "success");
+    else toast("Could not copy link", "error");
   }
 
   return (
