@@ -1,256 +1,248 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Check } from "lucide-react";
-import type { ListingCondition } from "@repose/api-types";
-import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
-import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
-import { shareLink } from "@/lib/share";
-import { CONDITION_DESCRIPTION } from "@/components/product/condition-badge";
-import { PriceTag } from "@/components/product/price-tag";
-import { PreviewPhotos } from "@/components/sell/preview-photos";
+import {
+  ListingPreview,
+  type PreviewSeller,
+} from "@/components/sell/listing-preview";
+import { PublishSuccess } from "@/components/sell/publish-success";
+import { EarningsSummary, SellShell } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
+import { LoadError, PageLoader } from "@/components/ui/loading";
 import { Spinner } from "@/components/ui/spinner";
-import { useToast } from "@/components/ui/toast";
-import { formatAed } from "@/lib/utils";
-import { PageLoader } from "@/components/ui/loading";
+import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
+import { earnings, useDraftListing } from "@/lib/sell";
+import { cn } from "@/lib/utils";
 
-type ListingDetail = {
-  id: string;
-  status: string;
-  title?: string | null;
-  brand?: string | null;
-  size?: string | null;
-  description?: string | null;
-  condition?: ListingCondition | null;
-  priceAed?: string | null;
-  images: Array<{ url: string; sortOrder: number }>;
-  category?: { name: string; slug: string } | null;
+type Check = {
+  label: string;
+  done: boolean;
+  /** Optional items improve a listing but don't block publishing. */
+  optional?: boolean;
+  step: string;
 };
 
-function conditionLabel(c?: string | null): string {
-  if (!c) return "—";
+function Checklist({ listingId, checks }: { listingId: string; checks: Check[] }) {
   return (
-    CONDITION_BADGE[c as ListingConditionKey]?.label ?? c.replace(/_/g, " ")
+    <div className="rounded-card border border-card-border bg-surface p-4">
+      <h2 className="text-sm font-bold">Before you publish</h2>
+      <ul className="mt-2">
+        {checks.map((check) => {
+          const missing = !check.done && !check.optional;
+          const Icon = check.done
+            ? CheckCircle2
+            : missing
+              ? AlertCircle
+              : Circle;
+          return (
+            <li
+              key={check.label}
+              className="flex min-h-[40px] items-center gap-2.5 text-sm"
+            >
+              <Icon
+                className={cn(
+                  "h-4 w-4 shrink-0",
+                  check.done ? "text-primary" : "text-muted",
+                  missing && "text-text",
+                )}
+                aria-hidden
+              />
+              <span className={cn("min-w-0 flex-1", missing && "font-bold")}>
+                {check.label}
+                <span className="sr-only">
+                  {check.done ? " added" : " not added"}
+                </span>
+                {!check.done && check.optional ? (
+                  <span className="text-muted"> (recommended)</span>
+                ) : null}
+              </span>
+              {!check.done ? (
+                <Link
+                  href={`/sell/${listingId}/${check.step}?from=preview`}
+                  className="inline-flex min-h-[40px] items-center px-1 text-xs font-bold text-primary hover:underline"
+                >
+                  Add
+                </Link>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
-/**
- * Final sell step: review the draft listing, then publish.
- * (Seller "checkout" — not buyer payment.)
- */
-export default function SellCheckoutPage() {
+/** Final selling step: see the listing as buyers will, then publish it. */
+export default function SellPublishPage() {
   const { listingId } = useParams<{ listingId: string }>();
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [publishedId, setPublishedId] = useState<string | null>(null);
 
-  const { data: listing, isLoading, refetch } = useQuery({
-    queryKey: ["listing", listingId],
-    queryFn: () => apiFetch<ListingDetail>(`/listings/${listingId}`),
+  const {
+    data: listing,
+    isLoading,
+    refetch,
+  } = useDraftListing(listingId);
+
+  const { data: seller } = useQuery({
+    queryKey: ["me-preview"],
+    queryFn: () => apiFetch<PreviewSeller>("/users/me"),
   });
 
+  const { data: wallet } = useQuery({
+    queryKey: ["wallet"],
+    queryFn: () => apiFetch<{ onboardingComplete: boolean }>("/wallet"),
+  });
+  const needsPayoutSetup = wallet?.onboardingComplete === false;
+
   async function publish() {
-    if (!listing) return;
+    if (!listing?.condition || !listing.priceAed) return;
     setError(null);
     setBusy(true);
     try {
-      if (!listing.images?.length) {
-        setError("Add at least one photo before publishing.");
-        setBusy(false);
-        return;
-      }
-      if (!listing.condition || !listing.priceAed) {
-        setError("Set condition and price before publishing.");
-        setBusy(false);
-        return;
-      }
-
-      const data = await apiFetch<{ id: string; status: string }>(
-        `/listings/${listingId}/publish`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            condition: listing.condition,
-            priceAed: listing.priceAed,
-          }),
-        },
-      );
-      setPublishedId(data.id);
-      toast("Listing published", "success");
-      void refetch();
+      await apiFetch(`/listings/${listingId}/publish`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          condition: listing.condition,
+          priceAed: listing.priceAed,
+        }),
+      });
+      void queryClient.invalidateQueries({ queryKey: ["my-listings"] });
+      await refetch();
+      window.scrollTo({ top: 0 });
     } catch (e) {
-      const message = getErrorToastMessage(e, "Could not publish listing.");
-      setError(message);
-      toast("Could not publish listing.", "error", e);
+      setError(getErrorToastMessage(e, "Could not publish your listing."));
+    } finally {
       setBusy(false);
     }
   }
 
-  async function shareListing() {
-    const url = `${window.location.origin}/listing/${publishedId}`;
-    const result = await shareLink(url, "My Repose listing");
-    if (result === "copied") toast("Link copied", "success");
-    if (result === "failed") toast("Could not copy link", "error");
-  }
-
-  if (isLoading || !listing) {
+  if (isLoading) return <PageLoader />;
+  if (!listing) {
     return (
-      <PageLoader />
+      <LoadError
+        message="Could not load your listing."
+        onRetry={() => void refetch()}
+      />
     );
   }
 
-  if (publishedId || listing.status === "ACTIVE") {
-    const id = publishedId ?? listing.id;
+  if (listing.status === "ACTIVE") {
     return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-5 py-8 text-center animate-scale-in">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-primary">
-          <Check className="h-8 w-8" strokeWidth={2.5} />
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold">Listing is live</h1>
-          <p className="mt-2 text-sm text-muted">
-            Share your piece — buyers can find it in search and the feed.
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-3">
-          <Link href={`/listing/${id}`} className="w-full">
-            <Button className="w-full">View listing</Button>
-          </Link>
-          <Link href={`/sell/${listingId}/edit`} className="w-full">
-            <Button variant="outline" className="w-full">
-              Edit listing
-            </Button>
-          </Link>
-          <Button variant="outline" className="w-full" onClick={shareListing}>
-            Share link
-          </Button>
-          <Link href="/sell" className="w-full">
-            <Button variant="ghost" className="w-full">
-              List another item
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PublishSuccess listing={listing} needsPayoutSetup={needsPayoutSetup} />
     );
   }
 
-  const photoCount = listing.images?.length ?? 0;
-  const canPublish =
-    photoCount >= 1 &&
-    Boolean(listing.title) &&
-    Boolean(listing.condition) &&
-    Boolean(listing.priceAed);
+  const photos = listing.images.length;
+  const checks: Check[] = [
+    {
+      label: photos ? `${photos} ${photos === 1 ? "photo" : "photos"}` : "A photo",
+      done: photos > 0,
+      step: "photos",
+    },
+    { label: "Title", done: Boolean(listing.title), step: "details" },
+    {
+      label: "Condition",
+      done: Boolean(listing.condition),
+      step: "condition-price",
+    },
+    { label: "Price", done: Boolean(listing.priceAed), step: "condition-price" },
+    {
+      label: "3 or more photos",
+      done: photos >= 3,
+      optional: true,
+      step: "photos",
+    },
+    {
+      label: "Brand",
+      done: Boolean(listing.brand),
+      optional: true,
+      step: "details",
+    },
+    {
+      label: "Size",
+      done: Boolean(listing.size),
+      optional: true,
+      step: "details",
+    },
+    {
+      label: "Description",
+      done: Boolean(listing.description?.trim()),
+      optional: true,
+      step: "details",
+    },
+  ];
+  const missing = checks.filter((c) => !c.done && !c.optional);
 
   return (
-    <div className="mx-auto max-w-lg pb-8">
-      <h1 className="text-2xl font-semibold">Preview & publish</h1>
-      <p className="mt-1 text-sm text-muted">
-        This is how buyers will see your item. You can edit it anytime after
-        publishing.
-      </p>
-
-      <div className="mt-6 overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
-        <PreviewPhotos images={listing.images ?? []} />
-        <div className="flex flex-col gap-3 p-4">
-          {listing.category ? (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-              {listing.category.name}
+    <SellShell
+      step={5}
+      listingId={listingId}
+      wide
+      actionsBeside
+      title="Preview and publish"
+      description="This is how buyers will see your item. Check it, then publish."
+      aside={
+        <>
+          <Checklist listingId={listingId} checks={checks} />
+          <EarningsSummary amounts={earnings(listing.priceAed)} />
+          {needsPayoutSetup ? (
+            <p className="rounded-card border border-card-border bg-tint p-4 text-sm">
+              You can publish now. Before shipping a sold item,{" "}
+              <Link
+                href="/profile/wallet"
+                className="font-bold text-primary underline"
+              >
+                set up payouts
+              </Link>
+              .
             </p>
           ) : null}
-          <h2 className="text-xl font-semibold leading-snug">
-            {listing.title || "Untitled"}
-          </h2>
-          {listing.brand || listing.size ? (
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
-              {[listing.brand, listing.size ? `Size ${listing.size}` : null]
-                .filter(Boolean)
-                .join(" · ")}
+          <p className="text-xs text-muted">
+            After publishing you can still edit or unpublish your listing from My
+            listings.
+          </p>
+        </>
+      }
+      actions={
+        <div className="flex w-full flex-col gap-2">
+          {error ? (
+            <p className="text-sm font-semibold" role="alert">
+              {error}
+            </p>
+          ) : missing.length ? (
+            <p className="text-sm text-muted" role="status">
+              Still needed:{" "}
+              {missing.map((c) => c.label.toLowerCase()).join(", ")}.
             </p>
           ) : null}
-          <PriceTag
-            priceAed={listing.priceAed ?? "0"}
-            className="text-2xl font-semibold"
-          />
-          {listing.condition ? (
-            <p className="text-sm text-muted">
-              {CONDITION_DESCRIPTION[listing.condition]}
-            </p>
-          ) : null}
-          <dl className="grid grid-cols-2 gap-3 border-t border-card-border pt-3 text-sm">
-            <div>
-              <dt className="text-xs text-muted">Condition</dt>
-              <dd className="font-medium">
-                {conditionLabel(listing.condition)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Photos</dt>
-              <dd className="font-medium">
-                {photoCount} photo{photoCount === 1 ? "" : "s"}
-              </dd>
-            </div>
-          </dl>
-          {listing.description?.trim() ? (
-            <p className="whitespace-pre-line break-words border-t border-card-border pt-3 text-sm leading-relaxed text-text">
-              {listing.description}
-            </p>
-          ) : null}
+          <div className="flex gap-3">
+            <Link href={`/sell/${listingId}/photos`}>
+              <Button type="button" variant="outline">
+                Back
+              </Button>
+            </Link>
+            <Button
+              className="flex-1"
+              disabled={busy || missing.length > 0}
+              onClick={publish}
+            >
+              {busy ? <Spinner className="h-4 w-4" /> : null}
+              {busy ? "Publishing…" : "Publish listing"}
+            </Button>
+          </div>
+          <p className="hidden text-center text-xs text-muted lg:block">
+            Saved as a draft until you publish.
+          </p>
         </div>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-2 rounded-card border border-card-border bg-tint p-3 text-sm">
-        <p className="font-medium text-primary">Summary</p>
-        <p className="text-muted">
-          Buyers will pay{" "}
-          <span className="font-semibold text-text">
-            {formatAed(listing.priceAed ?? "0")}
-          </span>
-          . Platform commission (10%) is taken from seller proceeds when the
-          item sells — not added for the buyer.
-        </p>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link
-          href={`/sell/${listingId}/details`}
-          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
-        >
-          Edit details
-        </Link>
-        <Link
-          href={`/sell/${listingId}/condition-price`}
-          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
-        >
-          Edit price
-        </Link>
-        <Link
-          href={`/sell/${listingId}/photos`}
-          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
-        >
-          Edit photos
-        </Link>
-      </div>
-
-      {error ? <p className="mt-4 text-sm text-muted">{error}</p> : null}
-      {!canPublish ? (
-        <p className="mt-3 text-sm text-muted">
-          Complete title, condition, price, and at least one photo to publish.
-        </p>
-      ) : null}
-
-      <Button
-        className="mt-6 w-full"
-        disabled={busy || !canPublish}
-        onClick={publish}
-      >
-        {busy ? <Spinner className="h-4 w-4" /> : null}
-        Publish listing
-      </Button>
-    </div>
+      }
+    >
+      <ListingPreview listing={listing} seller={seller} />
+    </SellShell>
   );
 }

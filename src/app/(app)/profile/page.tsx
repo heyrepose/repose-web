@@ -12,7 +12,6 @@ import {
   MapPin,
   Pencil,
   MessageCircle,
-  Shield,
   BarChart3,
   LogOut,
   Receipt,
@@ -36,7 +35,6 @@ type Me = {
   ratingCount?: number;
   itemsSoldCount?: number;
   itemsBoughtCount?: number;
-  role?: string;
 };
 
 type WalletSummary = { balanceAed: string };
@@ -150,26 +148,6 @@ export default function ProfilePage() {
   const name = me?.fullName ?? user?.fullName ?? "Profile";
   const ratingAvg =
     me?.ratingAvg != null && me.ratingAvg !== "" ? Number(me.ratingAvg) : null;
-  const isAdmin = me?.role === "ADMIN" || user?.role === "ADMIN";
-  const groups = isAdmin
-    ? GROUPS.map((g) =>
-        g.title === "Account"
-          ? {
-              ...g,
-              items: [
-                ...g.items,
-                {
-                  href: "/admin",
-                  label: "Admin",
-                  hint: "Manage the marketplace",
-                  icon: Shield,
-                },
-              ],
-            }
-          : g,
-      )
-    : GROUPS;
-
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[320px_1fr]">
       <aside className="flex flex-col gap-4 lg:sticky lg:top-32">
@@ -252,7 +230,7 @@ export default function ProfilePage() {
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
-        {groups.map((group) => (
+        {GROUPS.map((group) => (
           <section key={group.title}>
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">
               {group.title}

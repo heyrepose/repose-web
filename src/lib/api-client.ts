@@ -1,6 +1,7 @@
 import type { ApiErrorBody, ApiSuccess } from "@repose/api-types";
 import { useAuthModal } from "./auth-modal";
 import { useAuthStore } from "./auth-store";
+import { useStaffSession, type StaffProfile } from "./staff-session";
 
 const API_BASE =
   process.env.API_BASE_URL ?? "http://localhost:4000/api/v1";
@@ -115,6 +116,75 @@ export function refreshSession(): Promise<boolean> {
   return refreshPromise;
 }
 
+// ───────────── Staff (admin panel) session ─────────────
+
+/** Admin requests carry the employee's sign-in, never the shop's. */
+const isStaffPath = (path: string) => /^\/?admin(\/|\?|$)/.test(path);
+
+const tokenFor = (path: string) =>
+  isStaffPath(path)
+    ? useStaffSession.getState().accessToken
+    : useAuthStore.getState().accessToken;
+
+const refreshFor = (path: string) =>
+  isStaffPath(path) ? refreshStaffSession() : refreshSession();
+
+async function doStaffRefresh(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/admin/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        useStaffSession.getState().clear();
+      }
+      return false;
+    }
+    const json = (await res.json()) as ApiSuccess<{
+      accessToken: string;
+      staff: StaffProfile;
+    }>;
+    useStaffSession.getState().setSession(json.data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let staffRefreshPromise: Promise<boolean> | null = null;
+
+/** One refresh at a time, across tabs too: reusing a token ends all sessions. */
+export function refreshStaffSession(): Promise<boolean> {
+  if (staffRefreshPromise) return staffRefreshPromise;
+  staffRefreshPromise = (async () => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.locks) {
+        return await navigator.locks.request(
+          "repose-staff-refresh",
+          doStaffRefresh,
+        );
+      }
+      return await doStaffRefresh();
+    } finally {
+      staffRefreshPromise = null;
+    }
+  })();
+  return staffRefreshPromise;
+}
+
+export async function staffSignOut(): Promise<void> {
+  try {
+    await fetch(`${API_BASE}/admin/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // Offline: still sign out locally.
+  }
+  useStaffSession.getState().clear();
+}
+
 /** Revokes the refresh token server-side (and clears its cookie), then clears local state. */
 export async function signOut(): Promise<void> {
   try {
@@ -160,7 +230,7 @@ export async function apiFetch<T>(
   }
 
   if (!skipAuth) {
-    const token = useAuthStore.getState().accessToken;
+    const token = tokenFor(path);
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
 
@@ -171,7 +241,7 @@ export async function apiFetch<T>(
   });
 
   if (res.status === 401 && !skipAuth && !_retried) {
-    const refreshed = await refreshSession();
+    const refreshed = await refreshFor(path);
     if (refreshed) {
       return apiFetch<T>(path, { ...init, _retried: true });
     }
@@ -218,7 +288,7 @@ export async function apiFetchWithMeta<T>(
   }
 
   if (!skipAuth) {
-    const token = useAuthStore.getState().accessToken;
+    const token = tokenFor(path);
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
 
@@ -229,7 +299,7 @@ export async function apiFetchWithMeta<T>(
   });
 
   if (res.status === 401 && !skipAuth && !_retried) {
-    const refreshed = await refreshSession();
+    const refreshed = await refreshFor(path);
     if (refreshed) {
       return apiFetchWithMeta<T>(path, { ...init, _retried: true });
     }

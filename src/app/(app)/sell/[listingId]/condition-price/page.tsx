@@ -1,164 +1,192 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ListingCondition } from "@repose/api-types";
-import { CONDITION_BADGE } from "@repose/ui";
-import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
+import type { ListingCondition } from "@repose/api-types";
+import { CONDITION_BADGE } from "@repose/ui";
+import { CONDITION_DESCRIPTION } from "@/components/product/condition-badge";
+import { EarningsSummary, SellShell } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/loading";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
+import { apiFetch } from "@/lib/api-client";
+import { earnings, useDraftListing, useFromPreview } from "@/lib/sell";
 import { cn } from "@/lib/utils";
-import { PageLoader } from "@/components/ui/loading";
 
 const CONDITIONS = Object.keys(CONDITION_BADGE) as ListingCondition[];
 
 const schema = z.object({
-  condition: z.enum([
-    "NEW_WITH_TAGS",
-    "NEW_WITHOUT_TAGS",
-    "VERY_GOOD",
-    "GOOD",
-    "SATISFACTORY",
-  ]),
+  condition: z.enum(
+    [
+      "NEW_WITH_TAGS",
+      "NEW_WITHOUT_TAGS",
+      "VERY_GOOD",
+      "GOOD",
+      "SATISFACTORY",
+    ],
+    { errorMap: () => ({ message: "Choose the condition." }) },
+  ),
   priceAed: z
     .string()
-    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid AED amount"),
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a price in AED, e.g. 150 or 149.50")
+    .refine((v) => Number(v) > 0, "The price must be more than zero."),
 });
 
 type FormValues = z.infer<typeof schema>;
 
-type ListingDetail = {
-  id: string;
-  status: string;
-  condition?: ListingCondition | null;
-  priceAed?: string | null;
-};
-
 export default function SellConditionPricePage() {
   const { listingId } = useParams<{ listingId: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const { data: listing, isLoading } = useQuery({
-    queryKey: ["listing", listingId],
-    queryFn: () => apiFetch<ListingDetail>(`/listings/${listingId}`),
-  });
+  const fromPreview = useFromPreview();
+  const { data: listing, isLoading } = useDraftListing(listingId);
 
   const {
     register,
     handleSubmit,
     watch,
-    setValue,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { condition: "VERY_GOOD" },
-  });
+  } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
     if (listing) {
-      reset({
-        condition: listing.condition ?? "VERY_GOOD",
-        priceAed: listing.priceAed ?? "",
-      });
+      reset(
+        {
+          // Left unchosen on a new draft: the seller should decide.
+          condition: listing.condition ?? undefined,
+          priceAed: listing.priceAed ?? "",
+        },
+        { keepDirtyValues: true },
+      );
     }
   }, [listing, reset]);
 
   const condition = watch("condition");
+  const price = watch("priceAed");
 
-  async function onSubmit(values: FormValues) {
-    setFormError(null);
+  async function save(values: FormValues) {
     try {
-      // Save only — publish happens on the review/checkout step after photos.
+      // Saved only; publishing happens on the preview.
       await apiFetch(`/listings/${listingId}`, {
         method: "PATCH",
-        body: JSON.stringify({
-          condition: values.condition,
-          priceAed: values.priceAed,
-        }),
+        body: JSON.stringify(values),
       });
-      router.push(`/sell/${listingId}/photos`);
+      await queryClient.invalidateQueries({
+        queryKey: ["listing", listingId],
+      });
+      const next = fromPreview ? "checkout" : "photos";
+      router.push(`/sell/${listingId}/${next}`);
     } catch (e) {
-      const message = getErrorToastMessage(e, "Could not save.");
-      setFormError(message);
-      toast("Could not save condition & price.", "error", e);
+      toast("Could not save condition and price.", "error", e);
     }
   }
 
-  if (isLoading) {
-    return (
-      <PageLoader />
-    );
-  }
+  if (isLoading) return <PageLoader />;
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Condition & price</h1>
-      <p className="mt-1 text-sm text-muted">
-        Step 3 of 5 — photos and review come next.
-      </p>
-
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="mt-6 flex flex-col gap-5"
-      >
+    <SellShell
+      step={3}
+      listingId={listingId}
+      title="Condition and price"
+      description="An honest condition means fewer problems after the sale."
+      aside={
+        <EarningsSummary
+          amounts={
+            /^\d+(\.\d{1,2})?$/.test(price ?? "") ? earnings(price) : null
+          }
+        />
+      }
+      actions={
+        <>
+          <Link href={`/sell/${listingId}/details`}>
+            <Button type="button" variant="outline">
+              Back
+            </Button>
+          </Link>
+          <Button
+            type="submit"
+            form="price-form"
+            className="flex-1"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
+            {fromPreview ? "Save and preview" : "Continue to photos"}
+          </Button>
+        </>
+      }
+    >
+      <form id="price-form" onSubmit={handleSubmit(save)} noValidate>
         <fieldset>
-          <legend className="mb-3 text-sm font-semibold">Condition</legend>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <legend className="mb-2 text-sm font-bold">Condition</legend>
+          <div className="flex flex-col gap-2">
             {CONDITIONS.map((c) => (
-              <button
+              <label
                 key={c}
-                type="button"
-                onClick={() => setValue("condition", c)}
                 className={cn(
-                  "shrink-0 rounded-pill px-4 py-2.5 text-sm font-medium",
+                  "flex cursor-pointer items-start gap-3 rounded-card border-2 p-3 transition-colors",
                   condition === c
-                    ? "bg-primary text-surface"
-                    : "border border-card-border bg-surface text-muted",
+                    ? "border-primary bg-accent-soft"
+                    : "border-card-border bg-surface hover:border-primary",
                 )}
               >
-                {CONDITION_BADGE[c].label}
-              </button>
+                <input
+                  type="radio"
+                  value={c}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
+                  {...register("condition")}
+                />
+                <span>
+                  <span className="block text-sm font-bold">
+                    {CONDITION_BADGE[c].label}
+                  </span>
+                  <span className="block text-xs text-muted">
+                    {CONDITION_DESCRIPTION[c]}
+                  </span>
+                </span>
+              </label>
             ))}
           </div>
-          <input type="hidden" {...register("condition")} />
+          {errors.condition ? (
+            <p className="mt-2 text-sm font-semibold" role="alert">
+              {errors.condition.message}
+            </p>
+          ) : null}
         </fieldset>
 
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Price</span>
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
+        <label className="mt-5 flex flex-col gap-2">
+          <span className="text-sm font-bold">Price</span>
+          <span className="relative block">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted">
               AED
             </span>
             <input
               inputMode="decimal"
-              placeholder="149.50"
+              placeholder="0.00"
+              autoComplete="off"
+              aria-invalid={errors.priceAed ? true : undefined}
               className={cn(
-                "min-h-[56px] w-full rounded-card border border-card-border bg-surface pl-14 pr-3 text-2xl font-bold outline-none focus:border-primary",
+                "min-h-[64px] w-full rounded-card border-2 border-card-border bg-surface pl-16 pr-4 text-2xl font-bold outline-none focus:border-primary",
                 errors.priceAed && "border-text",
               )}
               {...register("priceAed")}
             />
-          </div>
+          </span>
           {errors.priceAed ? (
-            <span className="text-xs text-muted">{errors.priceAed.message}</span>
+            <span className="text-sm font-semibold" role="alert">
+              {errors.priceAed.message}
+            </span>
           ) : null}
         </label>
-
-        {formError ? <p className="text-sm text-muted">{formError}</p> : null}
-
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
-          Continue to photos
-        </Button>
       </form>
-    </div>
+    </SellShell>
   );
 }

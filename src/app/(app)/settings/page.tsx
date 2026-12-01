@@ -89,16 +89,6 @@ export default function SettingsPage() {
             <ChevronRight className="h-4 w-4 text-muted" />
           </Link>
         ))}
-        {user?.role === "ADMIN" ? (
-          <Link
-            href="/admin"
-            className="flex min-h-[52px] items-center gap-3 border-t border-card-border px-4 text-sm font-medium"
-          >
-            <Shield className="h-5 w-5 text-primary" />
-            <span className="flex-1">Admin dashboard</span>
-            <ChevronRight className="h-4 w-4 text-muted" />
-          </Link>
-        ) : null}
       </nav>
 
       <section className="rounded-card border border-card-border bg-surface p-4 shadow-card">

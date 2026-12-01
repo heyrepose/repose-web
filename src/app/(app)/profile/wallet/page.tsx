@@ -18,6 +18,7 @@ type Wallet = {
   onboardingComplete: boolean;
   ledger: Array<{
     type: string;
+    status?: "PENDING" | "COMPLETED" | "FAILED";
     amountAed: string;
     referenceOrderId?: string;
     createdAt: string;
@@ -50,18 +51,27 @@ export default function WalletPage() {
 
   const withdraw = useMutation({
     mutationFn: () =>
-      apiFetch("/wallet/withdraw", {
+      apiFetch<{ status: "PROCESSING" | "PENDING" }>("/wallet/withdraw", {
         method: "POST",
         body: JSON.stringify({ amountAed: amount }),
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       setWithdrawOpen(false);
       setAmount("");
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
-      toast("Withdrawal submitted", "success");
+      toast(
+        result.status === "PENDING"
+          ? "Withdrawal is being confirmed. Check back shortly."
+          : "Withdrawal submitted",
+        "success",
+      );
     },
-    onError: (e) =>
-      toast("Withdrawal failed", "error", e),
+    onError: (e) => {
+      setWithdrawOpen(false);
+      // A refused withdrawal puts the money back.
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      toast("Withdrawal failed", "error", e);
+    },
   });
 
   if (isLoading) {
@@ -132,7 +142,16 @@ export default function WalletPage() {
                 className="flex items-center justify-between rounded-card border border-card-border bg-surface px-4 py-3 text-sm shadow-card"
               >
                 <div>
-                  <p className="font-medium">{row.type.replaceAll("_", " ")}</p>
+                  <p className="font-medium">
+                    {row.type.replaceAll("_", " ")}
+                    {row.status && row.status !== "COMPLETED" ? (
+                      <span className="ml-2 rounded-pill bg-accent-soft px-2 py-0.5 text-[10px] font-bold">
+                        {row.status === "PENDING"
+                          ? "Being confirmed"
+                          : "Failed, returned"}
+                      </span>
+                    ) : null}
+                  </p>
                   <p className="text-xs text-muted">
                     {new Date(row.createdAt).toLocaleString()}
                   </p>

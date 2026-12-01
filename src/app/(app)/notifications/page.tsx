@@ -54,7 +54,6 @@ export default function NotificationsPage() {
 
   function hrefFor(n: NotificationItem): string | null {
     const d = n.data ?? {};
-    if (d.route === "admin") return "/admin";
     if (d.route === "my-listings") return "/profile/listings";
     if (typeof d.orderId === "string") return `/orders/${d.orderId}`;
     if (typeof d.conversationId === "string")

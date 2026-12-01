@@ -1,24 +1,28 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Check, ImageOff } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ProductCardItem } from "@repose/api-types";
-import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
-import { categoryIcon } from "@/lib/category-icons";
+import { SellShell, SellTip } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
+import { LoadError } from "@/components/ui/loading";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
+import { apiFetch } from "@/lib/api-client";
+import { categoryIcon } from "@/lib/category-icons";
 import { cn } from "@/lib/utils";
-import { ListSkeleton } from "@/components/ui/loading";
 
-type Category = { id: string; name: string; slug: string; isActive?: boolean };
+type Category = { id: string; name: string; slug: string };
 
 type DraftItem = ProductCardItem & { status?: string };
 
+/** The first step a draft hasn't finished. */
 function continueHref(item: DraftItem): string {
-  // Flow: category → details → condition-price → photos → checkout (review & publish)
   if (!item.title) return `/sell/${item.id}/details`;
   if (!item.priceAed || !item.condition) {
     return `/sell/${item.id}/condition-price`;
@@ -31,10 +35,14 @@ export default function SellStartPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [selected, setSelected] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const { data: categories, isLoading } = useQuery({
+  const {
+    data: categories,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["categories"],
     queryFn: () => apiFetch<Category[]>("/categories", { skipAuth: true }),
   });
@@ -46,12 +54,8 @@ export default function SellStartPage() {
   });
 
   async function startDraft() {
-    if (!selected) {
-      setError("Pick a category to continue.");
-      return;
-    }
+    if (!selected) return;
     setSubmitting(true);
-    setError(null);
     try {
       const listing = await apiFetch<{ id: string }>("/listings", {
         method: "POST",
@@ -59,70 +63,74 @@ export default function SellStartPage() {
       });
       router.push(`/sell/${listing.id}/details`);
     } catch (e) {
-      const message = getErrorToastMessage(e, "Could not start listing.");
-      setError(message);
       toast("Could not start listing.", "error", e);
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Sell an item</h1>
-      <p className="mt-1 text-sm text-muted">
-        Step 1 of 5 — pick a category, then details, price, photos, and
-        publish.
-      </p>
-
-      {(drafts ?? []).length > 0 ? (
-        <div className="mt-4 rounded-card border border-card-border bg-tint p-4">
-          <p className="text-sm font-semibold text-primary">
-            You have {(drafts ?? []).length} unfinished draft
-            {(drafts ?? []).length === 1 ? "" : "s"}
-          </p>
-          <ul className="mt-3 space-y-2">
-            {(drafts ?? []).slice(0, 3).map((d) => (
-              <li key={d.id}>
-                <Link
-                  href={continueHref(d)}
-                  className="block rounded-card border border-card-border bg-surface px-3 py-2 text-sm font-medium"
-                >
-                  Continue · {d.title || "Untitled draft"}
-                </Link>
-              </li>
-            ))}
+    <SellShell
+      step={1}
+      title="Sell an item"
+      description="Listing is free. Choose a category to begin."
+      aside={
+        <SellTip title="How it works">
+          <ul>
+            <li>Describe your item and set your price.</li>
+            <li>Add up to 5 photos, then preview and publish.</li>
+            <li>When it sells, ship it. We take 10% from the sale.</li>
           </ul>
-          <Link
-            href="/profile/listings"
-            className="mt-3 inline-block text-xs font-medium text-primary underline"
-          >
-            View all drafts
-          </Link>
-        </div>
-      ) : null}
-
+        </SellTip>
+      }
+      actions={
+        <Button
+          className="flex-1"
+          disabled={submitting || !selected}
+          onClick={startDraft}
+        >
+          {submitting ? <Spinner className="h-4 w-4" /> : null}
+          {selected ? "Continue" : "Choose a category"}
+        </Button>
+      }
+    >
       {isLoading ? (
-        <ListSkeleton />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-28" />
+          ))}
+        </div>
+      ) : error ? (
+        <LoadError
+          message="Could not load categories."
+          onRetry={() => void refetch()}
+        />
       ) : (
-        <ul className="mt-6 flex flex-col gap-2">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {(categories ?? [])
             .filter((c) => c.slug !== "kids")
             .map((c) => {
               const Icon = categoryIcon(c.slug);
+              const chosen = selected === c.id;
               return (
                 <li key={c.id}>
                   <button
                     type="button"
+                    aria-pressed={chosen}
                     onClick={() => setSelected(c.id)}
                     className={cn(
-                      "flex min-h-[52px] w-full items-center gap-3 rounded-card border px-4 text-left text-sm font-medium",
-                      selected === c.id
+                      "relative flex h-28 w-full flex-col items-center justify-center gap-2 rounded-card border-2 text-sm font-semibold transition-colors",
+                      chosen
                         ? "border-primary bg-accent-soft text-primary"
-                        : "border-card-border bg-surface",
+                        : "border-card-border bg-surface hover:border-primary",
                     )}
                   >
+                    {chosen ? (
+                      <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-surface">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                    ) : null}
                     <Icon
-                      className="h-5 w-5 shrink-0"
+                      className="h-7 w-7 text-primary"
                       strokeWidth={1.5}
                       aria-hidden
                     />
@@ -134,16 +142,49 @@ export default function SellStartPage() {
         </ul>
       )}
 
-      {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
-
-      <Button
-        className="mt-6 w-full"
-        disabled={submitting || !selected}
-        onClick={startDraft}
-      >
-        {submitting ? <Spinner className="h-4 w-4" /> : null}
-        Start new listing
-      </Button>
-    </div>
+      {drafts?.length ? (
+        <section className="mt-8">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold">Finish a draft</h2>
+            <Link
+              href="/profile/listings"
+              className="inline-flex min-h-[44px] items-center text-xs font-semibold text-primary hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {drafts.slice(0, 3).map((d) => (
+              <li key={d.id}>
+                <Link
+                  href={continueHref(d)}
+                  className="flex items-center gap-3 rounded-card border border-card-border bg-surface p-2.5 hover:border-primary"
+                >
+                  <span className="relative flex h-14 w-[45px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-accent-soft text-muted">
+                    {d.mainImageUrl ? (
+                      <Image
+                        src={d.mainImageUrl}
+                        alt=""
+                        fill
+                        sizes="45px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <ImageOff className="h-4 w-4" aria-hidden />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                    {d.title || "Untitled draft"}
+                  </span>
+                  <span className="shrink-0 text-xs font-bold text-primary">
+                    Continue
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </SellShell>
   );
 }

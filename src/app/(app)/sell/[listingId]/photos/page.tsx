@@ -1,9 +1,11 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PhotoPicker } from "@/components/sell/photo-picker";
+import { SellShell } from "@/components/sell/sell-shell";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -73,29 +75,37 @@ export default function SellPhotosPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Add photos</h1>
-      <p className="mt-1 text-sm text-muted">
-        Step 4 of 5 — only 1 photo is required (up to 5). Then you&apos;ll
-        review and publish.
-      </p>
-
-      <div className="mt-6">
-        <PhotoPicker photos={photos} onChange={setPhotos} disabled={busy} />
-      </div>
-
-      {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
-
-      <div className="mt-6">
-        <Button
-          className="w-full"
-          disabled={busy || !photos.length}
-          onClick={uploadAndContinue}
-        >
-          {busy ? <Spinner className="h-4 w-4" /> : null}
-          {busy ? "Uploading…" : "Continue to review"}
-        </Button>
-      </div>
-    </div>
+    <SellShell
+      step={4}
+      listingId={listingId}
+      title="Add photos"
+      description="One photo is required; up to 5. More angles help your item sell."
+      actions={
+        <div className="flex w-full flex-col gap-2">
+          {error ? (
+            <p className="text-sm font-semibold" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex gap-3">
+            <Link href={`/sell/${listingId}/condition-price`}>
+              <Button type="button" variant="outline" disabled={busy}>
+                Back
+              </Button>
+            </Link>
+            <Button
+              className="flex-1"
+              disabled={busy || !photos.length}
+              onClick={uploadAndContinue}
+            >
+              {busy ? <Spinner className="h-4 w-4" /> : null}
+              {busy ? "Uploading…" : "Continue to preview"}
+            </Button>
+          </div>
+        </div>
+      }
+    >
+      <PhotoPicker photos={photos} onChange={setPhotos} disabled={busy} />
+    </SellShell>
   );
 }

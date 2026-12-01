@@ -14,6 +14,8 @@ export interface ApiMeta {
   nextCursor?: string | null;
   resultCount?: number;
   unreadCount?: number;
+  /** Totals per status, for the count tiles above admin lists. */
+  counts?: Record<string, number>;
   facets?: Record<string, Array<{ value: string; count: number }>>;
 }
 

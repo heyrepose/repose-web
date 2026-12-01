@@ -1,59 +1,76 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { ModerateListing } from "@/components/admin/moderate-listing";
-import { apiFetch } from "@/lib/api-client";
-import { LoadError, PageLoader } from "@/components/ui/loading";
+import { DataTable, PageHeader } from "@/components/admin/ui";
+import { dateTime } from "@/lib/admin";
+import { useAdminList } from "@/lib/use-admin-list";
 
 type Report = {
   listingId: string;
-  title: string;
-  flagReason: string;
+  title: string | null;
+  flagReason: string | null;
   reportedAt: string;
 };
 
 export default function AdminReportsPage() {
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["admin-reports"],
-    queryFn: () => apiFetch<Report[]>("/admin/reports?limit=40"),
-  });
+  const list = useAdminList<Report>("admin-reports", "/admin/reports");
 
   return (
-    <div>
-      <h1 className="font-display text-2xl">Reports</h1>
-      {isLoading ? (
-        <PageLoader />
-      ) : error ? (
-        <LoadError
-          message="Could not load reports."
-          onRetry={() => void refetch()}
-        />
-      ) : !data?.length ? (
-        <p className="mt-8 text-sm text-muted">No open reports.</p>
-      ) : (
-        <ul className="mt-4 flex flex-col gap-2">
-          {data.map((r) => (
-            <li
-              key={`${r.listingId}-${r.reportedAt}`}
-              className="rounded-card border border-card-border bg-surface p-4 text-sm shadow-card"
-            >
-              <p className="font-medium">{r.title}</p>
-              <p className="text-muted">{r.flagReason}</p>
-              <p className="mt-1 text-xs text-muted">
-                {new Date(r.reportedAt).toLocaleString("en-GB")}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Reported listings"
+        description="Listings flagged by shoppers, waiting for a decision."
+      />
+      <DataTable
+        title="Open reports"
+        list={list}
+        rowKey={(r) => r.listingId}
+        empty="No open reports."
+        columns={[
+          {
+            header: "Item",
+            cell: (r) => (
+              <Link
+                href={`/listing/${r.listingId}`}
+                target="_blank"
+                className="block min-w-[160px] font-semibold hover:underline"
+              >
+                {r.title || "Untitled listing"}
+              </Link>
+            ),
+          },
+          {
+            header: "Reason",
+            cell: (r) => (
+              <span className="block min-w-[200px] break-words">
+                {r.flagReason ?? "Not given"}
+              </span>
+            ),
+          },
+          {
+            header: "Reported",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {dateTime(r.reportedAt)}
+              </span>
+            ),
+          },
+          {
+            header: "Decision",
+            cell: (r) => (
+              <span className="flex gap-2">
                 <ModerateListing
                   listingId={r.listingId}
-                  title={r.title}
+                  title={r.title || "Untitled listing"}
                   canRemove
                   restoreLabel="Keep live"
                 />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              </span>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

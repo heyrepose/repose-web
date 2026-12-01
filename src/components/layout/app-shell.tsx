@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { SiteFooter } from "@/components/nav/site-footer";
@@ -12,6 +15,11 @@ export function AppShell({
   showBottomNav?: boolean;
   showFooter?: boolean;
 }) {
+  const pathname = usePathname();
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
