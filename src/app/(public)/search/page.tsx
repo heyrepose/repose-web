@@ -2,30 +2,26 @@
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, FormEvent } from "react";
-import { SlidersHorizontal, Search as SearchIcon, X } from "lucide-react";
+import { Suspense, useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
 import { apiFetchWithMeta, ApiError, apiFetch } from "@/lib/api-client";
+import { AutoLoad } from "@/components/explore/auto-load";
+import { Discovery } from "@/components/explore/discovery";
 import { ProductGrid } from "@/components/product/product-grid";
 import { FilterChips } from "@/components/filters/filter-chips";
+import { FilterSections } from "@/components/filters/filter-sections";
 import { NoResults } from "@/components/filters/no-results";
+import { SearchBox } from "@/components/search/search-box";
 import {
   FilterDrawer,
   type FilterState,
 } from "@/components/filters/filter-drawer";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { ProductCardSkeleton } from "@/components/ui/skeleton";
+import { GridSkeleton, LoadError, PageLoader } from "@/components/ui/loading";
+import { useSearchFacets } from "@/lib/use-search-facets";
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/components/ui/page-header";
-import {
-  clearRecentSearches,
-  getRecentSearches,
-  trackRecentSearch,
-} from "@/lib/history";
-import { PageLoader } from "@/components/ui/loading";
-
-const FALLBACK_TRENDING = ["Leather", "Silk", "Blazer", "Loafers", "Burberry"];
 
 function SearchInner() {
   const searchParams = useSearchParams();
@@ -61,17 +57,12 @@ function SearchInner() {
     ],
   );
 
-  const [q, setQ] = useState(qParam);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [recent, setRecent] = useState<string[]>([]);
 
-  useEffect(() => {
-    setQ(qParam);
-  }, [qParam]);
-
-  useEffect(() => {
-    setRecent(getRecentSearches());
-  }, [qParam]);
+  const { data: facets } = useSearchFacets({
+    q: qParam || undefined,
+    category: categoryParam,
+  });
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -81,15 +72,6 @@ function SearchInner() {
         { skipAuth: true },
       ),
     staleTime: 5 * 60_000,
-  });
-
-  const { data: homeFeed } = useQuery({
-    queryKey: ["feed", "home", "tags"],
-    queryFn: () =>
-      apiFetch<{ trendingTags?: string[] }>("/feed/home", {
-        skipAuth: true,
-      }),
-    staleTime: 60_000,
   });
 
   const activeCategories = useMemo(
@@ -114,6 +96,8 @@ function SearchInner() {
   const {
     data,
     isLoading,
+    isPlaceholderData,
+    refetch,
     error,
     isFetching,
     isFetchingNextPage,
@@ -174,229 +158,167 @@ function SearchInner() {
       if (v) params.set(k, String(v));
     });
     const qs = params.toString();
-    router.push(qs ? `/search?${qs}` : "/search");
-  }
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const term = q.trim();
-    if (term) trackRecentSearch(term);
-    // New text search → relevance rank
-    pushParams({
-      q: term,
-      sort: term ? "relevance" : "newest",
-    });
+    router.push(qs ? `/search?${qs}` : "/search", { scroll: false });
   }
 
   function clearAll() {
-    setQ("");
     pushParams({ q: "", sort: "newest", filters: {} });
   }
 
-  const trending = homeFeed?.trendingTags?.length
-    ? homeFeed.trendingTags
-    : FALLBACK_TRENDING;
-
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title={qParam ? `Results for “${qParam}”` : "Explore"}
-        subtitle={
-          typeof resultCount === "number" && !showInitialSkeleton
+    <div className="flex flex-col gap-2 md:gap-3">
+      <header className="flex flex-wrap items-baseline gap-x-3">
+        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          {qParam
+            ? `Results for “${qParam}”`
+            : filtersFromUrl.category
+              ? categoryName(filtersFromUrl.category)
+              : "Explore"}
+        </h1>
+        <p className="text-sm text-muted" role="status">
+          {typeof resultCount === "number" && !showInitialSkeleton
             ? `${resultCount} ${resultCount === 1 ? "piece" : "pieces"} available`
-            : "Pre-loved fashion from closets across the UAE."
-        }
-        crumbs={[{ label: "Home", href: "/" }, { label: "Explore" }]}
-      />
+            : "Pre-loved fashion from closets across the UAE."}
+        </p>
+      </header>
 
-      <form onSubmit={onSubmit} className="flex gap-2">
-        <div className="relative flex-1">
-          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Brand, style, keyword…"
-            aria-label="Search listings"
-            className="h-[52px] w-full rounded-pill border border-card-border bg-surface pl-11 pr-11 text-sm outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-accent-soft"
-            enterKeyHint="search"
-            autoComplete="off"
-          />
-          {q ? (
-            <button
-              type="button"
-              aria-label="Clear search"
-              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-text"
-              onClick={() => {
-                setQ("");
-                if (qParam) pushParams({ q: "", sort: "newest" });
-              }}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : null}
-        </div>
-        <Button type="submit" className="shrink-0 px-5">
-          Search
-        </Button>
-      </form>
+      {/* Wider screens use the field in the header. */}
+      <SearchBox query={qParam} className="sm:hidden" />
 
-      {!qParam && activeFilterCount === 0 ? (
-        <>
-          {recent.length ? (
-            <section>
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-muted">Recent</h2>
-                <button
-                  type="button"
-                  className="min-h-[44px] text-xs text-muted underline"
-                  onClick={() => {
-                    clearRecentSearches();
-                    setRecent([]);
-                  }}
-                >
-                  Clear
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {recent.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => {
-                      setQ(tag);
-                      trackRecentSearch(tag);
-                      pushParams({ q: tag, sort: "relevance" });
-                    }}
-                    className="min-h-[44px] rounded-pill border border-card-border bg-surface px-3 py-2 text-sm font-medium"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            </section>
-          ) : null}
-          <section>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
-              Trending
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {trending.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => {
-                    setQ(tag);
-                    trackRecentSearch(tag);
-                    pushParams({ q: tag, sort: "relevance" });
-                  }}
-                  className="min-h-[44px] rounded-pill border border-card-border bg-surface px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-accent-soft"
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </section>
-        </>
+      {!hasQueryContext && sortParam === "newest" ? (
+        <Discovery categories={activeCategories} />
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2 border-y border-card-border py-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          onClick={() => setDrawerOpen(true)}
+      <div className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <aside
+          aria-label="Filters"
+          className="sticky top-[calc(var(--app-header-height,8rem)+1rem)] hidden max-h-[calc(100dvh-var(--app-header-height,8rem)-2rem)] overflow-y-auto rounded-card border border-card-border bg-surface px-4 py-2 lg:block"
         >
-          <SlidersHorizontal className="h-4 w-4" />
-          Filters
-          {activeFilterCount > 0 ? (
-            <span className="rounded-full bg-primary px-1.5 text-[10px] text-surface">
-              {activeFilterCount}
-            </span>
-          ) : null}
-        </Button>
-        <div className="order-last ml-auto min-w-[180px] flex-1 sm:flex-none">
-          <Select
-            aria-label="Sort results"
-            value={sortParam}
-            onChange={(e) => pushParams({ sort: e.target.value })}
-            options={[
-              { value: "relevance", label: "Relevance" },
-              { value: "newest", label: "Newest" },
-              { value: "price_asc", label: "Price: low to high" },
-              { value: "price_desc", label: "Price: high to low" },
-            ]}
-          />
-        </div>
-        {hasQueryContext ? (
-          <button
-            type="button"
-            onClick={clearAll}
-            className="min-h-[44px] px-2 text-sm font-bold text-primary underline-offset-2 hover:underline"
-          >
-            Clear all
-          </button>
-        ) : null}
-      </div>
-
-      <FilterChips
-        filters={filtersFromUrl}
-        categoryName={(slug) => categoryName(slug) ?? slug}
-        onChange={(filters) => pushParams({ filters })}
-      />
-
-      {showInitialSkeleton ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <ProductCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : error ? (
-        <p className="rounded-card border border-card-border bg-surface p-4 text-sm text-muted">
-          {error instanceof ApiError
-            ? error.message
-            : "Search failed. Is the API running?"}
-        </p>
-      ) : noResults ? (
-        <NoResults
-          q={qParam}
-          filters={filtersFromUrl}
-          categories={activeCategories}
-          onChange={(next) => {
-            if (next.q !== undefined) setQ(next.q);
-            pushParams({
-              ...next,
-              sort: next.q === "" ? "newest" : undefined,
-            });
-          }}
-        />
-      ) : (
-        <>
-          <div
-            className={cn(
-              "transition-opacity",
-              isFetching && !isFetchingNextPage ? "opacity-70" : "opacity-100",
-            )}
-          >
-            <ProductGrid
-              items={items}
-              emptyTitle="No matches"
-              emptyMessage="Try a search or open filters to browse."
-            />
-          </div>
-          {hasNextPage ? (
-            <div className="flex justify-center pt-2">
-              <Button
-                variant="outline"
-                disabled={isFetchingNextPage}
-                onClick={() => void fetchNextPage()}
+          <div className="flex min-h-[44px] items-center justify-between border-b border-card-border">
+            <h2 className="text-base font-bold">Filters</h2>
+            {activeFilterCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => pushParams({ filters: {} })}
+                className="min-h-[44px] text-xs font-bold text-primary hover:underline"
               >
-                {isFetchingNextPage ? "Loading…" : "Load more"}
-              </Button>
+                Reset
+              </button>
+            ) : null}
+          </div>
+          <FilterSections
+            value={filtersFromUrl}
+            onChange={(filters) => pushParams({ filters })}
+            facets={facets}
+            categories={activeCategories}
+          />
+        </aside>
+
+        <section aria-label="Results" className="flex min-w-0 flex-col gap-4">
+          {/* Stays under the header while scrolling through results. */}
+          <div className="sticky top-[var(--app-header-height,8rem)] z-20 -mx-4 flex items-center gap-2 border-b border-card-border bg-bg px-4 py-2 md:mx-0 md:px-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0 gap-2 bg-surface lg:hidden"
+              onClick={() => setDrawerOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters
+              {activeFilterCount > 0 ? (
+                <span className="rounded-full bg-primary px-1.5 text-[10px] text-surface">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </Button>
+            <h2 className="hidden text-base font-bold lg:block">
+              {hasQueryContext ? "Matching pieces" : "All pieces"}
+            </h2>
+            {hasQueryContext ? (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="min-h-[44px] shrink-0 px-1 text-sm font-bold text-primary underline-offset-2 hover:underline"
+              >
+                Clear all
+              </button>
+            ) : null}
+            <div className="ml-auto w-[170px] shrink sm:w-[210px]">
+              <Select
+                aria-label="Sort results"
+                value={sortParam}
+                onChange={(e) => pushParams({ sort: e.target.value })}
+                options={[
+                  // Relevance means nothing without search words.
+                  ...(qParam
+                    ? [{ value: "relevance", label: "Relevance" }]
+                    : []),
+                  { value: "newest", label: "Newest" },
+                  { value: "price_asc", label: "Price: low to high" },
+                  { value: "price_desc", label: "Price: high to low" },
+                ]}
+              />
             </div>
-          ) : null}
-        </>
-      )}
+          </div>
+
+          <FilterChips
+            filters={filtersFromUrl}
+            categoryName={(slug) => categoryName(slug) ?? slug}
+            onChange={(filters) => pushParams({ filters })}
+          />
+
+          {showInitialSkeleton ? (
+            <GridSkeleton />
+          ) : error && !items.length ? (
+            <LoadError
+              message={
+                error instanceof ApiError
+                  ? error.message
+                  : "Search failed. Please try again."
+              }
+              onRetry={() => void refetch()}
+            />
+          ) : noResults ? (
+            <NoResults
+              q={qParam}
+              filters={filtersFromUrl}
+              categories={activeCategories}
+              onChange={(next) => {
+                pushParams({
+                  ...next,
+                  sort: next.q === "" ? "newest" : undefined,
+                });
+              }}
+            />
+          ) : (
+            <>
+              <div
+                aria-busy={isFetching}
+                className={cn(
+                  "transition-opacity",
+                  isPlaceholderData ? "opacity-60" : "opacity-100",
+                )}
+              >
+                <ProductGrid
+                  items={items}
+                  className="lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4"
+                />
+              </div>
+              <AutoLoad
+                shown={items.length}
+                total={Number(resultCount ?? 0)}
+                pages={data?.pages.length ?? 0}
+                hasMore={Boolean(hasNextPage)}
+                loading={isFetchingNextPage}
+                failed={Boolean(error)}
+                onMore={() => void fetchNextPage()}
+              />
+            </>
+          )}
+        </section>
+      </div>
 
       <FilterDrawer
         open={drawerOpen}

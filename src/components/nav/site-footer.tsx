@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const exploreLinks = [
   { href: "/category/women", label: "Women" },
@@ -51,7 +54,10 @@ function FooterLinkGroup({
 
 /** Spacious multi-column site footer — Deep Forest Green band. */
 export function SiteFooter() {
+  const pathname = usePathname();
   const year = new Date().getFullYear();
+  // Chat is an app-like, full-height screen.
+  if (pathname.startsWith("/messages")) return null;
 
   return (
     <footer className="mt-auto bg-primary pb-24 text-surface md:pb-0">

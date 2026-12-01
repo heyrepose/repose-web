@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { MessagesShell } from "@/components/chat/messages-shell";
 
 export const metadata: Metadata = {
   title: { default: "Messages", template: "%s · Repose" },
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return children;
+  return <MessagesShell>{children}</MessagesShell>;
 }

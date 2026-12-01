@@ -1,34 +1,14 @@
-"use client";
+import { MessagesSquare } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api-client";
-import {
-  ConversationList,
-  type ConversationItem,
-} from "@/components/chat/conversation-list";
-import { ListSkeleton, LoadError } from "@/components/ui/loading";
-
+/** The right-hand pane before a conversation is chosen (wide screens only). */
 export default function MessagesPage() {
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["conversations"],
-    queryFn: () => apiFetch<ConversationItem[]>("/conversations?limit=40"),
-  });
-
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold">Messages</h1>
-      <div className="mt-4">
-        {isLoading ? (
-          <ListSkeleton />
-        ) : error ? (
-          <LoadError
-          message="Could not load conversations."
-          onRetry={() => void refetch()}
-        />
-        ) : (
-          <ConversationList items={data ?? []} />
-        )}
-      </div>
-    </div>
+    <EmptyState
+      className="h-full bg-tint"
+      icon={<MessagesSquare className="h-6 w-6" />}
+      title="Your messages"
+      description="Choose a conversation to read it and reply."
+    />
   );
 }

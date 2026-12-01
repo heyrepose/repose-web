@@ -62,7 +62,7 @@ export function ProductCard({ item, onSave, saved, className }: Props) {
           >
             {item.title || "Untitled"}
           </h3>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div className="mt-auto flex flex-col items-start gap-1.5 pt-2">
             <PriceTag priceAed={item.priceAed} className="text-lg" />
             <ConditionBadge condition={item.condition} />
           </div>

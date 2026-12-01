@@ -2,7 +2,7 @@ import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
 
 export type FilterState = {
   category?: string;
-  /** One or more brands, comma-separated (the API's list format). */
+  /** Brand, size and condition take several values, comma-separated. */
   brand?: string;
   size?: string;
   minPrice?: string;
@@ -55,20 +55,20 @@ export function filterChips(
       without: { ...filters, brand: toggleInList(filters.brand, brand) },
     });
   }
-  if (condition) {
+  for (const value of splitList(condition)) {
     chips.push({
-      id: "condition",
+      id: `condition:${value}`,
       label:
-        CONDITION_BADGE[condition as ListingConditionKey]?.label ??
-        condition.replace(/_/g, " "),
-      without: { ...filters, condition: undefined },
+        CONDITION_BADGE[value as ListingConditionKey]?.label ??
+        value.replace(/_/g, " "),
+      without: { ...filters, condition: toggleInList(condition, value) },
     });
   }
-  if (size) {
+  for (const value of splitList(size)) {
     chips.push({
-      id: "size",
-      label: `Size ${size}`,
-      without: { ...filters, size: undefined },
+      id: `size:${value}`,
+      label: `Size ${value}`,
+      without: { ...filters, size: toggleInList(size, value) },
     });
   }
   if (minPrice || maxPrice) {

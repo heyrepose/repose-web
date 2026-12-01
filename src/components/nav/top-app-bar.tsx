@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Heart,
   MapPin,
   MessageCircle,
-  Search,
   ShoppingBag,
   User,
 } from "lucide-react";
@@ -20,22 +18,13 @@ import { useCartCount } from "@/lib/cart";
 import { useUnreadMessages } from "@/lib/unread";
 import { CountBadge } from "@/components/ui/count-badge";
 import { useAuthModal } from "@/lib/auth-modal";
-import { trackRecentSearch } from "@/lib/history";
-
-type Suggestion = {
-  id: string;
-  title: string | null;
-  priceAed: string | null;
-  mainImageUrl: string | null;
-};
+import {
+  HeaderSearch,
+  MobileSearch,
+} from "@/components/search/header-search";
 
 export function TopAppBar() {
   const { isAuthenticated } = useAuth();
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const [debounced, setDebounced] = useState("");
-  const wrapRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const cartCount = useCartCount();
   const unreadMessages = useUnreadMessages();
@@ -57,19 +46,6 @@ export function TopAppBar() {
       ro.disconnect();
       document.documentElement.style.removeProperty("--app-header-height");
     };
-  }, []);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setDebounced(q.trim()), 250);
-    return () => window.clearTimeout(t);
-  }, [q]);
-
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
   }, []);
 
   const { data: unreadCount = 0 } = useQuery({
@@ -94,27 +70,6 @@ export function TopAppBar() {
     refetchInterval: 60_000,
   });
 
-  const { data: suggestions = [] } = useQuery({
-    queryKey: ["search", "suggest", debounced],
-    enabled: debounced.length >= 2 && open,
-    queryFn: async () => {
-      const res = await fetch(
-        `${getApiBaseUrl()}/search?q=${encodeURIComponent(debounced)}&limit=5`,
-      );
-      if (!res.ok) return [] as Suggestion[];
-      const json = (await res.json()) as { data: Suggestion[] };
-      return json.data ?? [];
-    },
-  });
-
-  function onSearch(e: FormEvent) {
-    e.preventDefault();
-    const query = q.trim();
-    if (query) trackRecentSearch(query);
-    setOpen(false);
-    router.push(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
-  }
-
   return (
     <header
       ref={headerRef}
@@ -135,79 +90,11 @@ export function TopAppBar() {
           Repose
         </Link>
 
-        {/* Search Input Box */}
-        <div
-          ref={wrapRef}
-          className="relative flex-1 max-w-3xl mx-3 md:mx-6 hidden sm:block"
-        >
-          <form onSubmit={onSearch} className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-            <input
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setOpen(true);
-              }}
-              onFocus={() => setOpen(true)}
-              placeholder="Search by brand, article, or category…"
-              className="h-8 w-full rounded-md border border-card-border/80 bg-surface pl-9 pr-3 text-xs md:text-sm text-text placeholder:text-muted/80 outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm transition-all"
-            />
-          </form>
-
-          {/* Search Suggestions Dropdown */}
-          {open && debounced.length >= 2 ? (
-            <ul className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
-              {suggestions.length ? (
-                suggestions.map((s) => (
-                  <li key={s.id}>
-                    <Link
-                      href={`/listing/${s.id}`}
-                      className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-accent-soft/50"
-                      onClick={() => {
-                        trackRecentSearch(debounced);
-                        setOpen(false);
-                      }}
-                    >
-                      <span className="line-clamp-1 flex-1 font-medium">
-                        {s.title ?? "Listing"}
-                      </span>
-                      {s.priceAed ? (
-                        <span className="text-xs text-muted">
-                          AED {s.priceAed}
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                ))
-              ) : (
-                <li className="px-3 py-3 text-sm text-muted">No matches</li>
-              )}
-              <li>
-                <button
-                  type="button"
-                  className="w-full border-t border-card-border px-3 py-2 text-left text-sm text-primary"
-                  onClick={() => {
-                    trackRecentSearch(debounced);
-                    setOpen(false);
-                    router.push(`/search?q=${encodeURIComponent(debounced)}`);
-                  }}
-                >
-                  Search for “{debounced}”
-                </button>
-              </li>
-            </ul>
-          ) : null}
-        </div>
+        <HeaderSearch />
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-2 md:gap-3 shrink-0">
-          <Link
-            href="/search"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-primary sm:hidden"
-            aria-label="Search"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
+          <MobileSearch />
 
           {/* Sell an item button */}
           <Link
