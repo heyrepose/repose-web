@@ -6,6 +6,8 @@ import {
 } from "@/components/home/shop-by-category";
 import { NewArrivals } from "@/components/home/new-arrivals";
 import { ClosetWorthBanner } from "@/components/home/closet-worth-banner";
+import { CuratedTrustSection } from "@/components/home/curated-trust-section";
+import { MemberAndBrandsSection } from "@/components/home/member-and-brands-section";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 
 export const revalidate = 120;
@@ -67,14 +69,19 @@ export default async function HomePage() {
     loadNewArrivals(),
   ]);
 
+  const menListingCount =
+    categories.find((c) => c.slug === "men")?.listingCount ?? null;
+
   return (
     <div className="flex flex-col">
       <HomeHero />
 
-      <div className="mt-10 flex flex-col gap-12 md:mt-14 md:gap-16 pb-4">
+      <div className="mt-10 flex flex-col gap-12 pb-8 md:mt-14 md:gap-16 md:pb-12">
         <ShopByCategory categories={categories} />
         <NewArrivals items={arrivals.items} totalCount={arrivals.totalCount} />
         <ClosetWorthBanner />
+        <CuratedTrustSection menListingCount={menListingCount} />
+        <MemberAndBrandsSection />
       </div>
     </div>
   );
