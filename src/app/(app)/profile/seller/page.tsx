@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { formatAed, cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/loading";
 
 type Dashboard = {
   overview: {
@@ -51,9 +51,7 @@ export default function SellerDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

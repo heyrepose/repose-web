@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -25,6 +26,8 @@ export function Sheet({
   className,
   side = "bottom",
 }: SheetProps) {
+  const panelRef = useModalFocus<HTMLDivElement>(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -43,16 +46,24 @@ export function Sheet({
   const isBottom = side === "bottom";
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close sheet"
         className="absolute inset-0 bg-[rgba(0,0,0,0.4)] animate-fade-in"
         onClick={onClose}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          "absolute z-10 flex flex-col bg-bg shadow-card",
+          "absolute z-10 flex flex-col outline-none bg-bg shadow-card",
           isBottom
             ? "inset-x-0 bottom-0 mx-auto max-h-[90vh] w-full max-w-xl rounded-t-[20px] animate-sheet-up"
             : "inset-y-0 right-0 h-full w-full max-w-md animate-sheet-right sm:rounded-l-card",

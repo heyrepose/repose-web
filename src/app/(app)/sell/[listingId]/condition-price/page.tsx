@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { PageLoader } from "@/components/ui/loading";
 
 const CONDITIONS = Object.keys(CONDITION_BADGE) as ListingCondition[];
 
@@ -93,9 +94,7 @@ export default function SellConditionPricePage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

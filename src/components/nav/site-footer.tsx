@@ -17,8 +17,8 @@ const sellLinks = [
 const supportLinks = [
   { href: "/help", label: "Help" },
   { href: "/help#safety", label: "Safety" },
-  { href: "mailto:hello@repose.ae", label: "Contact" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About" },
 ] as const;
 
 function FooterLinkGroup({
@@ -85,12 +85,15 @@ export function SiteFooter() {
             <Link href="/privacy" className="hover:text-surface">
               Privacy
             </Link>
+            <Link href="/terms" className="hover:text-surface">
+              Terms
+            </Link>
             <Link href="/help#safety" className="hover:text-surface">
               Safety
             </Link>
-            <a href="mailto:hello@repose.ae" className="hover:text-surface">
+            <Link href="/contact" className="hover:text-surface">
               Contact
-            </a>
+            </Link>
           </div>
         </div>
       </div>

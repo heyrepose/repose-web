@@ -8,12 +8,15 @@ import { Check } from "lucide-react";
 import type { ListingCondition } from "@repose/api-types";
 import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
-import { copyText } from "@/lib/copy-text";
+import { shareLink } from "@/lib/share";
+import { CONDITION_DESCRIPTION } from "@/components/product/condition-badge";
 import { PriceTag } from "@/components/product/price-tag";
+import { PreviewPhotos } from "@/components/sell/preview-photos";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { formatAed } from "@/lib/utils";
+import { PageLoader } from "@/components/ui/loading";
 
 type ListingDetail = {
   id: string;
@@ -90,23 +93,14 @@ export default function SellCheckoutPage() {
 
   async function shareListing() {
     const url = `${window.location.origin}/listing/${publishedId}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "My Repose listing", url });
-        return;
-      } catch {
-        /* fall through */
-      }
-    }
-    if (await copyText(url)) toast("Link copied", "success");
-    else toast("Could not copy link", "error");
+    const result = await shareLink(url, "My Repose listing");
+    if (result === "copied") toast("Link copied", "success");
+    if (result === "failed") toast("Could not copy link", "error");
   }
 
   if (isLoading || !listing) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 
@@ -145,9 +139,6 @@ export default function SellCheckoutPage() {
     );
   }
 
-  const cover = [...(listing.images ?? [])].sort(
-    (a, b) => a.sortOrder - b.sortOrder,
-  )[0];
   const photoCount = listing.images?.length ?? 0;
   const canPublish =
     photoCount >= 1 &&
@@ -157,26 +148,14 @@ export default function SellCheckoutPage() {
 
   return (
     <div className="mx-auto max-w-lg pb-8">
-      <h1 className="text-2xl font-semibold">Review & publish</h1>
+      <h1 className="text-2xl font-semibold">Preview & publish</h1>
       <p className="mt-1 text-sm text-muted">
-        Check everything looks right, then publish. You can edit anytime after.
+        This is how buyers will see your item. You can edit it anytime after
+        publishing.
       </p>
 
       <div className="mt-6 overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
-        <div className="relative aspect-[4/5] w-full bg-accent-soft">
-          {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cover.url}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-muted">
-              No photo
-            </div>
-          )}
-        </div>
+        <PreviewPhotos images={listing.images ?? []} />
         <div className="flex flex-col gap-3 p-4">
           {listing.category ? (
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
@@ -197,6 +176,11 @@ export default function SellCheckoutPage() {
             priceAed={listing.priceAed ?? "0"}
             className="text-2xl font-semibold"
           />
+          {listing.condition ? (
+            <p className="text-sm text-muted">
+              {CONDITION_DESCRIPTION[listing.condition]}
+            </p>
+          ) : null}
           <dl className="grid grid-cols-2 gap-3 border-t border-card-border pt-3 text-sm">
             <div>
               <dt className="text-xs text-muted">Condition</dt>
@@ -212,7 +196,7 @@ export default function SellCheckoutPage() {
             </div>
           </dl>
           {listing.description?.trim() ? (
-            <p className="line-clamp-4 border-t border-card-border pt-3 text-sm leading-relaxed text-text">
+            <p className="whitespace-pre-line break-words border-t border-card-border pt-3 text-sm leading-relaxed text-text">
               {listing.description}
             </p>
           ) : null}
@@ -234,19 +218,19 @@ export default function SellCheckoutPage() {
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href={`/sell/${listingId}/details`}
-          className="rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
+          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
         >
           Edit details
         </Link>
         <Link
           href={`/sell/${listingId}/condition-price`}
-          className="rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
+          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
         >
           Edit price
         </Link>
         <Link
           href={`/sell/${listingId}/photos`}
-          className="rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
+          className="inline-flex min-h-[44px] items-center rounded-pill border border-card-border bg-surface px-3 py-2 text-xs font-medium"
         >
           Edit photos
         </Link>

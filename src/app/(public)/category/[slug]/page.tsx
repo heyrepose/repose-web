@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { ProductCardItem } from "@repose/api-types";
 import { PagedGrid } from "@/components/product/paged-grid";
 import { CategoryFilters } from "@/components/filters/category-filters";
+import { CategoryNoResults } from "@/components/filters/category-no-results";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 import { categoryIcon } from "@/lib/category-icons";
 import { Breadcrumbs } from "@/components/ui/page-header";
@@ -25,8 +26,13 @@ export async function generateMetadata({
   const { data } = await serverFetch<Category>(`/categories/${params.slug}`, {
     next: { revalidate: 120 },
   });
+  const name = data?.name ?? params.slug;
   return {
-    title: data?.name ?? params.slug,
+    title: name,
+    description:
+      data?.description ??
+      `Shop pre-loved ${name.toLowerCase()} from closets across the UAE.`,
+    alternates: { canonical: `/category/${params.slug}` },
   };
 }
 
@@ -68,6 +74,9 @@ export default async function CategoryPage({
   if (catError === "HTTP 404") notFound();
 
   const listings = search.data ?? [];
+  const filtered = ["brand", "size", "minPrice", "maxPrice", "condition"].some(
+    (key) => qs.has(key),
+  );
   const Icon = categoryIcon(params.slug);
 
   return (
@@ -122,6 +131,11 @@ export default async function CategoryPage({
         <CategoryFilters slug={params.slug} />
       </Suspense>
 
+      {filtered && !search.error && !listings.length ? (
+        <Suspense fallback={null}>
+          <CategoryNoResults slug={params.slug} />
+        </Suspense>
+      ) : (
       <PagedGrid
         key={qs.toString()}
         path={`/search?${qs.toString()}`}
@@ -134,6 +148,7 @@ export default async function CategoryPage({
             : "Be the first to sell in this category."
         }
       />
+      )}
     </div>
   );
 }

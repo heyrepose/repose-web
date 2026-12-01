@@ -11,9 +11,9 @@ import { uploadToCloudinary, type SignedUpload } from "@/lib/upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageLoader } from "@/components/ui/loading";
 
 const schema = z.object({
   fullName: z.string().min(2).max(80),
@@ -102,9 +102,7 @@ export default function EditProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

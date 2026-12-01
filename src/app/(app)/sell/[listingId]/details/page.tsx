@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
+import { PageLoader } from "@/components/ui/loading";
 
 const schema = z.object({
   title: z.string().min(3).max(80),
@@ -80,9 +81,7 @@ export default function SellDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

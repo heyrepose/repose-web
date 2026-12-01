@@ -9,7 +9,7 @@ import { Package, Plus, Share2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { usePagedList } from "@/lib/paged";
 import { LoadMore } from "@/components/ui/load-more";
-import { copyText } from "@/lib/copy-text";
+import { shareLink } from "@/lib/share";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { PageHeader } from "@/components/ui/page-header";
 import { Segmented } from "@/components/ui/segmented";
+import { ListSkeleton, LoadError } from "@/components/ui/loading";
 
 type InventoryItem = ProductCardItem & {
   status?: string;
@@ -49,7 +50,7 @@ export default function MyListingsPage() {
     ["my-listings", status],
     `/users/me/listings?status=${status}&limit=20`,
   );
-  const { items: data, isLoading, error } = list;
+  const { items: data, isLoading, error, refetch } = list;
 
   const remove = useMutation({
     mutationFn: (id: string) =>
@@ -100,19 +101,9 @@ export default function MyListingsPage() {
 
   async function shareItem(item: InventoryItem) {
     const url = `${window.location.origin}/listing/${item.id}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: item.title ?? "Repose listing",
-          url,
-        });
-        return;
-      } catch {
-        /* fall through */
-      }
-    }
-    if (await copyText(url)) toast("Link copied", "success");
-    else toast("Could not copy link", "error");
+    const result = await shareLink(url, item.title ?? "Repose listing");
+    if (result === "copied") toast("Link copied", "success");
+    if (result === "failed") toast("Could not copy link", "error");
   }
 
   return (
@@ -147,11 +138,12 @@ export default function MyListingsPage() {
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <ListSkeleton rows={3} />
       ) : error ? (
-        <p className="text-sm text-muted">Could not load listings.</p>
+        <LoadError
+          message="Could not load listings."
+          onRetry={refetch}
+        />
       ) : !(data ?? []).length ? (
         <EmptyState
           className="rounded-card border border-card-border bg-surface"

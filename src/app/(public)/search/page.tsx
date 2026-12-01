@@ -5,17 +5,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, FormEvent } from "react";
 import { SlidersHorizontal, Search as SearchIcon, X } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
-import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
 import { apiFetchWithMeta, ApiError, apiFetch } from "@/lib/api-client";
 import { ProductGrid } from "@/components/product/product-grid";
-import { TrendingRail } from "@/components/product/recommendation-rails";
+import { FilterChips } from "@/components/filters/filter-chips";
+import { NoResults } from "@/components/filters/no-results";
 import {
   FilterDrawer,
   type FilterState,
 } from "@/components/filters/filter-drawer";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/page-header";
@@ -24,22 +23,9 @@ import {
   getRecentSearches,
   trackRecentSearch,
 } from "@/lib/history";
-
-type FacetBucket = { value: string; count: number };
-type SearchFacets = {
-  brand?: FacetBucket[];
-  size?: FacetBucket[];
-  condition?: FacetBucket[];
-};
+import { PageLoader } from "@/components/ui/loading";
 
 const FALLBACK_TRENDING = ["Leather", "Silk", "Blazer", "Loafers", "Burberry"];
-
-function conditionLabel(value: string): string {
-  return (
-    CONDITION_BADGE[value as ListingConditionKey]?.label ??
-    value.replace(/_/g, " ")
-  );
-}
 
 function SearchInner() {
   const searchParams = useSearchParams();
@@ -150,7 +136,6 @@ function SearchInner() {
 
   const items = useMemo(() => data?.pages.flatMap((p) => p.data) ?? [], [data]);
   const meta = data?.pages[0]?.meta;
-  const facets = meta?.facets as SearchFacets | undefined;
   const resultCount = meta?.resultCount;
 
   const activeFilterCount =
@@ -208,37 +193,6 @@ function SearchInner() {
     pushParams({ q: "", sort: "newest", filters: {} });
   }
 
-  const filterChips = useMemo(() => {
-    const chips: Array<{ key: keyof FilterState; label: string }> = [];
-    if (filtersFromUrl.category) {
-      chips.push({
-        key: "category",
-        label: categoryName(filtersFromUrl.category) ?? filtersFromUrl.category,
-      });
-    }
-    if (filtersFromUrl.condition) {
-      chips.push({
-        key: "condition",
-        label: conditionLabel(filtersFromUrl.condition),
-      });
-    }
-    if (filtersFromUrl.size) {
-      chips.push({ key: "size", label: `Size ${filtersFromUrl.size}` });
-    }
-    if (filtersFromUrl.brand) {
-      chips.push({ key: "brand", label: filtersFromUrl.brand });
-    }
-    if (filtersFromUrl.minPrice || filtersFromUrl.maxPrice) {
-      const min = filtersFromUrl.minPrice ?? "0";
-      const max = filtersFromUrl.maxPrice ?? "∞";
-      chips.push({
-        key: filtersFromUrl.minPrice ? "minPrice" : "maxPrice",
-        label: `AED ${min}–${max}`,
-      });
-    }
-    return chips;
-  }, [filtersFromUrl, activeCategories]);
-
   const trending = homeFeed?.trendingTags?.length
     ? homeFeed.trendingTags
     : FALLBACK_TRENDING;
@@ -262,6 +216,7 @@ function SearchInner() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Brand, style, keyword…"
+            aria-label="Search listings"
             className="h-[52px] w-full rounded-pill border border-card-border bg-surface pl-11 pr-11 text-sm outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-accent-soft"
             enterKeyHint="search"
             autoComplete="off"
@@ -270,7 +225,7 @@ function SearchInner() {
             <button
               type="button"
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:bg-accent-soft hover:text-text"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-text"
               onClick={() => {
                 setQ("");
                 if (qParam) pushParams({ q: "", sort: "newest" });
@@ -362,6 +317,7 @@ function SearchInner() {
         </Button>
         <div className="order-last ml-auto min-w-[180px] flex-1 sm:flex-none">
           <Select
+            aria-label="Sort results"
             value={sortParam}
             onChange={(e) => pushParams({ sort: e.target.value })}
             options={[
@@ -383,37 +339,11 @@ function SearchInner() {
         ) : null}
       </div>
 
-      {filterChips.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {filterChips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              className={cn(
-                "inline-flex min-h-[44px] items-center gap-1 rounded-pill bg-accent-soft px-3 py-1.5 text-xs font-medium text-primary",
-              )}
-              onClick={() => {
-                if (chip.key === "minPrice" || chip.key === "maxPrice") {
-                  pushParams({
-                    filters: {
-                      ...filtersFromUrl,
-                      minPrice: undefined,
-                      maxPrice: undefined,
-                    },
-                  });
-                  return;
-                }
-                pushParams({
-                  filters: { ...filtersFromUrl, [chip.key]: undefined },
-                });
-              }}
-            >
-              {chip.label}
-              <X className="h-3 w-3" aria-hidden />
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <FilterChips
+        filters={filtersFromUrl}
+        categoryName={(slug) => categoryName(slug) ?? slug}
+        onChange={(filters) => pushParams({ filters })}
+      />
 
       {showInitialSkeleton ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
@@ -428,20 +358,18 @@ function SearchInner() {
             : "Search failed. Is the API running?"}
         </p>
       ) : noResults ? (
-        <div className="flex flex-col gap-4">
-          <div className="rounded-card border border-card-border bg-surface p-6 text-center">
-            <p className="font-semibold">No matches</p>
-            <p className="mt-1 text-sm text-muted">
-              {qParam
-                ? `Nothing for “${qParam}”. Try another term or clear filters.`
-                : "No listings match these filters."}
-            </p>
-            <Button className="mt-4" variant="outline" onClick={clearAll}>
-              Clear search
-            </Button>
-          </div>
-          <TrendingRail title="Trending instead" />
-        </div>
+        <NoResults
+          q={qParam}
+          filters={filtersFromUrl}
+          categories={activeCategories}
+          onChange={(next) => {
+            if (next.q !== undefined) setQ(next.q);
+            pushParams({
+              ...next,
+              sort: next.q === "" ? "newest" : undefined,
+            });
+          }}
+        />
       ) : (
         <>
           <div
@@ -476,7 +404,7 @@ function SearchInner() {
         value={filtersFromUrl}
         onApply={(filters) => pushParams({ filters })}
         categories={activeCategories}
-        facets={facets}
+        q={qParam || undefined}
       />
     </div>
   );
@@ -486,9 +414,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       }
     >
       <SearchInner />

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,11 @@ export function ConversationList({
       <EmptyState
         title="No messages yet"
         description="Message a seller from any listing to start a chat."
+        action={
+          <Link href="/search">
+            <Button>Browse listings</Button>
+          </Link>
+        }
         icon={<MessageCircle className="h-6 w-6" />}
       />
     );

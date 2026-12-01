@@ -19,10 +19,13 @@ import {
 import { RecentlyViewedRail } from "@/components/product/recently-viewed-rail";
 import { ListingCtaBlock } from "@/components/product/listing-cta-block";
 import { SaveButton } from "@/components/product/listing-actions";
+import { ShareButton } from "@/components/product/share-button";
+import { SizeGuide } from "@/components/product/size-guide";
 import { SellerCard } from "@/components/product/seller-card";
 import { TrustSection } from "@/components/product/trust-section";
 import { DescriptionAccordion } from "@/components/product/description-accordion";
 import { serverFetch } from "@/lib/api-client";
+import { SHARE_IMAGE } from "@/lib/site";
 
 type ListingDetail = {
   id: string;
@@ -56,12 +59,27 @@ export async function generateMetadata({
     cache: "no-store",
   });
   if (!data) return { title: "Listing" };
+  const description = [
+    `AED ${data.priceAed}`,
+    data.brand,
+    data.size ? `Size ${data.size}` : null,
+    data.description?.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 200);
+  const image = data.images?.[0]?.url ?? SHARE_IMAGE;
   return {
     title: data.title,
-    description: data.description ?? undefined,
+    description,
+    alternates: { canonical: `/listing/${data.id}` },
     openGraph: {
+      siteName: "Repose",
+      type: "website",
+      url: `/listing/${data.id}`,
       title: data.title,
-      images: data.images?.[0]?.url ? [data.images[0].url] : [],
+      description,
+      images: [image],
     },
   };
 }
@@ -181,7 +199,11 @@ export default async function ListingPage({
                   {listing.title}
                 </h1>
               </div>
-              <div className="-mr-2 -mt-1 shrink-0">
+              <div className="-mr-2 -mt-1 flex shrink-0 items-center">
+                <ShareButton
+                  path={`/listing/${listing.id}`}
+                  title={listing.title}
+                />
                 <SaveButton
                   listingId={listing.id}
                   initiallySaved={Boolean(listing.isSavedByCurrentUser)}
@@ -224,6 +246,11 @@ export default async function ListingPage({
                 </div>
               ))}
             </dl>
+
+            <SizeGuide
+              categorySlug={listing.category?.slug}
+              size={listing.size}
+            />
 
             <DescriptionAccordion
               description={listing.description}

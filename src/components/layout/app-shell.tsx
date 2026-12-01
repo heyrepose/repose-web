@@ -14,8 +14,14 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only z-[70] rounded-pill bg-primary text-sm font-semibold text-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:px-4 focus:py-3"
+      >
+        Skip to content
+      </a>
       <TopAppBar />
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 lg:px-8 py-4 pb-24 md:pb-8">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1440px] flex-1 px-4 lg:px-8 py-4 pb-24 md:pb-8">
         {children}
       </main>
       {showFooter ? <SiteFooter /> : null}

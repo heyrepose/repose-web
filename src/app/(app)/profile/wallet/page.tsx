@@ -7,10 +7,10 @@ import { apiFetch } from "@/lib/api-client";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
+import { PageLoader } from "@/components/ui/loading";
 
 type Wallet = {
   balanceAed: string;
@@ -66,9 +66,7 @@ export default function WalletPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

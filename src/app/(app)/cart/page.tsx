@@ -7,7 +7,6 @@ import { apiFetch } from "@/lib/api-client";
 import { useCart, type CartResponse } from "@/lib/cart";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TrendingRail } from "@/components/product/recommendation-rails";
 import { useToast } from "@/components/ui/toast";
@@ -15,6 +14,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ShieldCheck, ShoppingBag } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { useState } from "react";
+import { PageLoader } from "@/components/ui/loading";
 
 export default function CartPage() {
   const { data: cart, isLoading, error } = useCart();
@@ -48,9 +48,7 @@ export default function CartPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

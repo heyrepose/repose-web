@@ -16,6 +16,7 @@ import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { Check, Lock, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { PageLoader } from "@/components/ui/loading";
 
 type OrderCreate = {
   orderId: string;
@@ -186,9 +187,7 @@ function CheckoutInner() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 
@@ -447,9 +446,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       }
     >
       <CheckoutInner />

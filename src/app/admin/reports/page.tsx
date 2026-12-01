@@ -1,8 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ModerateListing } from "@/components/admin/moderate-listing";
 import { apiFetch } from "@/lib/api-client";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadError, PageLoader } from "@/components/ui/loading";
 
 type Report = {
   listingId: string;
@@ -12,7 +13,7 @@ type Report = {
 };
 
 export default function AdminReportsPage() {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-reports"],
     queryFn: () => apiFetch<Report[]>("/admin/reports?limit=40"),
   });
@@ -21,11 +22,12 @@ export default function AdminReportsPage() {
     <div>
       <h1 className="font-display text-2xl">Reports</h1>
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       ) : error ? (
-        <p className="mt-4 text-sm text-muted">Could not load reports.</p>
+        <LoadError
+          message="Could not load reports."
+          onRetry={() => void refetch()}
+        />
       ) : !data?.length ? (
         <p className="mt-8 text-sm text-muted">No open reports.</p>
       ) : (
@@ -38,8 +40,16 @@ export default function AdminReportsPage() {
               <p className="font-medium">{r.title}</p>
               <p className="text-muted">{r.flagReason}</p>
               <p className="mt-1 text-xs text-muted">
-                {new Date(r.reportedAt).toLocaleString()}
+                {new Date(r.reportedAt).toLocaleString("en-GB")}
               </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ModerateListing
+                  listingId={r.listingId}
+                  title={r.title}
+                  canRemove
+                  restoreLabel="Keep live"
+                />
+              </div>
             </li>
           ))}
         </ul>

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { formatAed } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
+import { PageLoader } from "@/components/ui/loading";
 
 type Dashboard = {
   gmvAed: string;
@@ -23,9 +23,7 @@ export default function AdminDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 
@@ -39,8 +37,16 @@ export default function AdminDashboardPage() {
 
   const cards = [
     { label: "GMV", value: formatAed(data.gmvAed) },
-    { label: "Users", value: String(data.userCount) },
-    { label: "Active listings", value: String(data.activeListings) },
+    {
+      label: "Users",
+      value: String(data.userCount),
+      href: "/admin/users",
+    },
+    {
+      label: "Active listings",
+      value: String(data.activeListings),
+      href: "/admin/listings",
+    },
     { label: "Orders today", value: String(data.ordersToday) },
     { label: "Orders this week", value: String(data.ordersThisWeek) },
     {

@@ -1,46 +1,32 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Camera, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { PhotoPicker } from "@/components/sell/photo-picker";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
-import { uploadToCloudinary } from "@/lib/upload";
-
-type UploadUrl = {
-  uploadUrl: string;
-  signature: string;
-  timestamp: number;
-  apiKey: string;
-  cloudName: string;
-  folder: string;
-  publicId: string;
-};
-
-type Slot = { file?: File; preview: string; existingUrl?: string } | null;
+import {
+  saveListingPhotos,
+  toListingPhotos,
+  type ListingPhoto,
+} from "@/lib/listing-photos";
+import { PageLoader } from "@/components/ui/loading";
 
 type ListingDetail = {
   images: Array<{ url: string; sortOrder: number }>;
 };
 
-const MAX = 5;
-/** Only one photo is required; the rest are optional extras. */
-const MIN = 1;
-
 export default function SellPhotosPage() {
   const { listingId } = useParams<{ listingId: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [slots, setSlots] = useState<Slot[]>(Array(MAX).fill(null));
-  const [mainIndex, setMainIndex] = useState(0);
+  const [photos, setPhotos] = useState<ListingPhoto[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pickSlot, setPickSlot] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   const { data: listing, isLoading } = useQuery({
@@ -50,71 +36,12 @@ export default function SellPhotosPage() {
 
   useEffect(() => {
     if (!listing || hydrated) return;
-    const next: Slot[] = Array(MAX).fill(null);
-    const sorted = [...(listing.images ?? [])].sort(
-      (a, b) => a.sortOrder - b.sortOrder,
-    );
-    sorted.slice(0, MAX).forEach((img, i) => {
-      next[i] = { preview: img.url, existingUrl: img.url };
-    });
-    setSlots(next);
-    setMainIndex(0);
+    setPhotos(toListingPhotos(listing.images ?? []));
     setHydrated(true);
   }, [listing, hydrated]);
 
-  const filled = slots.filter(Boolean).length;
-  // Show filled slots + one next empty up to MAX (don't force all 5 empty boxes).
-  const visibleCount = Math.min(MAX, Math.max(MIN + 1, filled + 1));
-
-  function onPick(fileList: FileList | null) {
-    if (!fileList?.length) return;
-    const file = fileList[0];
-    const preview = URL.createObjectURL(file);
-    setSlots((prev) => {
-      const next = [...prev];
-      const idx =
-        pickSlot != null && next[pickSlot] == null
-          ? pickSlot
-          : next.findIndex((s) => s == null);
-      if (idx < 0) return prev;
-      next[idx] = { file, preview };
-      if (filled === 0) setMainIndex(idx);
-      return next;
-    });
-    setPickSlot(null);
-    if (inputRef.current) inputRef.current.value = "";
-  }
-
-  function clearSlot(i: number) {
-    setSlots((prev) => {
-      const next = [...prev];
-      next[i] = null;
-      // Compact nulls to the end so the grid stays tidy
-      const kept = next.filter(Boolean) as NonNullable<Slot>[];
-      const compacted: Slot[] = [
-        ...kept,
-        ...Array(MAX - kept.length).fill(null),
-      ];
-      return compacted;
-    });
-    if (mainIndex === i) {
-      setMainIndex(0);
-    } else if (mainIndex > i) {
-      setMainIndex((m) => Math.max(0, m - 1));
-    }
-  }
-
   async function uploadAndContinue() {
-    const ordered = slots
-      .map((s, i) => ({ s, i }))
-      .filter((x) => x.s)
-      .sort((a, b) => {
-        if (a.i === mainIndex) return -1;
-        if (b.i === mainIndex) return 1;
-        return a.i - b.i;
-      });
-
-    if (ordered.length < MIN) {
+    if (!photos.length) {
       setError("Add at least one photo to continue.");
       return;
     }
@@ -122,24 +49,13 @@ export default function SellPhotosPage() {
     setBusy(true);
     setError(null);
     try {
-      const images: Array<{ url: string; sortOrder: number }> = [];
-      for (let i = 0; i < ordered.length; i++) {
-        const slot = ordered[i].s!;
-        if (slot.existingUrl && !slot.file) {
-          images.push({ url: slot.existingUrl, sortOrder: i });
-        } else if (slot.file) {
-          const signed = await apiFetch<UploadUrl>(
-            `/listings/${listingId}/photos/upload-url`,
-            { method: "POST" },
-          );
-          const url = await uploadToCloudinary(slot.file, signed);
-          images.push({ url, sortOrder: i });
-        }
-      }
-
-      await apiFetch(`/listings/${listingId}/photos`, {
-        method: "POST",
-        body: JSON.stringify({ images }),
+      await saveListingPhotos(listingId, photos, (id, patch) =>
+        setPhotos((list) =>
+          list.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+        ),
+      );
+      await queryClient.invalidateQueries({
+        queryKey: ["listing", listingId],
       });
       router.push(`/sell/${listingId}/checkout`);
     } catch (e) {
@@ -152,9 +68,7 @@ export default function SellPhotosPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 
@@ -166,93 +80,16 @@ export default function SellPhotosPage() {
         review and publish.
       </p>
 
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="hidden"
-        onChange={(e) => onPick(e.target.files)}
-      />
-
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        {Array.from({ length: visibleCount }).map((_, i) => {
-          const slot = slots[i];
-          const isRequiredEmpty = i === 0 && !slot;
-          return (
-            <div key={i} className="relative aspect-[4/5]">
-              {slot ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slot.preview}
-                    alt=""
-                    className="h-full w-full rounded-card border border-card-border object-cover"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Set as main photo"
-                    onClick={() => setMainIndex(i)}
-                    className={cn(
-                      "absolute left-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface",
-                      mainIndex === i ? "text-primary" : "text-muted",
-                    )}
-                  >
-                    <Star
-                      className="h-4 w-4"
-                      fill={mainIndex === i ? "currentColor" : "none"}
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Remove"
-                    onClick={() => clearSlot(i)}
-                    className="absolute right-1.5 top-1.5 rounded-full bg-[rgba(0,0,0,0.7)] px-2 py-0.5 text-[10px] font-medium text-surface"
-                  >
-                    Remove
-                  </button>
-                  {mainIndex === i ? (
-                    <span className="absolute bottom-1.5 left-1.5 rounded-pill bg-primary px-2 py-0.5 text-[10px] font-bold text-surface">
-                      Main
-                    </span>
-                  ) : null}
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPickSlot(i);
-                    inputRef.current?.click();
-                  }}
-                  className={cn(
-                    "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed bg-surface text-muted",
-                    isRequiredEmpty ? "border-primary" : "border-card-border",
-                  )}
-                >
-                  <Camera className="h-5 w-5" />
-                  <span className="text-xs font-medium">
-                    {isRequiredEmpty ? "Add photo" : "Optional"}
-                  </span>
-                  {isRequiredEmpty ? (
-                    <span className="text-[10px] text-primary">Required</span>
-                  ) : null}
-                </button>
-              )}
-            </div>
-          );
-        })}
+      <div className="mt-6">
+        <PhotoPicker photos={photos} onChange={setPhotos} disabled={busy} />
       </div>
-
-      <p className="mt-3 text-xs text-muted">
-        {filled}/{MAX} photos
-        {filled < MIN ? " · add one to continue" : " · extras optional"}
-      </p>
 
       {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
 
       <div className="mt-6">
         <Button
           className="w-full"
-          disabled={busy || filled < MIN}
+          disabled={busy || !photos.length}
           onClick={uploadAndContinue}
         >
           {busy ? <Spinner className="h-4 w-4" /> : null}

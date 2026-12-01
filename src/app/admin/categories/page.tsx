@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
+import { LoadError, PageLoader } from "@/components/ui/loading";
 
 type Category = {
   id: string;
@@ -25,7 +25,7 @@ export default function AdminCategoriesPage() {
     name: string;
   } | null>(null);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["categories-admin"],
     queryFn: () => apiFetch<Category[]>("/categories", { skipAuth: true }),
   });
@@ -56,11 +56,12 @@ export default function AdminCategoriesPage() {
       </p>
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       ) : error ? (
-        <p className="mt-4 text-sm text-muted">Could not load categories.</p>
+        <LoadError
+          message="Could not load categories."
+          onRetry={() => void refetch()}
+        />
       ) : (
         <ul className="mt-4 flex flex-col gap-2">
           {(data ?? []).map((c) => (

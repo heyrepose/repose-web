@@ -5,11 +5,12 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { usePagedList } from "@/lib/paged";
+import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
-import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { ListSkeleton, LoadError } from "@/components/ui/loading";
 
 type NotificationItem = {
   id: string;
@@ -30,7 +31,7 @@ export default function NotificationsPage() {
     ["notifications"],
     "/notifications?limit=20",
   );
-  const { items, meta, isLoading } = list;
+  const { items, meta, isLoading, error, refetch } = list;
 
   const markRead = useMutation({
     mutationFn: (id: string) =>
@@ -42,8 +43,19 @@ export default function NotificationsPage() {
     onError: (e) => toast("Could not mark as read", "error", e),
   });
 
+  const markAllRead = useMutation({
+    mutationFn: () =>
+      apiFetch("/notifications/read-all", { method: "PATCH" }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["notifications"] });
+    },
+    onError: (e) => toast("Could not mark all as read", "error", e),
+  });
+
   function hrefFor(n: NotificationItem): string | null {
     const d = n.data ?? {};
+    if (d.route === "admin") return "/admin";
+    if (d.route === "my-listings") return "/profile/listings";
     if (typeof d.orderId === "string") return `/orders/${d.orderId}`;
     if (typeof d.conversationId === "string")
       return `/messages/${d.conversationId}`;
@@ -53,19 +65,34 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Notifications</h1>
-        <p className="mt-1 text-sm text-muted">
-          {typeof meta?.unreadCount === "number"
-            ? `${meta.unreadCount} unread`
-            : "Order updates, messages, and more"}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Notifications</h1>
+          <p className="mt-1 text-sm text-muted">
+            {typeof meta?.unreadCount === "number"
+              ? `${meta.unreadCount} unread`
+              : "Order updates, messages, and more"}
+          </p>
+        </div>
+        {Number(meta?.unreadCount) > 0 ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={markAllRead.isPending}
+            onClick={() => markAllRead.mutate()}
+          >
+            Mark all as read
+          </Button>
+        ) : null}
       </header>
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <ListSkeleton />
+      ) : error ? (
+        <LoadError
+          message="Could not load notifications."
+          onRetry={refetch}
+        />
       ) : !items.length ? (
         <EmptyState
           title="All quiet"

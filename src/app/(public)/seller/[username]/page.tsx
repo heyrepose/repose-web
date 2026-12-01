@@ -22,7 +22,11 @@ export async function generateMetadata({
 }: {
   params: { username: string };
 }): Promise<Metadata> {
-  return { title: `@${params.username}` };
+  return {
+    title: `@${params.username}`,
+    description: `Pre-loved fashion from @${params.username} on Repose.`,
+    alternates: { canonical: `/seller/${params.username}` },
+  };
 }
 
 export default async function SellerPage({

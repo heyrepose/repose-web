@@ -2,6 +2,7 @@
 
 import { useEffect, type HTMLAttributes, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -29,6 +30,8 @@ export function Dialog({
   hideHeader,
   labelledBy,
 }: DialogProps) {
+  const panelRef = useModalFocus<HTMLDivElement>(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -53,13 +56,16 @@ export function Dialog({
     >
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close dialog"
         className="absolute inset-0 bg-[rgba(0,0,0,0.4)] animate-fade-in"
         onClick={onClose}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          "relative z-10 w-full max-w-md rounded-card bg-surface p-5 shadow-card animate-scale-in",
+          "relative z-10 outline-none w-full max-w-md rounded-card bg-surface p-5 shadow-card animate-scale-in",
           className,
         )}
       >

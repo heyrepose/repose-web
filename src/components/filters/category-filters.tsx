@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
+import { FilterChips } from "@/components/filters/filter-chips";
 import {
   FilterDrawer,
   type FilterState,
@@ -45,35 +46,6 @@ export function CategoryFilters({ slug }: { slug: string }) {
       ),
   });
 
-  const { data: searchMeta } = useQuery({
-    queryKey: [
-      "category-facets",
-      slug,
-      filtersFromUrl.brand,
-      filtersFromUrl.size,
-      filtersFromUrl.condition,
-      filtersFromUrl.minPrice,
-      filtersFromUrl.maxPrice,
-    ],
-    queryFn: () => {
-      const params = new URLSearchParams({
-        category: slug,
-        limit: "1",
-      });
-      if (filtersFromUrl.brand) params.set("brand", filtersFromUrl.brand);
-      if (filtersFromUrl.size) params.set("size", filtersFromUrl.size);
-      if (filtersFromUrl.condition)
-        params.set("condition", filtersFromUrl.condition);
-      if (filtersFromUrl.minPrice)
-        params.set("minPrice", filtersFromUrl.minPrice);
-      if (filtersFromUrl.maxPrice)
-        params.set("maxPrice", filtersFromUrl.maxPrice);
-      return apiFetchWithMeta<unknown[]>(`/search?${params.toString()}`, {
-        skipAuth: true,
-      });
-    },
-  });
-
   function push(next: { sort?: string; filters?: FilterState }) {
     const params = new URLSearchParams();
     const nextSort = next.sort ?? sort;
@@ -92,12 +64,13 @@ export function CategoryFilters({ slug }: { slug: string }) {
   ).length;
 
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-card-border pb-4">
         {FILTER_PILLS.map((pill) => (
           <button
             key={pill.sort}
             type="button"
+            aria-pressed={sort === pill.sort}
             onClick={() => push({ sort: pill.sort })}
             className={
               sort === pill.sort
@@ -125,6 +98,12 @@ export function CategoryFilters({ slug }: { slug: string }) {
         </Button>
       </div>
 
+      <FilterChips
+        filters={filtersFromUrl}
+        onChange={(filters) => push({ filters })}
+        onClear={() => push({ filters: { category: slug } })}
+      />
+
       <FilterDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -132,16 +111,7 @@ export function CategoryFilters({ slug }: { slug: string }) {
         onApply={(filters) => push({ filters: { ...filters, category: slug } })}
         categories={(categories ?? []).filter((c) => c.slug !== "kids")}
         lockCategory
-        facets={
-          searchMeta?.meta?.facets as
-            | {
-                brand?: Array<{ value: string; count: number }>;
-                size?: Array<{ value: string; count: number }>;
-                condition?: Array<{ value: string; count: number }>;
-              }
-            | undefined
-        }
       />
-    </>
+    </div>
   );
 }

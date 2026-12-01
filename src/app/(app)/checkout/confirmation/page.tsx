@@ -15,6 +15,7 @@ import { getChatSocket } from "@/lib/socket";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
+import { PageLoader } from "@/components/ui/loading";
 
 type OrderDetail = {
   id: string;
@@ -292,9 +293,7 @@ export default function CheckoutConfirmationPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       }
     >
       <ConfirmationInner />

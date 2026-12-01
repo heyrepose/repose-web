@@ -22,10 +22,10 @@ import { apiFetch, signOut } from "@/lib/api-client";
 import { useAuth } from "@/lib/hooks";
 import { formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { useState } from "react";
+import { PageLoader } from "@/components/ui/loading";
 
 type Me = {
   id: string;
@@ -143,9 +143,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

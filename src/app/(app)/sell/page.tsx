@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { ListSkeleton } from "@/components/ui/loading";
 
 type Category = { id: string; name: string; slug: string; isActive?: boolean };
 
@@ -101,9 +102,7 @@ export default function SellStartPage() {
       ) : null}
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <ListSkeleton />
       ) : (
         <ul className="mt-6 flex flex-col gap-2">
           {(categories ?? [])

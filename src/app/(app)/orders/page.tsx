@@ -16,10 +16,10 @@ import { usePagedList } from "@/lib/paged";
 import { LoadMore } from "@/components/ui/load-more";
 import { formatAed, cn } from "@/lib/utils";
 import { getChatSocket } from "@/lib/socket";
-import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useQueryClient } from "@tanstack/react-query";
+import { ListSkeleton, LoadError, PageLoader } from "@/components/ui/loading";
 
 type OrderSummary = {
   id: string;
@@ -76,9 +76,7 @@ export default function OrdersPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <PageLoader />
       }
     >
       <OrdersInner />
@@ -104,7 +102,7 @@ function OrdersInner() {
     ["orders", role, status],
     `/orders?role=${role}&limit=20${status ? `&status=${status}` : ""}`,
   );
-  const { items: data, isLoading, error } = list;
+  const { items: data, isLoading, error, refetch } = list;
 
   useEffect(() => {
     const socket = getChatSocket();
@@ -162,11 +160,12 @@ function OrdersInner() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <ListSkeleton />
       ) : error ? (
-        <p className="text-sm text-muted">Could not load orders.</p>
+        <LoadError
+          message="Could not load orders."
+          onRetry={refetch}
+        />
       ) : !data.length ? (
         <EmptyState
           className="rounded-card border border-card-border bg-surface"

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useModalFocus } from "@/lib/use-modal-focus";
+import { useSwipe } from "@/lib/use-swipe";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -25,6 +27,9 @@ export function ImageGallery({ images, alt, className }: Props) {
     },
     [sorted.length],
   );
+
+  const swipe = useSwipe(go);
+  const viewerRef = useModalFocus<HTMLDivElement>(viewerOpen);
 
   useEffect(() => {
     if (!viewerOpen) return;
@@ -58,13 +63,15 @@ export function ImageGallery({ images, alt, className }: Props) {
     <>
       <div className={cn("flex flex-col gap-3 md:flex-row md:gap-4", className)}>
         {sorted.length > 1 ? (
-          <div className="order-2 flex gap-2 overflow-x-auto pb-2 scrollbar-hide md:order-1 md:flex-col md:gap-3 md:overflow-y-auto md:pb-0 md:pr-2">
+          <div className="order-2 flex gap-2 overflow-x-auto pb-2 no-scrollbar md:order-1 md:flex-col md:gap-3 md:overflow-y-auto md:pb-0 md:pr-2">
             {sorted.map((img, i) => (
               <button
                 key={`${img.url}-${i}`}
                 type="button"
                 onClick={() => setIndex(i)}
                 onMouseEnter={() => setIndex(i)}
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === index}
                 className={cn(
                   "relative h-20 w-16 shrink-0 overflow-hidden rounded-card border-2 transition-all duration-200 md:h-32 md:w-24",
                   i === index
@@ -86,9 +93,13 @@ export function ImageGallery({ images, alt, className }: Props) {
 
         <button
           type="button"
-          className="relative order-1 aspect-[4/5] w-full flex-1 overflow-hidden rounded-card border border-card-border bg-accent-soft shadow-card md:order-2 md:aspect-auto md:h-[calc(100vh-160px)] md:max-h-[720px]"
-          onClick={() => setViewerOpen(true)}
+          className="relative order-1 aspect-[4/5] w-full flex-1 touch-pan-y overflow-hidden rounded-card border border-card-border bg-accent-soft shadow-card md:order-2 md:aspect-auto md:h-[calc(100vh-160px)] md:max-h-[720px]"
+          onClick={() => {
+            // A swipe ends in a click; don't open the viewer for it.
+            if (!swipe.consumeSwipe()) setViewerOpen(true);
+          }}
           aria-label="Open image viewer"
+          {...swipe.handlers}
         >
           {sorted.map((img, i) => (
             <Image
@@ -121,7 +132,14 @@ export function ImageGallery({ images, alt, className }: Props) {
       </div>
 
       {viewerOpen ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-text animate-fade-in">
+        <div
+          ref={viewerRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-50 flex flex-col bg-text outline-none animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photos of ${alt}`}
+        >
           <div className="flex items-center justify-between px-4 py-3 text-surface">
             <span className="text-sm tabular-nums">
               {index + 1} / {sorted.length}
@@ -135,7 +153,10 @@ export function ImageGallery({ images, alt, className }: Props) {
               <X className="h-6 w-6" />
             </button>
           </div>
-          <div className="relative flex flex-1 items-center justify-center px-4">
+          <div
+            className="relative flex flex-1 touch-pan-y items-center justify-center px-4"
+            {...swipe.handlers}
+          >
             {sorted.length > 1 ? (
               <button
                 type="button"
@@ -172,18 +193,23 @@ export function ImageGallery({ images, alt, className }: Props) {
               </button>
             ) : null}
           </div>
-          <div className="flex justify-center gap-2 pb-8">
+          <div className="flex justify-center pb-4">
             {sorted.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`Go to image ${i + 1}`}
+                aria-current={i === index}
                 onClick={() => setIndex(i)}
-                className={cn(
-                  "h-2 w-2 rounded-full",
-                  i === index ? "bg-surface" : "bg-[rgba(255,255,255,0.4)]",
-                )}
-              />
+                className="flex h-11 w-7 items-center justify-center"
+              >
+                <span
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    i === index ? "bg-surface" : "bg-[rgba(255,255,255,0.4)]",
+                  )}
+                />
+              </button>
             ))}
           </div>
         </div>

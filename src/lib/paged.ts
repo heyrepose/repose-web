@@ -32,6 +32,7 @@ export function usePagedList<T>(
     meta: query.data?.pages[0]?.meta,
     isLoading: query.isLoading,
     error: query.error,
+    refetch: () => void query.refetch(),
     hasNextPage: Boolean(query.hasNextPage),
     isFetchingNextPage: query.isFetchingNextPage,
     fetchNextPage: () => void query.fetchNextPage(),

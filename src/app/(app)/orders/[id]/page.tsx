@@ -25,6 +25,7 @@ import {
   formatDateTime,
   orderStatusLabel,
 } from "@/components/orders/order-status";
+import { PageLoader } from "@/components/ui/loading";
 
 type OrderDetail = {
   id: string;
@@ -211,9 +212,7 @@ export default function OrderDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-12">
-        <Spinner />
-      </div>
+      <PageLoader />
     );
   }
 

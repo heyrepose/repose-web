@@ -1,23 +1,29 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ListingCondition } from "@repose/api-types";
 import { CONDITION_BADGE, type ListingConditionKey } from "@repose/ui";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiFetchWithMeta } from "@/lib/api-client";
+import {
+  searchParamsFor,
+  splitList,
+  toggleInList,
+  type FilterState,
+} from "@/lib/filters";
 import { cn } from "@/lib/utils";
 
-export type FilterState = {
-  category?: string;
-  brand?: string;
-  size?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  condition?: string;
-};
+export type { FilterState };
 
 type FacetBucket = { value: string; count: number };
+type Facets = {
+  brand?: FacetBucket[];
+  size?: FacetBucket[];
+  condition?: FacetBucket[];
+};
 
 type Props = {
   open: boolean;
@@ -25,11 +31,8 @@ type Props = {
   value: FilterState;
   onApply: (next: FilterState) => void;
   categories?: Array<{ slug: string; name: string }>;
-  facets?: {
-    brand?: FacetBucket[];
-    size?: FacetBucket[];
-    condition?: FacetBucket[];
-  };
+  /** Search words, so option counts match the results behind the drawer. */
+  q?: string;
   /** When true, category chips are locked (e.g. category page). */
   lockCategory?: boolean;
 };
@@ -68,6 +71,7 @@ function Pill({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill px-3 py-2 text-sm font-medium transition-colors",
         active
@@ -96,18 +100,38 @@ export function FilterDrawer({
   value,
   onApply,
   categories = [],
-  facets,
+  q,
   lockCategory = false,
 }: Props) {
   const [draft, setDraft] = useState<FilterState>(value);
   const [priceError, setPriceError] = useState<string | null>(null);
+  const [brandSearch, setBrandSearch] = useState("");
 
   useEffect(() => {
     if (open) {
       setDraft(value);
       setPriceError(null);
+      setBrandSearch("");
     }
   }, [open, value]);
+
+  // Counted without the brand, size and condition filters, so choosing one
+  // option doesn't hide the others.
+  const facetQuery = searchParamsFor(
+    { category: draft.category },
+    { q, limit: "1" },
+  ).toString();
+  const { data: facets } = useQuery({
+    queryKey: ["search-facets", facetQuery],
+    queryFn: async () => {
+      const res = await apiFetchWithMeta<unknown[]>(`/search?${facetQuery}`, {
+        skipAuth: true,
+      });
+      return res.meta?.facets as Facets | undefined;
+    },
+    enabled: open,
+    staleTime: 60_000,
+  });
 
   function reset() {
     setDraft(lockCategory ? { category: value.category } : {});
@@ -134,7 +158,6 @@ export function FilterDrawer({
       ...draft,
       minPrice: min || undefined,
       maxPrice: max || undefined,
-      brand: draft.brand?.trim() || undefined,
     });
     onClose();
   }
@@ -154,8 +177,17 @@ export function FilterDrawer({
     return base;
   })();
 
-  const brandSelectedFromFacet = brandFacets.some(
-    (b) => b.value === draft.brand,
+  const selectedBrands = splitList(draft.brand);
+  const term = brandSearch.trim().toLowerCase();
+  // Selected brands stay visible even when they don't match the brand search.
+  const brandOptions: Array<{ value: string; count?: number }> = [
+    ...selectedBrands
+      .filter((value) => !brandFacets.some((b) => b.value === value))
+      .map((value) => ({ value })),
+    ...brandFacets,
+  ].filter(
+    (b) =>
+      selectedBrands.includes(b.value) || b.value.toLowerCase().includes(term),
   );
 
   return (
@@ -247,18 +279,33 @@ export function FilterDrawer({
         </section>
 
         <section>
-          <h3 className="mb-3 text-sm font-semibold">Brand</h3>
-          {brandFacets.length > 0 ? (
-            <div className="mb-3 flex flex-wrap gap-2">
-              {brandFacets.slice(0, 24).map((b) => (
+          <h3 className="mb-3 text-sm font-semibold">
+            Brand
+            <span className="ml-2 font-normal text-muted">
+              Choose one or more
+            </span>
+          </h3>
+          {brandFacets.length > 8 ? (
+            <div className="mb-3">
+              <Input
+                label="Find a brand"
+                value={brandSearch}
+                onChange={(e) => setBrandSearch(e.target.value)}
+                placeholder="e.g. Burberry"
+              />
+            </div>
+          ) : null}
+          {brandOptions.length ? (
+            <div className="flex flex-wrap gap-2">
+              {brandOptions.map((b) => (
                 <Pill
                   key={b.value}
-                  active={draft.brand === b.value}
+                  active={selectedBrands.includes(b.value)}
                   count={b.count}
                   onClick={() =>
                     setDraft((d) => ({
                       ...d,
-                      brand: d.brand === b.value ? undefined : b.value,
+                      brand: toggleInList(d.brand, b.value),
                     }))
                   }
                 >
@@ -266,22 +313,11 @@ export function FilterDrawer({
                 </Pill>
               ))}
             </div>
-          ) : null}
-          <Input
-            label={brandFacets.length > 0 ? "Other brand" : "Brand"}
-            value={
-              brandSelectedFromFacet && brandFacets.length > 0
-                ? ""
-                : (draft.brand ?? "")
-            }
-            onChange={(e) =>
-              setDraft((d) => ({
-                ...d,
-                brand: e.target.value || undefined,
-              }))
-            }
-            placeholder="e.g. Burberry"
-          />
+          ) : (
+            <p className="text-sm text-muted">
+              {term ? "No brand matches that." : "No brands to show."}
+            </p>
+          )}
         </section>
 
         <section>
@@ -315,7 +351,9 @@ export function FilterDrawer({
             />
           </div>
           {priceError ? (
-            <p className="mt-2 text-xs text-muted">{priceError}</p>
+            <p className="mt-2 text-xs text-muted" role="alert">
+              {priceError}
+            </p>
           ) : null}
         </section>
       </div>

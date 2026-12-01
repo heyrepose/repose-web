@@ -6,18 +6,18 @@ import { usePagedList } from "@/lib/paged";
 import { LoadMore } from "@/components/ui/load-more";
 import { ProductGrid } from "@/components/product/product-grid";
 import { TrendingRail } from "@/components/product/recommendation-rails";
-import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
+import { GridSkeleton, LoadError } from "@/components/ui/loading";
 
 export default function SavedPage() {
   const list = usePagedList<ProductCardItem>(
     ["saved"],
     "/listings/saved?limit=24",
   );
-  const { items: data, isLoading, error, hasNextPage } = list;
+  const { items: data, isLoading, error, refetch, hasNextPage } = list;
 
   return (
     <div className="flex flex-col gap-6">
@@ -32,11 +32,12 @@ export default function SavedPage() {
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <GridSkeleton />
       ) : error ? (
-        <p className="text-sm text-muted">Could not load saved items.</p>
+        <LoadError
+          message="Could not load saved items."
+          onRetry={refetch}
+        />
       ) : !data.length ? (
         <>
           <EmptyState

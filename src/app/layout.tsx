@@ -2,14 +2,25 @@ import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/layout/app-shell";
 import { aileron, sarina } from "@/lib/fonts";
+import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
+const description = "Pre-loved fashion marketplace in the UAE.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Repose",
+    default: "Repose · Pre-loved fashion in the UAE",
     template: "%s · Repose",
   },
-  description: "Pre-loved fashion marketplace in the UAE.",
+  description,
+  openGraph: {
+    siteName: "Repose",
+    type: "website",
+    locale: "en_AE",
+    images: [SHARE_IMAGE],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/favicon.ico",
   },

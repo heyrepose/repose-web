@@ -298,10 +298,10 @@ export function TopAppBar() {
           </div>
 
           {/* Category nav links */}
-          <div className="flex items-center justify-center gap-5 md:gap-8 overflow-x-auto no-scrollbar">
+          <div className="flex w-full items-center justify-start gap-5 overflow-x-auto no-scrollbar md:w-auto md:justify-center md:gap-8">
             <Link
               href="/search?filter=new-arrivals"
-              className="shrink-0 text-[#d43827] font-semibold hover:opacity-80 transition-opacity"
+              className="shrink-0 text-primary font-bold hover:opacity-80 transition-opacity"
             >
               New Arrivals
             </Link>
