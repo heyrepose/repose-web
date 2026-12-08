@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, type ReactNode } from "react";
-import { apiFetch } from "@/lib/api-client";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { z } from "zod";
+import { ApiError, apiFetch } from "@/lib/api-client";
 import { useAuthModal } from "@/lib/auth-modal";
 import { useAuthStore, type AuthUser } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
@@ -74,5 +75,76 @@ export function AuthLink({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * "Text me a code instead" is on hold until there is an SMS provider. While it
+ * is off, signup requires a password, which is then the only way back in.
+ */
+export const SMS_CODE_LOGIN_ENABLED = false;
+
+/** Same rule the API applies to new passwords. */
+export const PASSWORD_HINT = "At least 8 characters, with a letter and a number";
+export const passwordRule = z
+  .string()
+  .max(72, "Use 72 characters or fewer")
+  .regex(/^(?=.*[A-Za-z])(?=.*\d).{8,}$/, PASSWORD_HINT);
+
+/** The API's message, without the debugging detail that toasts add in development. */
+export function authErrorMessage(error: unknown, fallback: string) {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+export function FormError({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-card border border-text bg-surface px-4 py-3 text-sm text-text"
+    >
+      {children}
+    </div>
+  );
+}
+
+const RESEND_SECONDS = 60; // The API allows one code per phone per minute.
+
+/** "Resend code" with a countdown. A code has just been sent when this appears. */
+export function ResendCode({ onResend }: { onResend: () => Promise<unknown> }) {
+  const [left, setLeft] = useState(RESEND_SECONDS);
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    if (left <= 0) return;
+    const timer = window.setTimeout(() => setLeft(left - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [left]);
+
+  async function resend() {
+    setStatus("");
+    try {
+      await onResend();
+      setStatus("A new code is on its way.");
+      setLeft(RESEND_SECONDS);
+    } catch (e) {
+      setStatus(authErrorMessage(e, "Could not send a code. Try again."));
+    }
+  }
+
+  return (
+    <div className="text-center text-sm">
+      {left > 0 ? (
+        <p className="flex min-h-[44px] items-center justify-center text-muted">
+          Resend code in {left}s
+        </p>
+      ) : (
+        <AuthLink className="min-h-[44px]" onClick={() => void resend()}>
+          Resend code
+        </AuthLink>
+      )}
+      <p aria-live="polite" className="text-muted">
+        {status}
+      </p>
+    </div>
   );
 }

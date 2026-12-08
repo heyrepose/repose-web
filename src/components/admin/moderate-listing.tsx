@@ -74,7 +74,7 @@ export function ModerateListing({
         description={
           removing
             ? `“${title}” will be hidden from buyers and the seller will be told.`
-            : `“${title}” will be visible to buyers.`
+            : `“${title}” will be visible to buyers and any reports on it are closed.`
         }
         confirmLabel={removing ? "Remove" : "Confirm"}
         destructive={removing}

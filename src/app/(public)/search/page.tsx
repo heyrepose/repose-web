@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
 import { apiFetchWithMeta, ApiError, apiFetch } from "@/lib/api-client";
@@ -58,6 +58,7 @@ function SearchInner() {
   );
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const resultsRef = useRef<HTMLElement>(null);
 
   const { data: facets } = useSearchFacets({
     q: qParam || undefined,
@@ -159,6 +160,14 @@ function SearchInner() {
     });
     const qs = params.toString();
     router.push(qs ? `/search?${qs}` : "/search", { scroll: false });
+    // Someone far down the old results starts at the top of the new ones.
+    const section = resultsRef.current;
+    const header = parseFloat(
+      document.documentElement.style.getPropertyValue("--app-header-height"),
+    );
+    if (section && section.getBoundingClientRect().top < (header || 0)) {
+      section.scrollIntoView();
+    }
   }
 
   function clearAll() {
@@ -167,7 +176,7 @@ function SearchInner() {
 
   return (
     <div className="flex flex-col gap-2 md:gap-3">
-      <header className="flex flex-wrap items-baseline gap-x-3">
+      <header className="flex min-h-[2rem] flex-wrap items-baseline gap-x-3">
         <h1 className="text-xl font-bold tracking-tight md:text-2xl">
           {qParam
             ? `Results for “${qParam}”`
@@ -178,7 +187,7 @@ function SearchInner() {
         <p className="text-sm text-muted" role="status">
           {typeof resultCount === "number" && !showInitialSkeleton
             ? `${resultCount} ${resultCount === 1 ? "piece" : "pieces"} available`
-            : "Pre-loved fashion from closets across the UAE."}
+            : null}
         </p>
       </header>
 
@@ -214,7 +223,11 @@ function SearchInner() {
           />
         </aside>
 
-        <section aria-label="Results" className="flex min-w-0 flex-col gap-4">
+        <section
+          ref={resultsRef}
+          aria-label="Results"
+          className="flex min-w-0 scroll-mt-[var(--app-header-height,8rem)] flex-col gap-4"
+        >
           {/* Stays under the header while scrolling through results. */}
           <div className="sticky top-[var(--app-header-height,8rem)] z-20 -mx-4 flex items-center gap-2 border-b border-card-border bg-bg px-4 py-2 md:mx-0 md:px-0">
             <Button
@@ -236,7 +249,7 @@ function SearchInner() {
             <h2 className="hidden text-base font-bold lg:block">
               {hasQueryContext ? "Matching pieces" : "All pieces"}
             </h2>
-            {hasQueryContext ? (
+            {hasQueryContext && !noResults ? (
               <button
                 type="button"
                 onClick={clearAll}
@@ -245,7 +258,12 @@ function SearchInner() {
                 Clear all
               </button>
             ) : null}
-            <div className="ml-auto w-[170px] shrink sm:w-[210px]">
+            <div
+              className={cn(
+                "ml-auto w-[170px] shrink sm:w-[210px]",
+                noResults && "invisible",
+              )}
+            >
               <Select
                 aria-label="Sort results"
                 value={sortParam}

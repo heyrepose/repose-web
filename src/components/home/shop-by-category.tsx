@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { categoryIcon } from "@/lib/category-icons";
 
@@ -24,32 +24,33 @@ export function ShopByCategory({ categories }: { categories: HomeCategoryCard[] 
         </h2>
         <Link
           href="/search"
-          className="shrink-0 text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
+          className="inline-flex min-h-[44px] shrink-0 items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
         >
-          All categories
+          Shop all
         </Link>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-4">
+      {/* Swipeable row on phones, so five categories never leave a lone card */}
+      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 md:gap-4">
         {categories.map((cat) => {
           const Icon = categoryIcon(cat.slug);
           return (
-            <li key={cat.slug}>
+            <li key={cat.slug} className="w-[42%] shrink-0 snap-start sm:w-auto">
               <Link
                 href={`/category/${cat.slug}`}
                 className="group flex flex-col gap-2.5"
               >
-                <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#e4ddd0]">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-accent-soft">
                   {cat.imageUrl ? (
                     <Image
                       src={cat.imageUrl}
-                      alt={cat.name}
+                      alt=""
                       fill
                       sizes="(max-width: 768px) 45vw, 18vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-primary/40">
+                    <div className="flex h-full items-center justify-center text-primary">
                       <Icon className="h-12 w-12" strokeWidth={1.25} />
                     </div>
                   )}
@@ -59,7 +60,8 @@ export function ShopByCategory({ categories }: { categories: HomeCategoryCard[] 
                     {cat.name}
                   </p>
                   <p className="mt-0.5 text-xs text-muted md:text-[13px]">
-                    {formatCount(cat.listingCount)} listings
+                    {formatCount(cat.listingCount)}{" "}
+                    {cat.listingCount === 1 ? "listing" : "listings"}
                   </p>
                 </div>
               </Link>

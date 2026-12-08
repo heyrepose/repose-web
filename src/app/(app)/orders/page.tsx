@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -15,10 +15,8 @@ import {
 import { usePagedList } from "@/lib/paged";
 import { LoadMore } from "@/components/ui/load-more";
 import { formatAed, cn } from "@/lib/utils";
-import { getChatSocket } from "@/lib/socket";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useQueryClient } from "@tanstack/react-query";
 import { ListSkeleton, LoadError, PageLoader } from "@/components/ui/loading";
 
 type OrderSummary = {
@@ -92,7 +90,6 @@ function OrdersInner() {
   const [status, setStatus] = useState(
     searchParams.get("status") ?? (initialRole === "seller" ? "PAID_HELD" : ""),
   );
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (searchParams.get("role") === "seller") setRole("seller");
@@ -103,18 +100,6 @@ function OrdersInner() {
     `/orders?role=${role}&limit=20${status ? `&status=${status}` : ""}`,
   );
   const { items: data, isLoading, error, refetch } = list;
-
-  useEffect(() => {
-    const socket = getChatSocket();
-    if (!socket) return;
-    const handler = () => {
-      void queryClient.invalidateQueries({ queryKey: ["orders"] });
-    };
-    socket.on("order:status_changed", handler);
-    return () => {
-      socket.off("order:status_changed", handler);
-    };
-  }, [queryClient]);
 
   function switchRole(next: "buyer" | "seller") {
     setRole(next);

@@ -4,14 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { Check, X } from "lucide-react";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { OrderStatusChip } from "@/components/orders/order-status";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { useToast } from "@/components/ui/toast";
 import { formatAed } from "@/lib/utils";
-import { getChatSocket } from "@/lib/socket";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -108,21 +107,6 @@ function ConfirmationInner() {
     sessionStorage.removeItem("repose_checkout");
     sessionStorage.removeItem("repose_checkout_listing");
   }, []);
-
-  useEffect(() => {
-    if (!orderId) return;
-    const socket = getChatSocket();
-    if (!socket) return;
-    const handler = (payload: { orderId?: string }) => {
-      if (payload.orderId === orderId) {
-        void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-      }
-    };
-    socket.on("order:status_changed", handler);
-    return () => {
-      socket.off("order:status_changed", handler);
-    };
-  }, [orderId, queryClient]);
 
   if (!orderId) {
     return <p className="text-sm text-muted">Missing order id.</p>;

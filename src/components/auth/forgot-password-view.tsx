@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
 import { useAuthModal } from "@/lib/auth-modal";
+import { toIdentifier } from "@/lib/phone";
 import { AuthHeading, AuthLink } from "./auth-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 
 const schema = z.object({
-  identifier: z.string().min(3, "Enter your phone or email"),
+  identifier: z.string().min(3, "Enter your mobile number or email"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -30,7 +31,7 @@ export function ForgotPasswordView() {
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   async function onSubmit({ identifier }: FormValues) {
-    const value = identifier.trim();
+    const value = toIdentifier(identifier);
     try {
       // The API answers identically whether or not the account exists.
       await apiFetch("/auth/password/forgot", {
@@ -55,7 +56,7 @@ export function ForgotPasswordView() {
           If an account with a verified email matches, we&apos;ve sent a link to
           reset your password. It expires in 30 minutes.
         </AuthHeading>
-        <AuthLink className="mt-6 text-sm" onClick={() => show("login")}>
+        <AuthLink className="mt-4 min-h-[44px] text-sm" onClick={() => show("login")}>
           Back to log in
         </AuthLink>
       </div>
@@ -65,16 +66,19 @@ export function ForgotPasswordView() {
   return (
     <div className="w-full">
       <AuthHeading title="Forgot password">
-        Enter your phone to get a code by SMS, or your email to get a reset
-        link.
+        Enter your mobile number to get a code by SMS, or your email to get a
+        reset link.
       </AuthHeading>
       <form
+        noValidate
         onSubmit={handleSubmit(onSubmit)}
         className="mt-6 flex flex-col gap-4"
       >
         <Input
-          label="Phone or email"
+          label="Mobile number or email"
+          placeholder="050 123 4567 or you@example.com"
           autoComplete="username"
+          autoCapitalize="none"
           error={errors.identifier?.message}
           {...register("identifier")}
         />
@@ -82,7 +86,7 @@ export function ForgotPasswordView() {
           {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
           Continue
         </Button>
-        <AuthLink className="text-sm" onClick={() => show("login")}>
+        <AuthLink className="min-h-[44px] text-sm" onClick={() => show("login")}>
           Back to log in
         </AuthLink>
       </form>

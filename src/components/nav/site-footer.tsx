@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-const exploreLinks = [
+const shopLinks = [
+  { href: "/search?filter=new-arrivals&sort=newest", label: "New arrivals" },
+  { href: "/designers", label: "Designers" },
   { href: "/category/women", label: "Women" },
   { href: "/category/men", label: "Men" },
   { href: "/category/shoes", label: "Shoes" },
@@ -12,47 +16,51 @@ const exploreLinks = [
 ] as const;
 
 const sellLinks = [
-  { href: "/sell", label: "Start Selling" },
-  { href: "/help#selling", label: "Selling Guide" },
-  { href: "/help#conditions", label: "Item Conditions" },
+  { href: "/sell", label: "Start selling" },
+  { href: "/help#selling", label: "Selling guide" },
+  { href: "/help#conditions", label: "Item conditions" },
+  { href: "/help#payouts", label: "Getting paid" },
 ] as const;
 
 const supportLinks = [
   { href: "/help", label: "Help" },
+  { href: "/help#buying", label: "Buying and payment" },
   { href: "/help#safety", label: "Safety" },
-  { href: "/contact", label: "Contact" },
+  { href: "/contact", label: "Contact us" },
   { href: "/about", label: "About" },
 ] as const;
+
+/** Comfortable to tap on phones, tighter with a mouse. */
+const linkClass =
+  "inline-flex min-h-[44px] items-center text-sm text-accent-soft underline-offset-4 hover:text-surface hover:underline md:min-h-[32px]";
 
 function FooterLinkGroup({
   title,
   links,
+  className,
 }: {
   title: string;
   links: ReadonlyArray<{ href: string; label: string }>;
+  className?: string;
 }) {
   return (
-    <div>
-      <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-surface">
+    <nav aria-label={title} className={cn(className)}>
+      <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-surface">
         {title}
-      </h3>
-      <ul className="mt-4 flex flex-col gap-3">
+      </h2>
+      <ul className="mt-2">
         {links.map((link) => (
           <li key={link.label}>
-            <Link
-              href={link.href}
-              className="text-sm text-accent-soft/90 transition-colors hover:text-surface"
-            >
+            <Link href={link.href} className={linkClass}>
               {link.label}
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }
 
-/** Spacious multi-column site footer — Deep Forest Green band. */
 export function SiteFooter() {
   const pathname = usePathname();
   const year = new Date().getFullYear();
@@ -60,45 +68,48 @@ export function SiteFooter() {
   if (pathname.startsWith("/messages")) return null;
 
   return (
-    <footer className="mt-auto bg-primary pb-24 text-surface md:pb-0">
-      <div className="mx-auto w-full max-w-6xl px-screen py-12 md:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+    <footer className="mt-auto bg-primary pb-20 text-surface md:pb-0">
+      {/* Same width and gutters as the header, so edges line up. */}
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 md:py-14 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
             <Link
               href="/"
-              className="font-brand text-[1.85rem] leading-none text-surface"
+              aria-label="Repose home"
+              className="inline-flex min-h-[44px] items-center font-brand text-[1.85rem] leading-none text-surface"
             >
               Repose
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-accent-soft/90">
-              Pre-loved fashion for the UAE. Peer-to-peer closets, curated
-              pieces, and circular style you can trust.
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-accent-soft">
+              Pre-loved fashion for the UAE. Buy and sell closet to closet, and
+              give good pieces a second life.
             </p>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className={cn(linkClass, "mt-2")}>
+              {SUPPORT_EMAIL}
+            </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8 md:gap-6">
-            <FooterLinkGroup title="Explore" links={exploreLinks} />
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:col-span-8">
+            <FooterLinkGroup
+              title="Shop"
+              links={shopLinks}
+              className="row-span-2 sm:row-span-1"
+            />
             <FooterLinkGroup title="Sell" links={sellLinks} />
             <FooterLinkGroup title="Support" links={supportLinks} />
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-surface/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-accent-soft/80">
-            © {year} Repose. All rights reserved. AED marketplace · UAE
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-accent-soft">
+            © {year} Repose. Prices in AED.
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-accent-soft/80">
-            <Link href="/privacy" className="hover:text-surface">
+          <div className="flex gap-6">
+            <Link href="/privacy" className={cn(linkClass, "text-xs")}>
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-surface">
+            <Link href="/terms" className={cn(linkClass, "text-xs")}>
               Terms
-            </Link>
-            <Link href="/help#safety" className="hover:text-surface">
-              Safety
-            </Link>
-            <Link href="/contact" className="hover:text-surface">
-              Contact
             </Link>
           </div>
         </div>

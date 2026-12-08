@@ -1,24 +1,30 @@
 "use client";
 
-import { forwardRef, useState, type InputHTMLAttributes } from "react";
+import { forwardRef, useId, useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  /** Short help under the field; replaced by the error when there is one. */
+  hint?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, id, type, ...props }, ref) => {
-    const inputId = id ?? props.name;
+  ({ className, label, error, hint, id, type, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? props.name ?? generatedId;
+    const noteId = `${generatedId}-note`;
     const isPassword = type === "password";
     const [reveal, setReveal] = useState(false);
 
     return (
-      <label className="flex w-full flex-col gap-2">
+      <div className="flex w-full flex-col gap-2">
         {label ? (
-          <span className="text-sm font-semibold text-text">{label}</span>
+          <label htmlFor={inputId} className="text-sm font-semibold text-text">
+            {label}
+          </label>
         ) : null}
         <span className="relative block">
           <input
@@ -26,8 +32,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             type={isPassword && reveal ? "text" : type}
             aria-invalid={error ? true : undefined}
+            aria-describedby={error || hint ? noteId : undefined}
             className={cn(
-              "min-h-[48px] w-full rounded-card border border-card-border bg-surface px-4 text-sm text-text outline-none transition-shadow placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-accent-soft",
+              "min-h-[48px] w-full rounded-card border border-card-border bg-surface px-4 text-base text-text sm:text-sm outline-none transition-shadow placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-accent-soft",
               isPassword && "pr-12",
               error && "border-text",
               className,
@@ -51,9 +58,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ) : null}
         </span>
         {error ? (
-          <span className="text-xs font-semibold text-text">{error}</span>
+          <span id={noteId} className="text-xs font-semibold text-text">
+            {error}
+          </span>
+        ) : hint ? (
+          <span id={noteId} className="text-xs text-muted">
+            {hint}
+          </span>
         ) : null}
-      </label>
+      </div>
     );
   },
 );

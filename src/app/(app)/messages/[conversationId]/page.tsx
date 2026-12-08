@@ -47,6 +47,10 @@ type Item = {
 };
 
 const TYPING_IDLE_MS = 2000;
+/** While typing goes on, say so again this often... */
+const TYPING_REPEAT_MS = 3000;
+/** ...so silence this long means the other person has gone. */
+const TYPING_EXPIRY_MS = 6000;
 /** Messages closer together than this, from one person, read as one group. */
 const GROUP_GAP_MS = 5 * 60_000;
 
@@ -82,7 +86,9 @@ function Thread({ conversationId }: { conversationId: string }) {
   const [body, setBody] = useState("");
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
   const [otherTyping, setOtherTyping] = useState(false);
-  const typingTimer = useRef<number>();
+  const typingTimer = useRef<number>(undefined);
+  const typingSentAt = useRef(0);
+  const [visible, setVisible] = useState(true);
   const queryClient = useQueryClient();
 
   const { data: conversations } = useConversations();
@@ -137,26 +143,37 @@ function Thread({ conversationId }: { conversationId: string }) {
         queryKey: ["messages", conversationId],
       });
       void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
   const { mutate: markReadNow } = markRead;
-  const markedUpTo = useRef<string>();
+  const markedUpTo = useRef<string>(undefined);
+
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === "visible");
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
 
   // Opening the thread (or receiving a message while it is open) reads it.
   // One attempt per newest message, so a stale reply can't cause a request loop.
   useEffect(() => {
     if (!user || !hasUnread || !newest) return;
     if (markedUpTo.current === newest.id) return;
-    if (document.visibilityState !== "visible") return;
+    if (!visible) return;
     markedUpTo.current = newest.id;
     markReadNow();
-  }, [user, hasUnread, newest, markReadNow]);
+  }, [user, hasUnread, newest, markReadNow, visible]);
 
   useEffect(() => {
     const socket = getChatSocket();
     if (!socket) return;
+    let expiry: number | undefined;
+    const arrived = (m: { conversationId: string }) => {
+      if (m.conversationId === conversationId) setOtherTyping(false);
+    };
     const refresh = () => {
-      setOtherTyping(false);
       void queryClient.invalidateQueries({
         queryKey: ["messages", conversationId],
       });
@@ -165,19 +182,28 @@ function Thread({ conversationId }: { conversationId: string }) {
     const join = () =>
       socket.emit("conversation:subscribe", { conversationId });
     const typing = (on: boolean) => (e: TypingEvent) => {
-      if (e.conversationId === conversationId) setOtherTyping(on);
+      if (e.conversationId !== conversationId) return;
+      window.clearTimeout(expiry);
+      setOtherTyping(on);
+      if (on) {
+        expiry = window.setTimeout(
+          () => setOtherTyping(false),
+          TYPING_EXPIRY_MS,
+        );
+      }
     };
     const started = typing(true);
     const stopped = typing(false);
     join();
     socket.on("connect", join);
-    socket.on("message:new", refresh);
+    socket.on("message:new", arrived);
     socket.on("message:read_ack", refresh);
     socket.on("typing:start", started);
     socket.on("typing:stop", stopped);
     return () => {
       socket.off("connect", join);
-      socket.off("message:new", refresh);
+      window.clearTimeout(expiry);
+      socket.off("message:new", arrived);
       socket.off("message:read_ack", refresh);
       socket.off("typing:start", started);
       socket.off("typing:stop", stopped);
@@ -196,8 +222,12 @@ function Thread({ conversationId }: { conversationId: string }) {
   function onType(value: string) {
     setBody(value);
     if (!value) return stopTyping();
-    if (typingTimer.current) window.clearTimeout(typingTimer.current);
-    else getChatSocket()?.emit("typing:start", { conversationId });
+    const now = Date.now();
+    if (!typingTimer.current || now - typingSentAt.current > TYPING_REPEAT_MS) {
+      typingSentAt.current = now;
+      getChatSocket()?.emit("typing:start", { conversationId });
+    }
+    window.clearTimeout(typingTimer.current);
     typingTimer.current = window.setTimeout(stopTyping, TYPING_IDLE_MS);
   }
 

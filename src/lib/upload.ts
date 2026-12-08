@@ -5,6 +5,7 @@ export type SignedUpload = {
   apiKey: string;
   folder: string;
   publicId: string;
+  allowedFormats: string;
 };
 
 /** Sends a file straight to Cloudinary using a signature issued by our API. */
@@ -20,6 +21,7 @@ export async function uploadToCloudinary(
   form.append("signature", signed.signature);
   form.append("folder", signed.folder);
   form.append("public_id", signed.publicId);
+  form.append("allowed_formats", signed.allowedFormats);
 
   const res = await post(signed.uploadUrl, form, onProgress);
   const json = JSON.parse(res.body || "{}") as {

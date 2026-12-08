@@ -42,19 +42,23 @@ export function GoogleSignInButton() {
 
   return (
     <div className="flex flex-col items-center gap-4">
+      {/* Height is held so the form doesn't jump when Google's button loads */}
+      <div className="flex min-h-[44px] items-center">
+        <GoogleLogin
+          onSuccess={(r) => void onCredential(r.credential)}
+          onError={() => toast("Google sign-in failed. Try again.", "error")}
+          text="continue_with"
+          shape="pill"
+          size="large"
+          // Google needs a pixel width; shrink it on narrow phones.
+          width={String(Math.min(368, window.innerWidth - 40))}
+        />
+      </div>
       <div className="flex w-full items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-card-border" />
         or
         <span className="h-px flex-1 bg-card-border" />
       </div>
-      <GoogleLogin
-        onSuccess={(r) => void onCredential(r.credential)}
-        onError={() => toast("Google sign-in failed. Try again.", "error")}
-        text="continue_with"
-        shape="rectangular"
-        // Google needs a pixel width; shrink it on narrow phones.
-        width={String(Math.min(320, window.innerWidth - 72))}
-      />
     </div>
   );
 }

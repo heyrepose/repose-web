@@ -19,7 +19,10 @@ export function BottomNav() {
   const unreadMessages = useUnreadMessages();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-card-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav
+      aria-label="Main"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-card-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
       <ul className="relative mx-auto flex max-w-lg items-end justify-between px-1 pt-1">
         {sideItems.slice(0, 2).map(({ href, label, icon: Icon }) => {
           const active =
@@ -30,15 +33,15 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
-                  active ? "text-primary" : "text-muted",
+                  "flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px]",
+                  active ? "font-bold text-primary" : "font-medium text-muted",
                 )}
               >
                 <Icon
                   className="h-5 w-5"
-                  strokeWidth={active ? 2.4 : 1.75}
-                  fill={active ? "currentColor" : "none"}
+                  strokeWidth={active ? 2.5 : 1.75}
                 />
                 {label}
               </Link>
@@ -58,7 +61,7 @@ export function BottomNav() {
           >
             <Plus className="h-8 w-8" strokeWidth={2.5} />
           </Link>
-          <span className="mt-12 text-[10px] font-medium text-primary">
+          <span className="mt-12 text-[11px] font-medium text-primary">
             Sell
           </span>
         </li>
@@ -69,15 +72,15 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
-                  active ? "text-primary" : "text-muted",
+                  "relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px]",
+                  active ? "font-bold text-primary" : "font-medium text-muted",
                 )}
               >
                 <Icon
                   className="h-5 w-5"
-                  strokeWidth={active ? 2.4 : 1.75}
-                  fill={active ? "currentColor" : "none"}
+                  strokeWidth={active ? 2.5 : 1.75}
                 />
                 {label}
                 {href === "/messages" ? (

@@ -2,7 +2,7 @@
 
 import type { ProductCardItem } from "@repose/api-types";
 import { Heart, ImageOff } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { ConditionBadge } from "./condition-badge";
 import { PriceTag } from "./price-tag";

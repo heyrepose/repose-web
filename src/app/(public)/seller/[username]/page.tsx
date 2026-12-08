@@ -18,10 +18,11 @@ type SellerProfile = {
 };
 
 export async function generateMetadata({
-  params,
+  params: paramsPromise,
 }: {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 }): Promise<Metadata> {
+  const params = await paramsPromise;
   return {
     title: `@${params.username}`,
     description: `Pre-loved fashion from @${params.username} on Repose.`,
@@ -30,10 +31,11 @@ export async function generateMetadata({
 }
 
 export default async function SellerPage({
-  params,
+  params: paramsPromise,
 }: {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 }) {
+  const params = await paramsPromise;
   const { data: seller, error } = await serverFetch<SellerProfile>(
     `/users/by-username/${encodeURIComponent(params.username)}`,
     { cache: "no-store" },

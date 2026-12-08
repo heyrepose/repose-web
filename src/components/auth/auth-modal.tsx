@@ -17,6 +17,7 @@ export function AuthModal() {
   const view = useAuthModal((s) => s.view);
   const phone = useAuthModal((s) => s.phone);
   const token = useAuthModal((s) => s.token);
+  const purpose = useAuthModal((s) => s.purpose);
   const close = useAuthModal((s) => s.close);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -27,7 +28,11 @@ export function AuthModal() {
   }, [close]);
 
   useEffect(() => {
-    if (view) bodyRef.current?.querySelector("input")?.focus();
+    // On touch screens, focusing a field would open the keyboard over the form
+    // before it has been read. The code screen has nothing else to read.
+    if (view === "otp" || window.matchMedia("(pointer: fine)").matches) {
+      bodyRef.current?.querySelector("input")?.focus();
+    }
   }, [view]);
 
   function trapFocus(e: KeyboardEvent<HTMLDivElement>) {
@@ -50,7 +55,8 @@ export function AuthModal() {
       onClose={close}
       labelledBy="auth-title"
       hideHeader
-      className="flex max-h-[calc(100dvh-2rem)] min-w-0 max-w-md flex-col overflow-hidden p-0"
+      sheet
+      className="flex max-h-[92dvh] min-w-0 max-w-md flex-col overflow-hidden p-0 sm:max-h-[calc(100dvh-2rem)]"
     >
       <div
         ref={bodyRef}
@@ -65,12 +71,12 @@ export function AuthModal() {
         >
           <X className="h-5 w-5" />
         </button>
-        <p className="mb-5 text-center font-brand text-4xl text-primary">
+        <p className="mb-4 text-center font-brand text-3xl text-primary">
           Repose
         </p>
         {view === "login" ? <LoginView /> : null}
         {view === "signup" ? <SignupView /> : null}
-        {view === "otp" && phone ? <OtpView phone={phone} /> : null}
+        {view === "otp" && phone ? <OtpView phone={phone} purpose={purpose} /> : null}
         {view === "forgot" ? <ForgotPasswordView /> : null}
         {view === "reset" ? (
           <ResetPasswordView token={token} phone={phone} />

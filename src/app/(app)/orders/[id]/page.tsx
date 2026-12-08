@@ -1,13 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { formatAed, cn } from "@/lib/utils";
-import { getChatSocket } from "@/lib/socket";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -94,21 +93,6 @@ export default function OrderDetailPage() {
     queryFn: () => apiFetch<{ onboardingComplete: boolean }>("/wallet"),
     enabled: Boolean(user?.id),
   });
-
-  useEffect(() => {
-    const socket = getChatSocket();
-    if (!socket) return;
-    const handler = (payload: { orderId?: string }) => {
-      if (payload.orderId === id) {
-        void queryClient.invalidateQueries({ queryKey: ["order", id] });
-        void queryClient.invalidateQueries({ queryKey: ["orders"] });
-      }
-    };
-    socket.on("order:status_changed", handler);
-    return () => {
-      socket.off("order:status_changed", handler);
-    };
-  }, [id, queryClient]);
 
   const ship = useMutation({
     mutationFn: () =>

@@ -52,7 +52,7 @@ export default function SellDetailsPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const fromPreview = useFromPreview();
-  const target = useRef<string>();
+  const target = useRef<string>(undefined);
 
   const { data: listing, isLoading } = useDraftListing(listingId);
   const category = listing?.category?.slug;

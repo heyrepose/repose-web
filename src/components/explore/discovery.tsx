@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueries, useQuery } from "@tanstack/react-query";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { ChevronDown, Clock, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";

@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import type { ProductCardItem } from "@repose/api-types";
+import { jsonLdScript } from "@/lib/json-ld";
 import { HomeHero } from "@/components/home/home-hero";
 import {
   ShopByCategory,
@@ -9,8 +11,22 @@ import { ClosetWorthBanner } from "@/components/home/closet-worth-banner";
 import { CuratedTrustSection } from "@/components/home/curated-trust-section";
 import { MemberAndBrandsSection } from "@/components/home/member-and-brands-section";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 120;
+
+export const metadata: Metadata = {
+  description:
+    "Buy and sell pre-loved clothing, shoes, bags and accessories in the UAE. Pay securely in AED. Listing is free.",
+  alternates: { canonical: "/" },
+};
+
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Repose",
+  url: SITE_URL,
+};
 
 const CATEGORY_ORDER = ["men", "women", "shoes", "bags", "accessories"] as const;
 
@@ -54,7 +70,7 @@ async function loadCategories(): Promise<HomeCategoryCard[]> {
 
 async function loadNewArrivals() {
   const { data, meta } = await serverFetchWithMeta<ProductCardItem[]>(
-    "/search?sort=newest&limit=5",
+    "/search?sort=newest&limit=8",
     { next: { revalidate: 120 } },
   );
   return {
@@ -74,6 +90,10 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(WEBSITE_JSON_LD) }}
+      />
       <HomeHero />
 
       <div className="mt-10 flex flex-col gap-12 pb-8 md:mt-14 md:gap-16 md:pb-12">

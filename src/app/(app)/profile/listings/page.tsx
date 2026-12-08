@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ProductCardItem } from "@repose/api-types";

@@ -5,25 +5,18 @@ import { useMutation } from "@tanstack/react-query";
 import { Flag } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { useRequireAuth } from "@/lib/hooks";
+import { REPORT_REASONS } from "@/lib/report-reasons";
 import { useToast } from "@/components/ui/toast";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-const REASONS = [
-  { value: "COUNTERFEIT_SUSPECTED", label: "Suspected counterfeit" },
-  { value: "INAPPROPRIATE", label: "Inappropriate content" },
-  { value: "MISLEADING", label: "Misleading description" },
-  { value: "SPAM", label: "Spam" },
-  { value: "OTHER", label: "Other" },
-];
-
 export function ReportListingButton({ listingId }: { listingId: string }) {
   const requireAuth = useRequireAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(REASONS[0].value);
+  const [reason, setReason] = useState(REPORT_REASONS[0].value);
   const [note, setNote] = useState("");
 
   const mutation = useMutation({
@@ -75,7 +68,7 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
             label="Reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            options={REASONS}
+            options={REPORT_REASONS}
           />
           <Textarea
             label="Details (optional)"

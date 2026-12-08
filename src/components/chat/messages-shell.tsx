@@ -14,7 +14,7 @@ export function MessagesShell({ children }: { children: ReactNode }) {
   const activeId = params.conversationId;
 
   return (
-    <div className="md:grid md:h-[calc(100dvh-var(--app-header-height,9rem)-3rem)] md:min-h-[480px] md:grid-cols-[320px_minmax(0,1fr)] md:overflow-hidden md:rounded-card md:border md:border-card-border md:bg-surface md:shadow-card lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="md:grid md:h-[calc(100dvh-var(--app-header-height,7rem)-4.75rem)] md:min-h-[480px] md:grid-cols-[320px_minmax(0,1fr)] md:overflow-hidden md:rounded-card md:border md:border-card-border md:bg-surface md:shadow-card lg:grid-cols-[360px_minmax(0,1fr)]">
       <aside
         aria-label="Conversations"
         className={cn(

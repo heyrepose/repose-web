@@ -1,9 +1,7 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "./api-client";
-import { getChatSocket } from "./socket";
 
 export type Conversation = {
   id: string;
@@ -32,22 +30,8 @@ export type ChatMessage = {
   readAt?: string | null;
 };
 
-/** The inbox, kept current while any chat screen is open. */
+/** The inbox. RealtimeSync keeps it current. */
 export function useConversations() {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const socket = getChatSocket();
-    if (!socket) return;
-    const refresh = () => {
-      void queryClient.invalidateQueries({ queryKey: ["conversations"] });
-    };
-    socket.on("message:new", refresh);
-    return () => {
-      socket.off("message:new", refresh);
-    };
-  }, [queryClient]);
-
   return useQuery({
     queryKey: ["conversations"],
     queryFn: () => apiFetch<Conversation[]>("/conversations?limit=50"),

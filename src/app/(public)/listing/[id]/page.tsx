@@ -7,6 +7,7 @@ import {
   ConditionBadge,
 } from "@/components/product/condition-badge";
 import { CONDITION_BADGE } from "@repose/ui";
+import { jsonLdScript } from "@/lib/json-ld";
 import { Breadcrumbs } from "@/components/ui/page-header";
 import { PriceTag } from "@/components/product/price-tag";
 import { ImageGallery } from "@/components/product/image-gallery";
@@ -51,10 +52,11 @@ type ListingDetail = {
 };
 
 export async function generateMetadata({
-  params,
+  params: paramsPromise,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  const params = await paramsPromise;
   const { data } = await serverFetch<ListingDetail>(`/listings/${params.id}`, {
     cache: "no-store",
   });
@@ -85,10 +87,11 @@ export async function generateMetadata({
 }
 
 export default async function ListingPage({
-  params,
+  params: paramsPromise,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const params = await paramsPromise;
   const { data: listing, error } = await serverFetch<ListingDetail>(
     `/listings/${params.id}`,
     { cache: "no-store" },
@@ -155,7 +158,7 @@ export default async function ListingPage({
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
 
       <div className="mx-auto max-w-[1280px] pb-10 lg:pb-16">

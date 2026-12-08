@@ -1,15 +1,15 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ProductCardItem } from "@repose/api-types";
 import { ProductCard } from "./product-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { apiFetch } from "@/lib/api-client";
-import { useRequireAuth } from "@/lib/hooks";
+import { useAuth, useRequireAuth } from "@/lib/hooks";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { PackageOpen } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Props = {
   items: ProductCardItem[];
@@ -32,17 +32,23 @@ export function ProductGrid({
   const requireAuth = useRequireAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const [localSaved, setLocalSaved] = useState<Set<string>>(() => {
-    if (!savedIds) return new Set();
-    return new Set(Array.isArray(savedIds) ? savedIds : [...savedIds]);
-  });
+  const { user, isAuthenticated } = useAuth();
 
-  // Later pages bring their own saved ids.
-  const savedKey = savedIds ? [...savedIds].join(",") : "";
-  useEffect(() => {
-    if (!savedKey) return;
-    setLocalSaved((prev) => new Set([...prev, ...savedKey.split(",")]));
-  }, [savedKey]);
+  // Fills the hearts for pieces saved earlier (the 50 most recent).
+  const { data: wishlist } = useQuery({
+    queryKey: ["saved-ids", user?.id],
+    queryFn: async () => {
+      const rows = await apiFetch<ProductCardItem[]>("/listings/saved?limit=50");
+      return rows.map((row) => row.id);
+    },
+    enabled: enableSave && isAuthenticated,
+    staleTime: 60_000,
+  });
+  // What the visitor changed here wins over what was loaded.
+  const [changed, setChanged] = useState<Record<string, boolean>>({});
+  const known = new Set([...(savedIds ?? []), ...(wishlist ?? [])]);
+  const isSaved = (id: string) =>
+    isAuthenticated && (changed[id] ?? known.has(id));
 
   const saveMutation = useMutation({
     mutationFn: async ({
@@ -60,13 +66,9 @@ export function ProductGrid({
       return true;
     },
     onSuccess: (next, { id }) => {
-      setLocalSaved((prev) => {
-        const n = new Set(prev);
-        if (next) n.add(id);
-        else n.delete(id);
-        return n;
-      });
+      setChanged((prev) => ({ ...prev, [id]: next }));
       void qc.invalidateQueries({ queryKey: ["saved"] });
+      void qc.invalidateQueries({ queryKey: ["saved-ids"] });
       toast(next ? "Saved" : "Removed from saved", "success");
     },
     onError: (e) => toast("Could not update saved item", "error", e),
@@ -93,14 +95,14 @@ export function ProductGrid({
         <ProductCard
           key={item.id}
           item={item}
-          saved={localSaved.has(item.id)}
+          saved={isSaved(item.id)}
           onSave={
             enableSave
               ? (id) => {
                   if (!requireAuth()) return;
                   saveMutation.mutate({
                     id,
-                    currentlySaved: localSaved.has(id),
+                    currentlySaved: isSaved(id),
                   });
                 }
               : undefined

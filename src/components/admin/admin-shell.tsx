@@ -23,8 +23,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PageLoader } from "@/components/ui/loading";
+import { useToast } from "@/components/ui/toast";
 import {
   apiFetch,
   refreshStaffSession,
@@ -216,6 +217,37 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * How many reported listings are waiting for the team. Checked every 30 seconds
+ * and announced when it goes up.
+ */
+function useReportAlert(enabled: boolean) {
+  const { toast } = useToast();
+  const query = useQuery({
+    queryKey: ["admin-reports", "count"],
+    queryFn: () => apiFetch<{ needsReview: number }>("/admin/reports/count"),
+    enabled,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+  const count = query.data?.needsReview;
+  const seen = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (count === undefined) return;
+    const before = seen.current;
+    seen.current = count;
+    if (count > (before ?? 0)) {
+      toast(
+        count === 1
+          ? "A reported listing needs review"
+          : `${count} reported listings need review`,
+        "default",
+      );
+    }
+  }, [count, toast]);
+  return enabled ? (count ?? 0) : 0;
+}
+
 function Panel({
   staff,
   onLogOut,
@@ -229,6 +261,7 @@ function Panel({
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [closed, setClosed] = useState<string[]>([]);
+  const waiting = useReportAlert(allowedFor(staff, "listings:moderate"));
 
   useEffect(() => {
     try {
@@ -338,15 +371,20 @@ function Panel({
               {open
                 ? section.items.map((item) => {
                     const active = matches(pathname, item.href);
+                    const alerts =
+                      item.href === "/admin/reports" ? waiting : 0;
+                    const label = alerts
+                      ? `${item.label}, ${alerts} to review`
+                      : item.label;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        aria-label={narrow ? item.label : undefined}
-                        title={narrow ? item.label : undefined}
+                        aria-label={narrow ? label : undefined}
+                        title={narrow ? label : undefined}
                         className={cn(
-                          "flex min-h-[44px] items-center gap-3 px-3 text-sm font-semibold",
+                          "relative flex min-h-[44px] items-center gap-3 px-3 text-sm font-semibold",
                           narrow && "justify-center",
                           active
                             ? "rounded-[8px] bg-surface text-primary focus-visible:outline-surface"
@@ -355,6 +393,19 @@ function Panel({
                       >
                         <item.icon className="h-4 w-4 shrink-0" aria-hidden />
                         {!narrow ? item.label : null}
+                        {alerts ? (
+                          <span
+                            className={cn(
+                              "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold",
+                              active
+                                ? "bg-primary text-surface"
+                                : "bg-surface text-primary",
+                              narrow ? "absolute right-1 top-1" : "ml-auto",
+                            )}
+                          >
+                            {alerts}
+                          </span>
+                        ) : null}
                       </Link>
                     );
                   })

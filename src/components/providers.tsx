@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { refreshSession } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/auth-store";
 import { AuthModal } from "@/components/auth/auth-modal";
+import { RealtimeSync } from "@/components/realtime-sync";
 import { ToastProvider } from "@/components/ui/toast";
 
 /**
@@ -54,6 +55,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const app = (
     <QueryClientProvider client={client}>
       <AuthHydration>
+        <RealtimeSync />
         <ToastProvider>
           {children}
           <AuthModal />

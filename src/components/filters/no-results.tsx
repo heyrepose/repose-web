@@ -84,7 +84,7 @@ export function NoResults({
           title="No matches"
           description={
             q
-              ? `Nothing for “${q}” with these settings. Check the spelling or try a broader word.`
+              ? `Nothing for “${q}”${filterChips(filters).length ? " with these filters" : ""}. Check the spelling or try a broader word.`
               : "No listings match these filters."
           }
           action={

@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { ModerateListing } from "@/components/admin/moderate-listing";
-import { DataTable, PageHeader } from "@/components/admin/ui";
+import { DataTable, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { dateTime } from "@/lib/admin";
+import { reportReasonText } from "@/lib/report-reasons";
 import { useAdminList } from "@/lib/use-admin-list";
 
 type Report = {
   listingId: string;
   title: string | null;
-  flagReason: string | null;
+  status: "ACTIVE" | "FLAGGED";
+  /** Different people who reported it. */
+  reportCount: number;
+  needsReview: boolean;
+  reasons: string[];
   reportedAt: string;
 };
 
@@ -20,7 +25,7 @@ export default function AdminReportsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Reported listings"
-        description="Listings flagged by shoppers, waiting for a decision."
+        description="Reported listings stay live until you decide. Those reported by several people are marked for review."
       />
       <DataTable
         title="Open reports"
@@ -41,15 +46,35 @@ export default function AdminReportsPage() {
             ),
           },
           {
-            header: "Reason",
+            header: "Reports",
             cell: (r) => (
-              <span className="block min-w-[200px] break-words">
-                {r.flagReason ?? "Not given"}
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <span className="font-bold tabular-nums">
+                  {r.reportCount || 1}
+                </span>
+                {r.needsReview ? (
+                  <StatusBadge
+                    status="FLAGGED"
+                    label={r.status === "FLAGGED" ? "Hidden" : "Needs review"}
+                  />
+                ) : null}
               </span>
             ),
           },
           {
-            header: "Reported",
+            header: "Reasons",
+            cell: (r) => (
+              <span className="flex min-w-[200px] flex-col gap-1 break-words">
+                {r.reasons.length
+                  ? r.reasons.map((reason, i) => (
+                      <span key={i}>{reportReasonText(reason)}</span>
+                    ))
+                  : "Not given"}
+              </span>
+            ),
+          },
+          {
+            header: "Last reported",
             cell: (r) => (
               <span className="whitespace-nowrap">
                 {dateTime(r.reportedAt)}

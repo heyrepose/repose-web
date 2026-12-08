@@ -16,6 +16,8 @@ type DialogProps = {
   footer?: ReactNode;
   /** For content that draws its own heading and close button. */
   hideHeader?: boolean;
+  /** Slide up from the bottom edge on phones. */
+  sheet?: boolean;
   /** Id of the heading inside the content, when `title` isn't used. */
   labelledBy?: string;
 };
@@ -29,6 +31,7 @@ export function Dialog({
   footer,
   hideHeader,
   labelledBy,
+  sheet,
 }: DialogProps) {
   const panelRef = useModalFocus<HTMLDivElement>(open);
 
@@ -49,7 +52,10 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className={cn(
+        "fixed inset-0 z-50 flex justify-center",
+        sheet ? "items-end sm:items-center sm:p-4" : "items-center p-4",
+      )}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? "dialog-title" : labelledBy}
@@ -65,7 +71,10 @@ export function Dialog({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 outline-none w-full max-w-md rounded-card bg-surface p-5 shadow-card animate-scale-in",
+          "relative z-10 outline-none w-full max-w-md rounded-card bg-surface p-5 shadow-card",
+          sheet
+            ? "animate-sheet-up rounded-b-none rounded-t-sheet sm:animate-scale-in sm:rounded-card"
+            : "animate-scale-in",
           className,
         )}
       >

@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Heart,
-  MapPin,
   MessageCircle,
   ShoppingBag,
   User,
@@ -22,9 +21,10 @@ import {
   HeaderSearch,
   MobileSearch,
 } from "@/components/search/header-search";
+import { CategoryNav } from "./category-nav";
 
 export function TopAppBar() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, hydrated } = useAuth();
   const headerRef = useRef<HTMLElement>(null);
   const cartCount = useCartCount();
   const unreadMessages = useUnreadMessages();
@@ -70,161 +70,106 @@ export function TopAppBar() {
     refetchInterval: 60_000,
   });
 
+  const iconLink =
+    "relative h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors hover:bg-tint";
+
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 w-full bg-bg font-sans"
-    >
-      {/* 1. Top Announcement Bar */}
-      <div className="bg-primary px-4 h-7 flex items-center justify-center text-center text-[10px] font-normal tracking-wide text-white md:text-[11px]">
+    <>
+      {/* Scrolls away, so only the navigation stays pinned. */}
+      <p className="flex h-7 items-center justify-center truncate bg-primary px-4 text-[10px] tracking-wide text-white md:text-[11px]">
         Pre-loved fashion in the UAE · Protected payments · New arrivals daily
-      </div>
+      </p>
 
-      {/* 2. Main Navigation Bar */}
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 lg:px-8">
-        {/* Brand Logo */}
-        <Link
-          href="/"
-          className="shrink-0 font-brand text-2xl md:text-3xl leading-none text-primary"
-        >
-          Repose
-        </Link>
-
-        <HeaderSearch />
-
-        {/* Right Side Actions */}
-        <div className="flex items-center gap-2 md:gap-3 shrink-0">
-          <MobileSearch />
-
-          {/* Sell an item button */}
+      <header ref={headerRef} className="sticky top-0 z-40 w-full bg-bg font-sans">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 lg:px-8">
           <Link
-            href="/sell"
-            className="inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-primary px-2 min-[400px]:px-3 text-xs font-medium text-surface hover:bg-primary/90 transition-colors shadow-sm"
+            href="/"
+            aria-label="Repose home"
+            className="flex min-h-[44px] shrink-0 items-center font-brand text-2xl leading-none text-primary md:text-3xl"
           >
-            Sell an item
+            Repose
           </Link>
 
-          {/* Auth links or Profile */}
-          {isAuthenticated ? (
-            <div className="flex items-center gap-1">
-              {/* Below md the bottom bar and profile page carry these. */}
-              <Link
-                href="/saved"
-                className="hidden h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40 md:flex"
-                aria-label="Saved items"
-              >
-                <Heart className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/messages"
-                className="relative hidden h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40 md:flex"
-                aria-label={
-                  unreadMessages
-                    ? `Messages, ${unreadMessages} unread`
-                    : "Messages"
-                }
-              >
-                <MessageCircle className="h-4 w-4" />
-                <CountBadge count={unreadMessages} />
-              </Link>
-              <Link
-                href="/notifications"
-                className="relative flex h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40"
-                aria-label="Notifications"
-              >
-                <Bell className="h-4 w-4" />
-                {unreadCount > 0 ? (
-                  <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                ) : null}
-              </Link>
-              <Link
-                href="/profile"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-text hover:bg-accent-soft/40"
-                aria-label="Profile"
-              >
-                <User className="h-4 w-4" />
-              </Link>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => openAuth("login")}
-              aria-label="Sign in / Sign up"
-              className="flex h-8 min-w-8 items-center justify-center whitespace-nowrap text-xs font-medium text-text hover:opacity-80"
-            >
-              <User className="h-4 w-4 min-[400px]:hidden" />
-              <span className="hidden min-[400px]:inline">
-                Sign in / Sign up
-              </span>
-            </button>
-          )}
+          <HeaderSearch />
 
-          {/* Cart Bag Icon with badge */}
-          <Link
-            href="/cart"
-            className="relative flex h-8 w-8 items-center justify-center text-text hover:opacity-80"
-            aria-label="Bag"
-          >
-            <ShoppingBag className="h-4 w-4 stroke-[1.75]" />
-            {cartCount > 0 ? (
-              <span className="absolute -top-0.5 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-accent-soft px-1 text-[9px] font-bold text-primary shadow-sm">
-                {cartCount > 9 ? "9+" : cartCount}
-              </span>
-            ) : null}
-          </Link>
-        </div>
-      </div>
+          <div className="flex shrink-0 items-center md:gap-1">
+            <MobileSearch />
 
-      {/* 3. Sub-header / Category Navigation Bar */}
-      <div className="border-t border-b border-card-border/60 bg-[#e7ded0]/60">
-        <div className="relative mx-auto flex max-w-[1440px] h-9 items-center justify-center px-4 lg:px-8 text-[11px] md:text-xs font-medium">
-          {/* Location tag */}
-          <div className="absolute left-4 lg:left-8 hidden md:flex items-center gap-1 text-text/80 font-semibold tracking-wide uppercase shrink-0">
-            <MapPin className="h-3 w-3 text-primary fill-primary/20" />
-            <span>DUBAI - BUSINESS BAY</span>
-          </div>
+            {/* Below md the bottom bar has Sell, Messages and Profile. */}
+            <Link
+              href="/sell"
+              className="mr-1 hidden h-11 items-center justify-center whitespace-nowrap rounded-pill bg-primary px-4 text-[13px] font-semibold text-surface transition-opacity hover:opacity-90 md:inline-flex lg:px-5"
+            >
+              Sell<span className="hidden lg:inline">&nbsp;an item</span>
+            </Link>
 
-          {/* Category nav links */}
-          <div className="flex w-full items-center justify-start gap-5 overflow-x-auto no-scrollbar md:w-auto md:justify-center md:gap-8">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/saved"
+                  className={`${iconLink} hidden md:flex`}
+                  aria-label="Saved items"
+                >
+                  <Heart className="h-5 w-5" strokeWidth={1.75} />
+                </Link>
+                <Link
+                  href="/messages"
+                  className={`${iconLink} hidden md:flex`}
+                  aria-label={
+                    unreadMessages
+                      ? `Messages, ${unreadMessages} unread`
+                      : "Messages"
+                  }
+                >
+                  <MessageCircle className="h-5 w-5" strokeWidth={1.75} />
+                  <CountBadge count={unreadMessages} className="right-1 top-1.5" />
+                </Link>
+                <Link
+                  href="/notifications"
+                  className={`${iconLink} flex`}
+                  aria-label={
+                    unreadCount > 0
+                      ? `Notifications, ${unreadCount} unread`
+                      : "Notifications"
+                  }
+                >
+                  <Bell className="h-5 w-5" strokeWidth={1.75} />
+                  {unreadCount > 0 ? (
+                    <span className="absolute right-3 top-2.5 h-2 w-2 rounded-full bg-primary" />
+                  ) : null}
+                </Link>
+                <Link
+                  href="/profile"
+                  className={`${iconLink} hidden md:flex`}
+                  aria-label="Profile"
+                >
+                  <User className="h-5 w-5" strokeWidth={1.75} />
+                </Link>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuth("login")}
+                // Hidden until the session check ends, so it never flashes for members.
+                className={`h-11 whitespace-nowrap rounded-pill px-3 text-[13px] font-semibold text-primary hover:bg-tint ${hydrated ? "" : "invisible"}`}
+              >
+                Sign in
+              </button>
+            )}
+
             <Link
-              href="/search?filter=new-arrivals"
-              className="shrink-0 text-primary font-bold hover:opacity-80 transition-opacity"
+              href="/cart"
+              className={`${iconLink} flex`}
+              aria-label={cartCount > 0 ? `Bag, ${cartCount} items` : "Bag"}
             >
-              New Arrivals
-            </Link>
-            <Link
-              href="/designers"
-              className="shrink-0 text-text/80 hover:text-text transition-colors"
-            >
-              Designers
-            </Link>
-            <Link
-              href="/category/women"
-              className="shrink-0 text-text/80 hover:text-text transition-colors"
-            >
-              Women
-            </Link>
-            <Link
-              href="/category/men"
-              className="shrink-0 text-text/80 hover:text-text transition-colors"
-            >
-              Men
-            </Link>
-            <Link
-              href="/category/bags"
-              className="shrink-0 text-text/80 hover:text-text transition-colors"
-            >
-              Bags
-            </Link>
-            <Link
-              href="/category/accessories"
-              className="shrink-0 text-text/80 hover:text-text transition-colors"
-            >
-              Accessories
+              <ShoppingBag className="h-5 w-5" strokeWidth={1.75} />
+              <CountBadge count={cartCount} className="right-1 top-1.5" />
             </Link>
           </div>
         </div>
-      </div>
-    </header>
+
+        <CategoryNav />
+      </header>
+    </>
   );
 }

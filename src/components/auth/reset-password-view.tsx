@@ -4,22 +4,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
 import { useAuthModal } from "@/lib/auth-modal";
 import { useAuthStore } from "@/lib/auth-store";
-import { AuthHeading, AuthLink } from "./auth-parts";
+import {
+  AuthHeading,
+  AuthLink,
+  FormError,
+  PASSWORD_HINT,
+  ResendCode,
+  authErrorMessage,
+  passwordRule,
+} from "./auth-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
-
-const passwordRule = z
-  .string()
-  .max(72)
-  .regex(
-    /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
-    "At least 8 characters with a letter and a number",
-  );
 
 const schema = z
   .object({
@@ -83,8 +83,7 @@ export function ResetPasswordView({
       clearSession();
       show("login");
     } catch (e) {
-      setFormError(getErrorToastMessage(e, "Could not reset your password."));
-      toast("Could not reset your password.", "error", e);
+      setFormError(authErrorMessage(e, "Could not reset your password."));
     }
   }
 
@@ -101,6 +100,7 @@ export function ResetPasswordView({
         ) : null}
       </AuthHeading>
       <form
+        noValidate
         onSubmit={handleSubmit(onSubmit)}
         className="mt-6 flex flex-col gap-4"
       >
@@ -117,7 +117,7 @@ export function ResetPasswordView({
           label="New password"
           type="password"
           autoComplete="new-password"
-          placeholder="8+ characters, a letter and a number"
+          hint={PASSWORD_HINT}
           error={errors.newPassword?.message}
           {...register("newPassword")}
         />
@@ -128,12 +128,23 @@ export function ResetPasswordView({
           error={errors.confirm?.message}
           {...register("confirm")}
         />
-        {formError ? <p className="text-sm text-muted">{formError}</p> : null}
+        {formError ? <FormError>{formError}</FormError> : null}
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
           Update password
         </Button>
       </form>
+      {phone && !token ? (
+        <ResendCode
+          onResend={() =>
+            apiFetch("/auth/password/forgot", {
+              method: "POST",
+              skipAuth: true,
+              body: JSON.stringify({ identifier: phone }),
+            })
+          }
+        />
+      ) : null}
     </div>
   );
 }

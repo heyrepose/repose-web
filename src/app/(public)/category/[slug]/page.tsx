@@ -19,10 +19,11 @@ type Category = {
 };
 
 export async function generateMetadata({
-  params,
+  params: paramsPromise,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  const params = await paramsPromise;
   const { data } = await serverFetch<Category>(`/categories/${params.slug}`, {
     next: { revalidate: 120 },
   });
@@ -37,19 +38,21 @@ export async function generateMetadata({
 }
 
 export default async function CategoryPage({
-  params,
-  searchParams,
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: {
-  params: { slug: string };
-  searchParams?: {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{
     sort?: string;
     brand?: string;
     size?: string;
     minPrice?: string;
     maxPrice?: string;
     condition?: string;
-  };
+  }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const sort = searchParams?.sort ?? "newest";
   const qs = new URLSearchParams({
     category: params.slug,

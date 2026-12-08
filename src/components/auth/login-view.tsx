@@ -4,10 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { ApiError, apiFetch, getErrorToastMessage } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
 import { useAuthModal } from "@/lib/auth-modal";
 import type { AuthUser } from "@/lib/auth-store";
-import { AuthHeading, AuthLink, useCompleteSignIn } from "./auth-parts";
+import { isValidPhone, toE164, toIdentifier } from "@/lib/phone";
+import {
+  AuthHeading,
+  AuthLink,
+  FormError,
+  SMS_CODE_LOGIN_ENABLED,
+  authErrorMessage,
+  useCompleteSignIn,
+} from "./auth-parts";
 import { GoogleSignInButton } from "./google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +23,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 
 const schema = z.object({
-  identifier: z.string().min(3, "Enter phone or email"),
+  identifier: z.string().min(3, "Enter your mobile number or email"),
   // No length rule here: login must accept whatever the account already has.
-  password: z.string().min(1, "Password required"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -41,31 +49,54 @@ export function LoginView() {
   const {
     register,
     handleSubmit,
+    getValues,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: isDev ? DEV_LOGIN_DEFAULTS : undefined,
   });
 
-  async function sendVerificationCode(phone: string) {
+  /** Texts a code and moves to the code screen. */
+  async function sendCode(phone: string, purpose: "SIGNUP" | "LOGIN") {
     setSendingCode(true);
+    setFormError(null);
     try {
       await apiFetch("/auth/otp/request", {
         method: "POST",
         skipAuth: true,
-        body: JSON.stringify({ phone, purpose: "SIGNUP" }),
+        body: JSON.stringify({ phone, purpose }),
       });
-      toast("Check your phone for a code", "success");
-      show("otp", { phone });
+      show("otp", { phone, purpose });
     } catch (e) {
-      toast("Could not send a code. Try again shortly.", "error", e);
+      // A code sent in the last minute is still valid.
+      if (e instanceof ApiError && e.errorCode === "AUTH_OTP_RATE_LIMITED") {
+        show("otp", { phone, purpose });
+        return;
+      }
+      setFormError(authErrorMessage(e, "Could not send a code. Try again."));
     } finally {
       setSendingCode(false);
     }
   }
 
+  /** For accounts that signed up with a phone number and never set a password. */
+  function logInWithCode() {
+    const value = getValues("identifier") ?? "";
+    if (value.includes("@") || !isValidPhone(value)) {
+      setError(
+        "identifier",
+        { message: "Enter your mobile number to get a code" },
+        { shouldFocus: true },
+      );
+      return;
+    }
+    void sendCode(toE164(value), "LOGIN");
+  }
+
   async function onSubmit(values: FormValues) {
     setFormError(null);
+    const identifier = toIdentifier(values.identifier);
     try {
       const data = await apiFetch<{
         accessToken: string;
@@ -73,15 +104,15 @@ export function LoginView() {
       }>("/auth/login", {
         method: "POST",
         skipAuth: true,
-        body: JSON.stringify(values),
+        body: JSON.stringify({ identifier, password: values.password }),
       });
       toast("Welcome back", "success");
       await completeSignIn(data);
     } catch (e) {
       if (e instanceof ApiError && e.errorCode === "AUTH_PHONE_NOT_VERIFIED") {
         // Password was correct, so it's safe to continue into phone verification.
-        if (!values.identifier.includes("@")) {
-          await sendVerificationCode(values.identifier.trim());
+        if (!identifier.includes("@")) {
+          await sendCode(identifier, "SIGNUP");
           return;
         }
         setVerifyPhone("");
@@ -90,9 +121,11 @@ export function LoginView() {
         );
         return;
       }
-      const message = getErrorToastMessage(e, "Login failed. Try again.");
-      setFormError(message);
-      toast("Login failed. Try again.", "error", e);
+      setFormError(
+        e instanceof ApiError && e.errorCode === "AUTH_INVALID_CREDENTIALS"
+          ? "Those details don't match. Check them, or reset your password."
+          : authErrorMessage(e, "Could not log in. Try again."),
+      );
     }
   }
 
@@ -103,37 +136,53 @@ export function LoginView() {
         <AuthLink onClick={() => show("signup")}>Create an account</AuthLink>
       </AuthHeading>
 
+      <div className="mt-6">
+        <GoogleSignInButton />
+      </div>
+
       {isDev ? (
         <p className="mt-4 rounded-card bg-tint px-4 py-3 text-xs text-primary">
-          Demo account filled in for you — just press <strong>Log in</strong>.
+          Demo account filled in for you. Just press <strong>Log in</strong>.
         </p>
       ) : null}
 
       <form
+        noValidate
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-6 flex flex-col gap-4"
+        className="mt-4 flex flex-col gap-4"
       >
         <Input
-          label="Phone or email"
-          placeholder="you@example.com or +971…"
+          label="Mobile number or email"
+          placeholder="050 123 4567 or you@example.com"
           autoComplete="username"
+          autoCapitalize="none"
           error={errors.identifier?.message}
           {...register("identifier")}
         />
-        <Input
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          error={errors.password?.message}
-          {...register("password")}
-        />
-        {formError ? <p className="text-sm text-muted">{formError}</p> : null}
+        <div>
+          <Input
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <div className="flex justify-end">
+            <AuthLink
+              className="min-h-[44px] text-sm"
+              onClick={() => show("forgot")}
+            >
+              Forgot password?
+            </AuthLink>
+          </div>
+        </div>
+        {formError ? <FormError>{formError}</FormError> : null}
         {verifyPhone !== null ? (
           <div className="flex flex-col gap-3 rounded-card border border-card-border bg-tint p-3">
             <Input
-              label="Phone number"
-              placeholder="+971…"
-              inputMode="tel"
+              label="Mobile number"
+              placeholder="050 123 4567"
+              type="tel"
               autoComplete="tel"
               value={verifyPhone}
               onChange={(e) => setVerifyPhone(e.target.value)}
@@ -141,29 +190,30 @@ export function LoginView() {
             <Button
               type="button"
               variant="outline"
-              disabled={sendingCode || verifyPhone.trim().length < 6}
-              onClick={() => void sendVerificationCode(verifyPhone.trim())}
+              disabled={sendingCode || !isValidPhone(verifyPhone)}
+              onClick={() => void sendCode(toE164(verifyPhone), "SIGNUP")}
             >
-              {sendingCode ? <Spinner className="h-4 w-4" /> : null}
               Send verification code
             </Button>
           </div>
         ) : null}
-        <AuthLink
-          className="-mt-2 self-end py-2 text-sm"
-          onClick={() => show("forgot")}
-        >
-          Forgot password?
-        </AuthLink>
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
           Log in
         </Button>
+        {SMS_CODE_LOGIN_ENABLED ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={sendingCode}
+            onClick={logInWithCode}
+            className="w-full"
+          >
+            {sendingCode ? <Spinner className="h-4 w-4" /> : null}
+            Text me a code instead
+          </Button>
+        ) : null}
       </form>
-
-      <div className="mt-6">
-        <GoogleSignInButton />
-      </div>
     </div>
   );
 }

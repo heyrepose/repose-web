@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 const CONDITIONS = Object.keys(CONDITION_BADGE) as ListingCondition[];
 
 const PRICE_BANDS = [
-  { label: "Under AED 200", minPrice: undefined, maxPrice: "200" },
-  { label: "AED 200–500", minPrice: "200", maxPrice: "500" },
-  { label: "AED 500+", minPrice: "500", maxPrice: undefined },
+  { label: "Under 200", minPrice: undefined, maxPrice: "200" },
+  { label: "200–500", minPrice: "200", maxPrice: "500" },
+  { label: "500+", minPrice: "500", maxPrice: undefined },
 ];
 
 const LETTER_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
@@ -72,7 +72,13 @@ function CheckRow({
   count?: number;
 }) {
   return (
-    <label className="flex min-h-[40px] cursor-pointer items-center gap-3 text-sm">
+    <label
+      className={cn(
+        "flex min-h-[44px] cursor-pointer items-center gap-3 text-sm",
+        // Still selectable, but visibly a dead end.
+        count === 0 && !checked && "opacity-50",
+      )}
+    >
       <input
         type="checkbox"
         checked={checked}
@@ -298,7 +304,11 @@ export function FilterSections({
           <CheckRow
             key={c}
             label={CONDITION_BADGE[c].label}
-            count={facets?.condition?.find((f) => f.value === c)?.count ?? 0}
+            // No number until the counts have loaded.
+            count={
+              facets &&
+              (facets.condition?.find((f) => f.value === c)?.count ?? 0)
+            }
             checked={conditions.includes(c)}
             onChange={() => toggle("condition", c)}
           />
@@ -323,7 +333,9 @@ export function FilterSections({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted">No sizes to show.</p>
+          <p className="text-sm text-muted">
+            {facets ? "No sizes to show." : "Loading…"}
+          </p>
         )}
       </Section>
 
@@ -355,7 +367,11 @@ export function FilterSections({
           ))}
           {!brandOptions.length ? (
             <p className="text-sm text-muted">
-              {term ? "No brand matches that." : "No brands to show."}
+              {term
+                ? "No brand matches that."
+                : facets
+                  ? "No brands to show."
+                  : "Loading…"}
             </p>
           ) : null}
         </div>

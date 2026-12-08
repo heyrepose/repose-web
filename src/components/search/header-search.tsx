@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { SearchBox } from "@/components/search/search-box";
 import { useModalFocus } from "@/lib/use-modal-focus";
+import { cn } from "@/lib/utils";
 
 /** The header field on wider screens, filled in on the results page. */
 function CurrentSearch() {
@@ -34,6 +35,17 @@ export function MobileSearch() {
 
   useEffect(close, [pathname, close]);
 
+  // Explore opens with its own search field, so the icon waits until that
+  // field has scrolled out of view.
+  const [fieldInView, setFieldInView] = useState(false);
+  useEffect(() => {
+    const update = () =>
+      setFieldInView(pathname === "/search" && window.scrollY < 120);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [pathname]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -54,7 +66,10 @@ export function MobileSearch() {
         aria-label="Open search"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="flex h-9 w-9 items-center justify-center rounded-full text-primary sm:hidden"
+        className={cn(
+          "flex h-11 w-11 items-center justify-center rounded-full text-primary hover:bg-tint sm:hidden",
+          fieldInView && "invisible",
+        )}
       >
         <Search className="h-5 w-5" />
       </button>

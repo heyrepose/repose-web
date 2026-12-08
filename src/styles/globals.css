@@ -69,7 +69,8 @@
     animation: marquee-scroll 55s linear infinite;
     will-change: transform;
   }
-  .animate-marquee:hover {
+  .animate-marquee:hover,
+  .animate-marquee:focus-within {
     animation-play-state: paused;
   }
 }
@@ -136,13 +137,5 @@
   }
   100% {
     transform: scale(1);
-  }
-}
-
-/* Next.js build "N" sits bottom-left; lift it above the mobile bottom nav. */
-@media (max-width: 767px) {
-  #__next-build-watcher {
-    bottom: 5.5rem !important;
-    z-index: 50 !important;
   }
 }
