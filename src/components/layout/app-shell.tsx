@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { SiteFooter } from "@/components/nav/site-footer";
 import { TopAppBar } from "@/components/nav/top-app-bar";
@@ -21,7 +21,16 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip">
+    <div
+      // Sand background on the home page only; everywhere else is a soft off-white.
+      // Overriding the token recolours the header and every bg-bg inside.
+      style={
+        pathname === "/"
+          ? undefined
+          : ({ "--color-bg": "#fcfaf6" } as CSSProperties)
+      }
+      className="flex min-h-screen flex-col overflow-x-clip bg-bg"
+    >
       <a
         href="#main"
         className="sr-only z-[70] rounded-pill bg-primary text-sm font-semibold text-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:px-4 focus:py-3"

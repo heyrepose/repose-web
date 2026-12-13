@@ -49,11 +49,11 @@ export function CuratedTrustSection({
   return (
     <section aria-label="Curated collections and marketplace trust">
       {/* ── Top Row: Two Editorial Promo Cards ──────────────────────── */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
         {/* Left Card: Men's Collection */}
         <Link
           href="/category/men"
-          className="group relative block aspect-[3/2] w-full overflow-hidden rounded-card bg-accent-soft"
+          className="group relative block aspect-[3/2] w-full md:aspect-[16/10] overflow-hidden rounded-card bg-accent-soft"
         >
           <Image
             src="/images/Link.png"
@@ -64,15 +64,15 @@ export function CuratedTrustSection({
           />
 
           <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#f3ebde]/90 via-[#f3ebde]/40 to-transparent md:from-[#f3ebde]/60 md:via-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
             aria-hidden
           />
 
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 sm:p-7 md:p-8">
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-primary sm:text-[11px]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/90 sm:text-[11px]">
               Wardrobe staples
             </p>
-            <h3 className="mt-1 text-2xl font-semibold leading-tight tracking-tight text-primary sm:text-[28px] lg:text-[32px]">
+            <h3 className="mt-1 text-2xl font-medium leading-tight tracking-tight text-white sm:text-[28px] lg:text-[32px]">
               Men&apos;s Collection
             </h3>
             <span className="mt-3 inline-flex items-center rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-white shadow-sm">
@@ -84,7 +84,7 @@ export function CuratedTrustSection({
         {/* Right Card: Designer Picks */}
         <Link
           href="/search?maxPrice=1000&sort=newest"
-          className="group relative flex aspect-[3/2] w-full flex-col overflow-hidden rounded-card bg-primary"
+          className="group relative flex aspect-[3/2] w-full flex-col md:aspect-[16/10] overflow-hidden rounded-card bg-primary"
         >
           {/* Top image slot — cropped above the baked-in bottom caption */}
           <div className="relative w-full flex-[68] overflow-hidden bg-accent-soft">
@@ -100,16 +100,16 @@ export function CuratedTrustSection({
           {/* Bottom dark green panel */}
           <div className="relative z-10 flex flex-[32] items-center justify-between gap-4 bg-primary px-5 py-4 sm:px-7 md:px-8">
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-accent-soft sm:text-[11px]">
-                Easy on the wallet
+              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/80 sm:text-[11px]">
+                Curated for you
               </p>
-              <h3 className="mt-1 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px] lg:text-[32px]">
-                Under 1,000 AED
+              <h3 className="mt-1 text-2xl font-medium leading-tight tracking-tight text-white sm:text-[28px] lg:text-[32px]">
+                Designer Picks
               </h3>
             </div>
 
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft px-4 py-2 text-xs font-medium text-primary transition-colors group-hover:bg-surface sm:px-5 sm:py-2.5 sm:text-sm">
-              Shop now
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#c3dc63] px-4 py-2 text-xs font-semibold text-primary transition-colors group-hover:bg-[#d2e87a] sm:px-5 sm:py-2.5 sm:text-sm">
+              Under 1,000 AED
             </span>
           </div>
         </Link>

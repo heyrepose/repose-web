@@ -1,30 +1,42 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "@/components/ui/image";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type ComponentType } from "react";
 import {
+  BarChart3,
   ChevronRight,
+  ExternalLink,
   Heart,
+  LayoutGrid,
+  LogOut,
+  MapPin,
+  MessageCircle,
   Package,
+  Pencil,
+  Receipt,
   Settings,
   ShoppingBag,
   Wallet,
-  MapPin,
-  Pencil,
-  MessageCircle,
-  BarChart3,
-  LogOut,
-  Receipt,
   type LucideIcon,
 } from "lucide-react";
 import { apiFetch, signOut } from "@/lib/api-client";
 import { useAuth } from "@/lib/hooks";
-import { formatAed } from "@/lib/utils";
+import { cn, formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
-import { useState } from "react";
 import { PageLoader } from "@/components/ui/loading";
+import OrdersPage from "@/app/(app)/orders/page";
+import SavedPage from "@/app/(app)/saved/page";
+import SettingsPage from "@/app/(app)/settings/page";
+import AddressesPage from "@/app/(app)/profile/addresses/page";
+import EditProfilePage from "@/app/(app)/profile/edit/page";
+import MyListingsPage from "@/app/(app)/profile/listings/page";
+import SellerDashboardPage from "@/app/(app)/profile/seller/page";
+import WalletPage from "@/app/(app)/profile/wallet/page";
 
 type Me = {
   id: string;
@@ -39,40 +51,56 @@ type Me = {
 
 type WalletSummary = { balanceAed: string };
 
-type MenuItem = {
-  href: string;
+type Section = {
+  id: string;
   label: string;
   hint: string;
   icon: LucideIcon;
+  /** Shown in the panel when picked. Without one the item opens its own page. */
+  Panel?: ComponentType;
+  /** Extra address parameters, e.g. the seller view of Orders. */
+  query?: string;
+  href?: string;
 };
 
-const GROUPS: Array<{ title: string; items: MenuItem[] }> = [
+const OVERVIEW: Section = {
+  id: "overview",
+  label: "Overview",
+  hint: "Your account at a glance",
+  icon: LayoutGrid,
+};
+
+const GROUPS: Array<{ title: string; items: Section[] }> = [
   {
     title: "Buying",
     items: [
       {
-        href: "/orders",
+        id: "orders",
         label: "Orders",
         hint: "Track your purchases",
         icon: ShoppingBag,
+        Panel: OrdersPage,
       },
       {
-        href: "/saved",
+        id: "saved",
         label: "Saved items",
         hint: "Your wishlist",
         icon: Heart,
+        Panel: SavedPage,
       },
       {
-        href: "/profile/addresses",
+        id: "addresses",
         label: "Addresses",
         hint: "Delivery details",
         icon: MapPin,
+        Panel: AddressesPage,
       },
       {
-        href: "/messages",
+        id: "messages",
         label: "Messages",
         hint: "Chat with sellers and buyers",
         icon: MessageCircle,
+        href: "/messages",
       },
     ],
   },
@@ -80,28 +108,33 @@ const GROUPS: Array<{ title: string; items: MenuItem[] }> = [
     title: "Selling",
     items: [
       {
-        href: "/profile/listings",
+        id: "listings",
         label: "My listings",
         hint: "Active, sold and drafts",
         icon: Package,
+        Panel: MyListingsPage,
       },
       {
-        href: "/orders?role=seller",
+        id: "sales",
         label: "Sales",
         hint: "Orders to ship",
         icon: Receipt,
+        Panel: OrdersPage,
+        query: "role=seller",
       },
       {
-        href: "/profile/seller",
+        id: "dashboard",
         label: "Seller dashboard",
         hint: "See how you're doing",
         icon: BarChart3,
+        Panel: SellerDashboardPage,
       },
       {
-        href: "/profile/wallet",
+        id: "wallet",
         label: "Wallet",
         hint: "Earnings and withdrawals",
         icon: Wallet,
+        Panel: WalletPage,
       },
     ],
   },
@@ -109,24 +142,165 @@ const GROUPS: Array<{ title: string; items: MenuItem[] }> = [
     title: "Account",
     items: [
       {
-        href: "/profile/edit",
+        id: "edit",
         label: "Edit profile",
         hint: "Name, bio and photo",
         icon: Pencil,
+        Panel: EditProfilePage,
       },
       {
-        href: "/settings",
+        id: "settings",
         label: "Settings",
         hint: "Security and notifications",
         icon: Settings,
+        Panel: SettingsPage,
       },
     ],
   },
 ];
 
-export default function ProfilePage() {
+const ALL_SECTIONS: Section[] = [
+  OVERVIEW,
+  ...GROUPS.flatMap((group) => group.items),
+];
+
+function sectionHref(section: Section) {
+  if (section.href) return section.href;
+  if (section.id === OVERVIEW.id) return "/profile";
+  return `/profile?tab=${section.id}${section.query ? `&${section.query}` : ""}`;
+}
+
+function Overview({
+  me,
+  wallet,
+  hasRating,
+  ratingAvg,
+}: {
+  me?: Me;
+  wallet?: WalletSummary;
+  hasRating: boolean;
+  ratingAvg: number | null;
+}) {
+  const stats = [
+    { label: "Sold", value: me?.itemsSoldCount ?? 0 },
+    { label: "Bought", value: me?.itemsBoughtCount ?? 0 },
+    { label: "Rating", value: hasRating ? ratingAvg!.toFixed(1) : "—" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Overview</h2>
+        <p className="mt-1 text-sm text-muted">
+          Pick anything from the menu to manage it right here.
+        </p>
+      </div>
+
+      <dl className="grid grid-cols-3 divide-x divide-card-border rounded-[20px] border border-card-border">
+        {stats.map((stat) => (
+          <div key={stat.label} className="px-3 py-6 text-center">
+            <dd className="text-3xl font-bold tracking-tight text-primary md:text-4xl">
+              {stat.value}
+            </dd>
+            <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      {wallet ? (
+        <Link
+          href="/profile?tab=wallet"
+          className="group flex items-center justify-between gap-6 rounded-[20px] bg-primary px-7 py-6 text-surface"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-soft">
+              Wallet balance
+            </p>
+            <p className="mt-1.5 text-3xl font-bold tabular-nums">
+              {formatAed(wallet.balanceAed)}
+            </p>
+          </div>
+          <ChevronRight className="h-6 w-6 text-accent-soft transition-transform group-hover:translate-x-1" />
+        </Link>
+      ) : null}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          GROUPS[0].items[0],
+          GROUPS[1].items[0],
+          GROUPS[1].items[1],
+          GROUPS[2].items[0],
+        ].map((item) => (
+          <Link
+            key={item.id}
+            href={sectionHref(item)}
+            className="group flex items-center gap-4 rounded-[18px] border border-card-border p-4 transition-colors hover:border-primary"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+              <item.icon className="h-6 w-6" strokeWidth={1.6} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-semibold">{item.label}</span>
+              <span className="block text-sm text-muted">{item.hint}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MenuRow({
+  section,
+  selected,
+  onSelect,
+}: {
+  section: Section;
+  selected: boolean;
+  onSelect: (section: Section) => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onSelect(section)}
+        aria-current={selected ? "page" : undefined}
+        className={cn(
+          "group flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-3 text-left transition-colors",
+          selected
+            ? "bg-primary text-white"
+            : "text-text hover:bg-accent-soft/60",
+        )}
+      >
+        <section.icon
+          className={cn("h-5 w-5 shrink-0", selected ? "" : "text-primary")}
+          strokeWidth={1.7}
+        />
+        <span className="min-w-0 flex-1 text-[15px] font-medium">
+          {section.label}
+        </span>
+        {section.href ? (
+          <ExternalLink className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+        ) : (
+          <ChevronRight
+            className={cn(
+              "h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5",
+              selected ? "text-white/80" : "text-muted",
+            )}
+          />
+        )}
+      </button>
+    </li>
+  );
+}
+
+function ProfileView() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const { data: me, isLoading } = useQuery({
@@ -140,21 +314,53 @@ export default function ProfilePage() {
   });
 
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <PageLoader />;
   }
+
+  // Orders and Sales share one page and differ only by the role parameter.
+  const tab = searchParams.get("tab") ?? OVERVIEW.id;
+  const activeId =
+    tab === "orders" && searchParams.get("role") === "seller" ? "sales" : tab;
+  const activeSection =
+    ALL_SECTIONS.find((s) => s.id === activeId && !s.href) ?? OVERVIEW;
+  const Panel = activeSection.Panel;
 
   const name = me?.fullName ?? user?.fullName ?? "Profile";
   const ratingAvg =
     me?.ratingAvg != null && me.ratingAvg !== "" ? Number(me.ratingAvg) : null;
+  const hasRating =
+    Boolean(me?.ratingCount) && ratingAvg != null && !Number.isNaN(ratingAvg);
+  const initials = name.slice(0, 2).toUpperCase();
+
+  const go = (section: Section) => {
+    if (section.href) {
+      router.push(section.href);
+      return;
+    }
+    router.replace(`${pathname}${sectionHref(section).slice("/profile".length)}`, {
+      scroll: false,
+    });
+  };
+
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[320px_1fr]">
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-32">
-        <div className="overflow-hidden rounded-card border border-card-border bg-surface text-center shadow-card">
-          <div className="h-20 bg-primary" aria-hidden />
-          <div className="flex flex-col items-center px-5 pb-5">
-            <div className="relative -mt-12 h-24 w-24 overflow-hidden rounded-full bg-accent-soft ring-4 ring-surface">
+    /* Full-bleed past the shell's gutters, like the home hero */
+    <div className="relative left-1/2 -ml-[50vw] -mt-4 w-screen">
+      <div className="relative h-56 overflow-hidden bg-[#dcd3bf] sm:h-72 md:h-80 lg:h-[26rem]">
+        <Image
+          src="/images/banner-profile.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_62%]"
+        />
+      </div>
+
+      <div className="mx-auto grid w-full max-w-[1200px] gap-x-10 px-5 sm:px-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:px-10">
+        {/* ── Left: identity + menu ─────────────────────────────── */}
+        <aside className="min-w-0 lg:pb-10">
+          <div className="relative z-10 -mt-20 h-40 w-40 lg:-mt-32 lg:h-56 lg:w-56">
+            <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-bg shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[5px] ring-primary">
               {me?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -163,111 +369,137 @@ export default function ProfilePage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-primary">
-                  {name.slice(0, 1).toUpperCase()}
+                <span className="text-5xl font-bold text-primary lg:text-7xl">
+                  {initials}
                 </span>
               )}
             </div>
-            <h1 className="mt-3 text-xl font-bold tracking-tight">{name}</h1>
-            {me?.username ? (
-              <Link
-                href={`/seller/${me.username}`}
-                className="py-1 text-sm text-muted hover:text-primary"
-              >
-                @{me.username}
-              </Link>
-            ) : null}
-            <dl className="mt-3 grid w-full grid-cols-3 divide-x divide-card-border rounded-card border border-card-border">
-              {[
-                { label: "Sold", value: me?.itemsSoldCount ?? 0 },
-                { label: "Bought", value: me?.itemsBoughtCount ?? 0 },
-                {
-                  label: "Rating",
-                  value:
-                    me?.ratingCount &&
-                    ratingAvg != null &&
-                    !Number.isNaN(ratingAvg)
-                      ? ratingAvg.toFixed(1)
-                      : "—",
-                },
-              ].map((stat) => (
-                <div key={stat.label} className="py-3">
-                  <dd className="text-lg font-bold text-primary">
-                    {stat.value}
-                  </dd>
-                  <dt className="text-xs text-muted">{stat.label}</dt>
-                </div>
-              ))}
-            </dl>
+            <Link
+              href="/profile?tab=edit"
+              aria-label="Edit profile photo"
+              className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white ring-[3px] ring-surface transition-transform hover:scale-105 lg:bottom-4 lg:right-4 lg:h-12 lg:w-12"
+            >
+              <Pencil className="h-4 w-4" />
+            </Link>
           </div>
-        </div>
 
-        {wallet ? (
-          <Link
-            href="/profile/wallet"
-            className="group flex items-center justify-between rounded-card bg-primary px-5 py-5 text-surface shadow-card"
+          <h1 className="mt-5 text-3xl font-bold tracking-tight lg:text-[32px] lg:leading-[1.1]">
+            {name}
+          </h1>
+          {me?.username ? (
+            <Link
+              href={`/seller/${me.username}`}
+              className="mt-2 inline-flex items-center gap-1.5 text-base text-muted hover:text-primary"
+            >
+              @{me.username}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          ) : null}
+          <p className="mt-1 text-base text-muted">
+            {hasRating ? (
+              <>
+                <span className="font-bold text-text">
+                  {ratingAvg!.toFixed(1)}
+                </span>{" "}
+                ({me?.ratingCount}{" "}
+                {me?.ratingCount === 1 ? "review" : "reviews"})
+              </>
+            ) : (
+              "No reviews yet"
+            )}
+          </p>
+
+          {/* Phones and tablets: a scrolling row of pills */}
+          <nav
+            aria-label="Account sections"
+            className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:hidden"
           >
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent-soft">
-                Wallet balance
-              </p>
-              <p className="mt-1 text-2xl font-bold tabular-nums">
-                {formatAed(wallet.balanceAed)}
-              </p>
-            </div>
-            <ChevronRight className="h-5 w-5 text-accent-soft transition-transform group-hover:translate-x-1" />
-          </Link>
-        ) : null}
-
-        <Button
-          variant="outline"
-          className="hidden w-full lg:flex"
-          onClick={() => setLogoutOpen(true)}
-        >
-          <LogOut className="h-4 w-4" />
-          Log out
-        </Button>
-      </aside>
-
-      <div className="flex min-w-0 flex-col gap-6">
-        {GROUPS.map((group) => (
-          <section key={group.title}>
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">
-              {group.title}
-            </h2>
-            <nav className="grid gap-3 sm:grid-cols-2">
-              {group.items.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group flex min-h-[72px] items-center gap-3 rounded-card border border-card-border bg-surface p-4 transition-all hover:border-primary hover:shadow-card"
+            {ALL_SECTIONS.map((section) => {
+              const selected = section.id === activeSection.id;
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => go(section)}
+                  aria-current={selected ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-11 shrink-0 items-center gap-2 rounded-pill border px-4 text-sm font-medium transition-colors",
+                    selected
+                      ? "border-primary bg-primary text-white"
+                      : "border-card-border bg-surface text-text hover:border-primary",
+                  )}
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-                    <item.icon className="h-5 w-5" strokeWidth={1.75} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">
-                      {item.label}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {item.hint}
-                    </span>
-                  </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-                </Link>
-              ))}
-            </nav>
-          </section>
-        ))}
+                  <section.icon className="h-4 w-4" strokeWidth={1.75} />
+                  {section.label}
+                </button>
+              );
+            })}
+          </nav>
 
-        <Button
-          variant="outline"
-          className="w-full lg:hidden"
-          onClick={() => setLogoutOpen(true)}
+          {/* Desktop: grouped side menu */}
+          <nav aria-label="Account sections" className="mt-8 hidden lg:block">
+            <ul className="flex flex-col gap-1">
+              <MenuRow
+                section={OVERVIEW}
+                selected={OVERVIEW.id === activeSection.id}
+                onSelect={go}
+              />
+            </ul>
+            {GROUPS.map((group) => (
+              <div key={group.title} className="mt-6">
+                <h2 className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                  {group.title}
+                </h2>
+                <ul className="flex flex-col gap-1">
+                  {group.items.map((section) => (
+                    <MenuRow
+                      key={section.id}
+                      section={section}
+                      selected={section.id === activeSection.id}
+                      onSelect={go}
+                    />
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <Button
+              variant="outline"
+              className="mt-8 w-full"
+              onClick={() => setLogoutOpen(true)}
+            >
+              <LogOut className="h-4 w-4" />
+              Log out
+            </Button>
+          </nav>
+        </aside>
+
+        {/* ── Right: the picked section ─────────────────────────── */}
+        <section
+          aria-live="polite"
+          className="mb-10 mt-6 min-w-0 self-start rounded-[24px] border border-card-border bg-surface p-5 sm:p-8 lg:mt-8"
         >
-          <LogOut className="h-4 w-4" />
-          Log out
-        </Button>
+          {Panel ? (
+            <Panel />
+          ) : (
+            <Overview
+              me={me}
+              wallet={wallet}
+              hasRating={hasRating}
+              ratingAvg={ratingAvg}
+            />
+          )}
+        </section>
+
+        <div className="mb-12 lg:hidden">
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setLogoutOpen(true)}
+          >
+            <LogOut className="h-4 w-4" />
+            Log out
+          </Button>
+        </div>
       </div>
 
       <ConfirmDialog
@@ -284,5 +516,13 @@ export default function ProfilePage() {
         destructive
       />
     </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <ProfileView />
+    </Suspense>
   );
 }

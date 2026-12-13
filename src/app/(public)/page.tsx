@@ -70,7 +70,7 @@ async function loadCategories(): Promise<HomeCategoryCard[]> {
 
 async function loadNewArrivals() {
   const { data, meta } = await serverFetchWithMeta<ProductCardItem[]>(
-    "/search?sort=newest&limit=8",
+    "/search?sort=newest&limit=5",
     { next: { revalidate: 120 } },
   );
   return {
@@ -96,7 +96,8 @@ export default async function HomePage() {
       />
       <HomeHero />
 
-      <div className="mt-10 flex flex-col gap-12 pb-8 md:mt-14 md:gap-16 md:pb-12">
+      {/* Full-bleed past the shell's max-width and gutters, like the hero */}
+      <div className="relative left-1/2 -ml-[50vw] mt-10 flex w-screen flex-col gap-10 px-4 pb-8 sm:px-5 md:mt-10 md:gap-12 md:pb-10 lg:px-6">
         <ShopByCategory categories={categories} />
         <NewArrivals items={arrivals.items} totalCount={arrivals.totalCount} />
         <ClosetWorthBanner />

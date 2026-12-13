@@ -92,4 +92,8 @@ export interface ProductCardItem {
   isFeatured?: boolean;
   status?: ListingStatus;
   brand?: string | null;
+  ratingAvg?: number | string | null;
+  seller?: {
+    ratingAvg?: number | string | null;
+  } | null;
 }

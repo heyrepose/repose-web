@@ -32,13 +32,13 @@ const PERSON_IMAGE = "/images/ChatGPT Image Sep 2, 2026, 03_02_47 AM 1.png";
 
 export function ClosetWorthBanner() {
   return (
-    <section className="relative w-full overflow-hidden rounded-[20px] sm:rounded-[24px] md:rounded-[32px] bg-surface text-text">
-      <div className="relative flex flex-col lg:flex-row items-stretch lg:items-end justify-between min-h-[460px] lg:min-h-[540px]">
+    <section className="relative w-full overflow-hidden rounded-[12px] bg-[#ddd5c0] text-text">
+      <div className="relative mx-auto flex max-w-[1180px] flex-col items-stretch justify-center min-h-[420px] lg:min-h-[470px] lg:flex-row lg:items-end lg:gap-10 xl:gap-16">
         {/* Left column: Text & steps */}
-        <div className="flex flex-col justify-center px-6 pt-8 pb-6 sm:px-10 sm:pt-12 sm:pb-8 md:px-14 md:pt-14 md:pb-10 lg:py-14 lg:pl-14 lg:pr-4 lg:max-w-[560px] xl:max-w-[600px] z-20 shrink-0">
+        <div className="flex flex-col justify-center px-6 pt-8 pb-6 sm:px-10 sm:pt-12 sm:pb-8 md:px-14 md:pt-14 md:pb-10 lg:py-10 lg:pl-10 lg:pr-0 lg:max-w-[540px] z-20 shrink-0">
           {/* Badge */}
           <div>
-            <span className="inline-block rounded-[5px] bg-accent-soft px-3 py-1.5 text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+            <span className="inline-block rounded-[4px] bg-[#8a7355] px-3 py-1.5 text-[10px] md:text-[11px] font-medium uppercase tracking-[0.14em] text-white">
               Free to list
             </span>
           </div>
@@ -84,8 +84,8 @@ export function ClosetWorthBanner() {
           Right column. The frame art is the top part of a phone and the photo
           has a flat bottom edge, so both must end on the card's bottom edge.
         */}
-        <div className="pointer-events-none flex min-w-0 flex-1 select-none items-end justify-center self-stretch lg:justify-end lg:pr-6 xl:pr-10">
-          <div className="relative aspect-[2090/1810] w-full max-w-[440px] lg:max-w-[560px]">
+        <div className="pointer-events-none flex min-w-0 select-none items-end justify-center self-stretch lg:w-[520px] lg:flex-none lg:justify-start">
+          <div className="relative aspect-[2090/1810] w-full max-w-[440px] lg:max-w-[520px]">
             {/* translate-y removes the transparent margin under the photo */}
             <div className="absolute bottom-0 left-[-17%] z-10 aspect-[1797/1671] w-[110%] translate-y-[8.14%]">
               <Image

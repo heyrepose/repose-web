@@ -19,19 +19,19 @@ export function ShopByCategory({ categories }: { categories: HomeCategoryCard[] 
   return (
     <section>
       <div className="mb-5 flex items-end justify-between gap-4 md:mb-6">
-        <h2 className="text-xl font-bold text-primary md:text-2xl">
+        <h2 className="text-xl font-medium tracking-tight text-primary md:text-[28px] md:leading-tight">
           Shop by category
         </h2>
         <Link
           href="/search"
-          className="inline-flex min-h-[44px] shrink-0 items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
+          className="inline-flex min-h-[44px] shrink-0 items-center text-xs font-medium text-primary underline underline-offset-4 hover:opacity-80 md:text-sm"
         >
-          Shop all
+          All categories
         </Link>
       </div>
 
       {/* Swipeable row on phones, so five categories never leave a lone card */}
-      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 md:gap-4">
+      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 md:gap-5">
         {categories.map((cat) => {
           const Icon = categoryIcon(cat.slug);
           return (
@@ -40,7 +40,7 @@ export function ShopByCategory({ categories }: { categories: HomeCategoryCard[] 
                 href={`/category/${cat.slug}`}
                 className="group flex flex-col gap-2.5"
               >
-                <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-accent-soft">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[12px] bg-[#dcd3bf]">
                   {cat.imageUrl ? (
                     <Image
                       src={cat.imageUrl}
@@ -56,10 +56,10 @@ export function ShopByCategory({ categories }: { categories: HomeCategoryCard[] 
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary md:text-[15px]">
+                  <p className="text-sm font-medium text-primary md:text-[15px]">
                     {cat.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted md:text-[13px]">
+                  <p className="mt-0.5 text-xs text-muted">
                     {formatCount(cat.listingCount)}{" "}
                     {cat.listingCount === 1 ? "listing" : "listings"}
                   </p>

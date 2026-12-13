@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -134,9 +135,9 @@ export default function AddressesPage() {
           {addresses.map((a) => (
             <li
               key={a.id}
-              className="flex items-start justify-between gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card"
+              className="flex items-center justify-between gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card"
             >
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium">
                   {a.label || "Address"}
                   {a.isDefault ? (
@@ -149,31 +150,34 @@ export default function AddressesPage() {
                   <br />
                   {a.city}, {a.emirate}
                 </p>
-                <div className="mt-2 flex flex-wrap gap-3">
+                {!a.isDefault ? (
                   <button
                     type="button"
-                    className="text-xs text-primary underline"
-                    onClick={() => startEdit(a)}
+                    className="mt-2 text-xs text-primary underline"
+                    onClick={() => setDefault.mutate(a.id)}
                   >
-                    Edit
+                    Set default
                   </button>
-                  {!a.isDefault ? (
-                    <button
-                      type="button"
-                      className="text-xs text-primary underline"
-                      onClick={() => setDefault.mutate(a.id)}
-                    >
-                      Set default
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="text-xs text-muted underline"
-                    onClick={() => setRemoveId(a.id)}
-                  >
-                    Remove
-                  </button>
-                </div>
+                ) : null}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={`Edit ${a.label || "address"}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
+                  onClick={() => startEdit(a)}
+                >
+                  <Pencil className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete ${a.label || "address"}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                  onClick={() => setRemoveId(a.id)}
+                >
+                  <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                </button>
               </div>
             </li>
           ))}

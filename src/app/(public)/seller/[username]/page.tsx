@@ -1,8 +1,11 @@
+import Image from "@/components/ui/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ProductCardItem } from "@repose/api-types";
 import { PagedGrid } from "@/components/product/paged-grid";
 import { SellerReviews } from "@/components/reviews/seller-reviews";
+import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { SellerActions } from "@/components/profile/seller-actions";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 
 type SellerProfile = {
@@ -64,80 +67,129 @@ export default async function SellerPage({
       : seller.ratingAvg;
   const reviewCount = seller.reviewCount ?? seller.ratingCount ?? 0;
 
+  const hasRating =
+    reviewCount > 0 && ratingAvg != null && !Number.isNaN(ratingAvg);
+  const activeCount = `${(listings.data ?? []).length}${listings.meta?.nextCursor ? "+" : ""}`;
+  const displayName = seller.fullName || `@${seller.username}`;
+  const initials = displayName.replace(/^@/, "").slice(0, 2).toUpperCase();
+
   return (
-    <div className="flex flex-col gap-8">
-      <header className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
-        <div className="h-24 bg-primary md:h-32" aria-hidden />
-        <div className="flex flex-col items-center gap-4 px-5 pb-6 text-center md:flex-row md:items-end md:px-8 md:text-left">
-          <div className="relative -mt-12 h-28 w-28 shrink-0 overflow-hidden rounded-full bg-accent-soft ring-4 ring-surface">
-            {seller.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={seller.avatarUrl}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span className="flex h-full w-full items-center justify-center text-3xl font-bold text-primary">
-                {seller.username.slice(0, 1).toUpperCase()}
-              </span>
-            )}
-          </div>
-          <div className="min-w-0 flex-1 md:pt-4">
-            <h1 className="text-2xl font-bold tracking-tight">
-              @{seller.username}
-            </h1>
-            {seller.fullName ? (
-              <p className="text-sm text-muted">{seller.fullName}</p>
-            ) : null}
-            {seller.bio ? (
-              <p className="mt-2 max-w-xl text-sm text-text">{seller.bio}</p>
-            ) : null}
-          </div>
-          <dl className="grid w-full grid-cols-3 divide-x divide-card-border rounded-card border border-card-border md:w-auto md:min-w-[300px]">
-            {[
-              { label: "Sold", value: seller.itemsSoldCount ?? 0 },
-              {
-                label: reviewCount ? `Rating (${reviewCount})` : "Rating",
-                value:
-                  reviewCount && ratingAvg != null && !Number.isNaN(ratingAvg)
-                    ? ratingAvg.toFixed(1)
-                    : "—",
-              },
-              {
-                label: "For sale",
-                value: `${(listings.data ?? []).length}${listings.meta?.nextCursor ? "+" : ""}`,
-              },
-            ].map((stat) => (
-              <div key={stat.label} className="px-3 py-3 text-center">
-                <dd className="text-xl font-bold text-primary">{stat.value}</dd>
-                <dt className="text-xs text-muted">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-
-      <section>
-        <h2 className="mb-4 text-xl font-bold tracking-tight">Closet</h2>
-        <PagedGrid
-          key={seller.id}
-          path={`/users/${seller.id}/listings?status=ACTIVE&limit=24`}
-          initialItems={listings.data ?? []}
-          initialCursor={listings.meta?.nextCursor ?? null}
-          emptyTitle="Empty closet"
-          emptyMessage={
-            listings.error
-              ? "Could not load listings."
-              : "This seller has no active listings right now."
-          }
+    /* Full-bleed past the shell's gutters, like the home hero */
+    <div className="relative left-1/2 -ml-[50vw] -mt-4 w-screen">
+      <div className="relative h-56 overflow-hidden bg-[#dcd3bf] sm:h-72 md:h-80 lg:h-[26rem]">
+        <Image
+          src="/images/banner-profile.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_62%]"
         />
-      </section>
+      </div>
 
-      <section className="w-full max-w-2xl">
-        <h2 className="mb-4 text-xl font-bold tracking-tight">Reviews</h2>
-        <SellerReviews userId={seller.id} />
-      </section>
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
+        {/* Avatar straddles the banner's bottom edge, on the left */}
+        <div className="relative z-10 -mt-20 flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-bg shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[5px] ring-primary md:-mt-32 md:h-56 md:w-56">
+          {seller.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={seller.avatarUrl}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-3xl font-bold text-primary">{initials}</span>
+          )}
+        </div>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_380px] md:items-start md:gap-10">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight md:text-[40px] md:leading-[1.1]">
+              {displayName}
+            </h1>
+            <p className="mt-1 text-base text-muted">@{seller.username}</p>
+
+            <p className="mt-2 text-sm">
+              {hasRating ? (
+                <>
+                  <span className="font-bold">{ratingAvg!.toFixed(1)}</span>{" "}
+                  <span className="text-muted">
+                    ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                  </span>
+                </>
+              ) : (
+                <span className="text-muted">No reviews yet</span>
+              )}
+            </p>
+
+            {seller.bio ? (
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+                {seller.bio}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <dl className="grid grid-cols-2 divide-x divide-card-border rounded-[20px] border border-card-border bg-surface">
+              {[
+                { label: "Sales", value: seller.itemsSoldCount ?? 0 },
+                { label: "Active", value: activeCount },
+              ].map((stat) => (
+                <div key={stat.label} className="py-4 text-center">
+                  <dd className="text-2xl font-bold text-primary">
+                    {stat.value}
+                  </dd>
+                  <dt className="mt-0.5 text-sm text-muted">{stat.label}</dt>
+                </div>
+              ))}
+            </dl>
+
+            <SellerActions
+              sellerId={seller.id}
+              username={seller.username}
+              contactListingId={listings.data?.[0]?.id ?? null}
+            />
+          </div>
+        </div>
+
+        <div className="mt-8 pb-10">
+          <ProfileTabs
+            tabs={[
+              {
+                id: "listings",
+                label: "Listings",
+                count: listings.meta?.nextCursor
+                  ? undefined
+                  : (listings.data ?? []).length,
+                content: (
+                  <PagedGrid
+                    key={seller.id}
+                    path={`/users/${seller.id}/listings?status=ACTIVE&limit=24`}
+                    initialItems={listings.data ?? []}
+                    initialCursor={listings.meta?.nextCursor ?? null}
+                    emptyTitle="Empty closet"
+                    emptyMessage={
+                      listings.error
+                        ? "Could not load listings."
+                        : "This seller has no active listings right now."
+                    }
+                  />
+                ),
+              },
+              {
+                id: "reviews",
+                label: "Reviews",
+                count: reviewCount,
+                content: (
+                  <div className="max-w-2xl">
+                    <SellerReviews userId={seller.id} />
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 }

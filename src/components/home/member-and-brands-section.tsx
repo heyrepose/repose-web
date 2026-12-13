@@ -80,7 +80,7 @@ export function MemberAndBrandsSection() {
     <section aria-label="Membership rewards and top brands">
       {/* ── Join banner (guests only) ─────────────────────────────── */}
       {!signedIn ? (
-        <div className="relative mb-12 w-full overflow-hidden rounded-card bg-primary md:mb-16">
+        <div className="relative mb-8 w-full overflow-hidden rounded-card bg-primary md:mb-10">
           <Image
             src="/images/Container.png"
             alt=""
@@ -117,18 +117,18 @@ export function MemberAndBrandsSection() {
       {/* ── Shop Top Brands + Slow Horizontal Marquee ──────────────── */}
       <div>
         <div className="relative flex items-center justify-between md:justify-center">
-          <h2 className="text-xl font-semibold tracking-tight text-primary md:text-2xl">
+          <h2 className="text-xl font-medium tracking-tight text-primary md:text-2xl">
             Shop top brands
           </h2>
           <Link
             href="/designers"
             className="inline-flex min-h-[44px] items-center text-xs font-medium text-primary underline underline-offset-4 hover:opacity-80 md:absolute md:right-0 md:text-sm"
           >
-            All designers
+            All brands
           </Link>
         </div>
 
-        <div className="relative left-1/2 mt-8 w-screen -ml-[50vw] overflow-hidden py-2 md:mt-10">
+        <div className="-mx-4 mt-8 overflow-hidden py-2 sm:-mx-5 md:mt-10 lg:-mx-6">
           <div className="animate-marquee">
             {[0, 1].map((halfIndex) => (
               <div
