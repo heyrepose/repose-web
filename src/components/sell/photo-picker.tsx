@@ -227,7 +227,7 @@ export function PhotoPicker({ photos, onChange, disabled }: Props) {
               disabled={disabled}
               onClick={() => inputRef.current?.click()}
               className={cn(
-                "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-card border border-dashed bg-surface text-muted disabled:opacity-50",
+                "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[18px] border border-dashed bg-bg text-muted disabled:opacity-50",
                 photos.length ? "border-card-border" : "border-primary",
               )}
             >
@@ -248,7 +248,7 @@ export function PhotoPicker({ photos, onChange, disabled }: Props) {
           : ""}
       </p>
 
-      <div className="rounded-card border border-card-border bg-tint p-3">
+      <div className="rounded-[18px] bg-bg p-4">
         <p className="flex items-center gap-2 text-sm font-semibold text-primary">
           <Lightbulb className="h-4 w-4" aria-hidden />
           Photo tips

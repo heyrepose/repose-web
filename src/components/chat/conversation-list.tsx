@@ -30,7 +30,13 @@ function matches(c: Conversation, filter: Filter, myId?: string) {
 }
 
 /** The inbox: search, filters and one row per conversation. */
-export function ConversationList({ activeId }: { activeId?: string }) {
+export function ConversationList({
+  activeId,
+  embedded = false,
+}: {
+  activeId?: string;
+  embedded?: boolean;
+}) {
   const { user } = useAuth();
   const { data, isLoading, error, refetch } = useConversations();
   const [search, setSearch] = useState("");
@@ -48,9 +54,14 @@ export function ConversationList({ activeId }: { activeId?: string }) {
   const unread = all.filter((c) => c.unreadCount > 0).length;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-3 border-b border-card-border p-3">
-        <h1 className="text-xl font-bold">Messages</h1>
+    <div className={cn("flex flex-col", !embedded && "min-h-0 flex-1")}>
+      <div
+        className={cn(
+          "flex flex-col gap-3",
+          embedded ? "pb-3" : "border-b border-card-border p-3",
+        )}
+      >
+        {embedded ? null : <h1 className="text-xl font-bold">Messages</h1>}
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -62,7 +73,7 @@ export function ConversationList({ activeId }: { activeId?: string }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search conversations"
             aria-label="Search conversations"
-            className="min-h-[44px] w-full rounded-pill border border-card-border bg-surface pl-10 pr-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-accent-soft"
+            className="min-h-[44px] w-full rounded-pill border border-transparent bg-bg pl-10 pr-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-accent-soft"
           />
         </div>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -76,7 +87,7 @@ export function ConversationList({ activeId }: { activeId?: string }) {
                 "min-h-[44px] shrink-0 rounded-pill border px-4 text-xs font-bold transition-colors",
                 filter === f.value
                   ? "border-primary bg-primary text-surface"
-                  : "border-card-border bg-surface text-muted hover:text-primary",
+                  : "border-transparent bg-bg text-muted hover:text-primary",
               )}
             >
               {f.label}
@@ -86,7 +97,7 @@ export function ConversationList({ activeId }: { activeId?: string }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className={cn(!embedded && "min-h-0 flex-1 overflow-y-auto")}>
         {isLoading ? (
           <div className="p-3">
             <ListSkeleton />

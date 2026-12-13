@@ -42,7 +42,7 @@ export function PublishSuccess({
         </p>
       </div>
 
-      <div className="flex w-full items-center gap-3 rounded-card border border-card-border bg-surface p-3 text-left shadow-card">
+      <div className="flex w-full items-center gap-3 rounded-[18px] bg-bg p-3 text-left">
         <span className="relative h-24 w-[77px] shrink-0 overflow-hidden rounded-[8px] bg-accent-soft">
           {cover ? (
             <Image
@@ -65,7 +65,7 @@ export function PublishSuccess({
       </div>
 
       {needsPayoutSetup ? (
-        <div className="w-full rounded-card border border-primary bg-tint p-4 text-left text-sm">
+        <div className="w-full rounded-[18px] bg-tint p-5 text-left text-sm">
           <p className="font-bold text-primary">Set up payouts next</p>
           <p className="mt-1">
             You need this before you can ship a sold item and get paid.

@@ -67,29 +67,6 @@ export function HomeHero() {
                 </Link>
               </div>
             </div>
-
-            <div className="pointer-events-none absolute right-0 sm:right-[8%] xl:right-[23%] -bottom-[8%] sm:-bottom-[6%] md:-bottom-[4%] z-20 h-[76%] sm:h-[82%] md:h-[88%] aspect-[987/1479] animate-scale-in drop-shadow-[0_16px_40px_rgba(0,0,0,0.4)]">
-              {/* Insets match the screen opening in phone-mockup.png (987x1479) */}
-              <div className="absolute inset-[2.4%_18%_3.8%_18%] overflow-hidden rounded-[15%/7%] bg-text">
-                <Image
-                  src="/images/hero-phone-screen.png"
-                  alt=""
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 36vw, 240px"
-                  className="object-cover object-[center_32%]"
-                />
-              </div>
-
-              <Image
-                src="/images/phone-mockup.png"
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 768px) 40vw, 260px"
-                className="relative z-10 object-contain"
-              />
-            </div>
           </div>
         </div>
       </section>

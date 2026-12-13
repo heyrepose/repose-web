@@ -150,7 +150,7 @@ export default function SellDetailsPage() {
       <form
         id="details-form"
         onSubmit={handleSubmit(save)}
-        className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-4"
+        className="flex flex-col gap-5"
       >
         <div>
           <Input
@@ -204,10 +204,10 @@ export default function SellDetailsPage() {
                       })
                     }
                     className={cn(
-                      "min-h-[44px] min-w-[44px] rounded-pill border px-3 text-sm font-medium",
+                      "min-h-[44px] min-w-[44px] rounded-pill border px-3.5 text-sm font-semibold transition-colors",
                       chosen
                         ? "border-primary bg-primary text-surface"
-                        : "border-card-border bg-surface hover:border-primary",
+                        : "border-transparent bg-bg hover:border-primary",
                     )}
                   >
                     {size}

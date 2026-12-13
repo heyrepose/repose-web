@@ -37,7 +37,7 @@ export function NewArrivals({
 
       <ProductGrid
         items={items}
-        className="sm:grid-cols-3 md:grid-cols-4 md:gap-5 lg:grid-cols-5 2xl:grid-cols-5"
+        className="sm:grid-cols-3 md:grid-cols-5 md:gap-5 lg:grid-cols-5 2xl:grid-cols-5"
       />
     </section>
   );

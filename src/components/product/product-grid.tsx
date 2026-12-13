@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth, useRequireAuth } from "@/lib/hooks";
 import { useToast } from "@/components/ui/toast";
+import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 import { PackageOpen } from "lucide-react";
 import { useState } from "react";
@@ -38,7 +39,9 @@ export function ProductGrid({
   const { data: wishlist } = useQuery({
     queryKey: ["saved-ids", user?.id],
     queryFn: async () => {
-      const rows = await apiFetch<ProductCardItem[]>("/listings/saved?limit=50");
+      const rows = await apiFetch<ProductCardItem[]>(
+        "/listings/saved?limit=50",
+      );
       return rows.map((row) => row.id);
     },
     enabled: enableSave && isAuthenticated,
@@ -91,23 +94,24 @@ export function ProductGrid({
         className,
       )}
     >
-      {items.map((item) => (
-        <ProductCard
-          key={item.id}
-          item={item}
-          saved={isSaved(item.id)}
-          onSave={
-            enableSave
-              ? (id) => {
-                  if (!requireAuth()) return;
-                  saveMutation.mutate({
-                    id,
-                    currentlySaved: isSaved(id),
-                  });
-                }
-              : undefined
-          }
-        />
+      {items.map((item, i) => (
+        <Reveal key={item.id} delay={(i % 6) * 70}>
+          <ProductCard
+            item={item}
+            saved={isSaved(item.id)}
+            onSave={
+              enableSave
+                ? (id) => {
+                    if (!requireAuth()) return;
+                    saveMutation.mutate({
+                      id,
+                      currentlySaved: isSaved(id),
+                    });
+                  }
+                : undefined
+            }
+          />
+        </Reveal>
       ))}
     </div>
   );

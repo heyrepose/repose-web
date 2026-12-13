@@ -21,10 +21,10 @@ function Progress({ step, listingId }: { step: number; listingId?: string }) {
             <>
               <span
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold",
-                  done && "border-primary bg-primary text-surface",
-                  current && "border-primary bg-accent-soft text-primary",
-                  !done && !current && "border-card-border bg-surface text-muted",
+                  "flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-colors",
+                  done && "bg-primary text-surface",
+                  current && "bg-primary text-surface ring-4 ring-accent-soft",
+                  !done && !current && "bg-bg text-muted",
                 )}
               >
                 {done ? (
@@ -35,7 +35,7 @@ function Progress({ step, listingId }: { step: number; listingId?: string }) {
               </span>
               <span
                 className={cn(
-                  "text-[11px]",
+                  "text-[11px] sm:text-xs",
                   current ? "font-bold text-primary" : "text-muted",
                 )}
               >
@@ -54,8 +54,8 @@ function Progress({ step, listingId }: { step: number; listingId?: string }) {
               {i > 0 ? (
                 <span
                   className={cn(
-                    "absolute right-[calc(50%+1.25rem)] top-4 h-0.5 w-[calc(100%-2.5rem)]",
-                    number <= step ? "bg-primary" : "bg-card-border",
+                    "absolute right-[calc(50%+1.5rem)] top-[17px] h-0.5 w-[calc(100%-3rem)] rounded-full",
+                    number <= step ? "bg-primary" : "bg-[#e8e3da]",
                   )}
                   aria-hidden
                 />
@@ -105,14 +105,19 @@ export function SellShell({
       <div className="mx-auto max-w-lg">
         <Progress step={step} listingId={listingId} />
       </div>
-      <header className="mt-5">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-1 text-sm text-muted">{description}</p>
+      <header className="mt-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          Step {step} of {SELL_STEPS.length}
+        </p>
+        <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight">
+          {title}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">{description}</p>
       </header>
 
       <div
         className={cn(
-          "mt-4 flex flex-col gap-4 lg:grid lg:items-start lg:gap-8",
+          "mt-6 flex flex-col gap-4 lg:grid lg:items-start lg:gap-10",
           aside &&
             (wide
               ? "lg:grid-cols-[minmax(0,1fr)_360px]"
@@ -123,7 +128,7 @@ export function SellShell({
         {aside ? (
           <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height,8rem)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-height,8rem)-2rem)] lg:overflow-y-auto">
             {actionsBeside && actions ? (
-              <div className="hidden shrink-0 rounded-card border border-card-border bg-surface p-3 lg:block">
+              <div className="hidden shrink-0 rounded-[20px] bg-bg p-3 lg:flex lg:gap-3">
                 {actions}
               </div>
             ) : null}
@@ -136,7 +141,7 @@ export function SellShell({
         // Clear of the phone's bottom bar and its raised Sell button.
         <div
           className={cn(
-            "sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 rounded-card border border-card-border bg-surface p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:bottom-4",
+            "sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 mt-8 flex gap-3 py-2 md:bottom-4",
             actionsBeside && "lg:hidden",
           )}
         >
@@ -156,8 +161,10 @@ export function SellTip({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-card border border-card-border bg-tint p-4 text-sm">
-      <h2 className="font-bold text-primary">{title}</h2>
+    <div className="rounded-[20px] bg-bg p-5 text-sm">
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+        {title}
+      </h2>
       <div className="mt-2 flex flex-col gap-2 text-text [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
         {children}
       </div>
@@ -174,10 +181,12 @@ export function EarningsSummary({
   const money = (n: number) => `AED ${n.toFixed(2)}`;
   return (
     <div
-      className="rounded-card border border-card-border bg-surface p-4 text-sm"
+      className="rounded-[20px] bg-bg p-5 text-sm"
       role="status"
     >
-      <h2 className="font-bold">What you earn</h2>
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+        What you earn
+      </h2>
       {amounts ? (
         <dl className="mt-3 flex flex-col gap-2 tabular-nums">
           <div className="flex justify-between gap-3">
@@ -188,7 +197,7 @@ export function EarningsSummary({
             <dt className="text-muted">Commission (10%)</dt>
             <dd>− {money(amounts.commission)}</dd>
           </div>
-          <div className="flex justify-between gap-3 border-t border-card-border pt-2 text-base font-bold text-primary">
+          <div className="flex justify-between gap-3 border-t border-[#e8e3da] pt-2 text-lg font-bold text-primary">
             <dt>You receive</dt>
             <dd>{money(amounts.seller)}</dd>
           </div>

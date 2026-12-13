@@ -26,7 +26,7 @@ function Links({
   return (
     // On phones the row scrolls; the fade shows there is more to the right.
     <ul className="no-scrollbar flex h-14 items-stretch overflow-x-auto px-2 pr-10 [mask-image:linear-gradient(to_right,black_88%,transparent)] md:justify-center md:gap-3 md:px-4 md:[mask-image:none]">
-      {LINKS.map((link) => {
+      {LINKS.map((link, i) => {
         const active = link.href === current;
         return (
           <li key={link.href} className="flex shrink-0">
@@ -34,7 +34,7 @@ function Links({
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center border-b-2 px-3.5 text-[13px] transition-colors md:px-5 md:text-[15px]",
+                "group flex items-center border-b-2 px-3.5 text-[13px] transition-colors md:px-5 md:text-[15px]",
                 overlay
                   ? active
                     ? "border-white font-bold text-white"
@@ -44,7 +44,23 @@ function Links({
                     : "border-transparent font-medium text-text hover:text-primary",
               )}
             >
-              {link.label}
+              {/* Each word rises in on load; on hover it rolls up and a copy takes its place. */}
+              <span className="group/word block overflow-hidden">
+                <span
+                  className="animate-word-rise block"
+                  style={{ animationDelay: `${i * 70}ms` }}
+                >
+                  <span className="relative block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/word:-translate-y-full">
+                    {link.label}
+                    <span
+                      aria-hidden
+                      className="absolute left-0 top-full block whitespace-nowrap"
+                    >
+                      {link.label}
+                    </span>
+                  </span>
+                </span>
+              </span>
             </Link>
           </li>
         );

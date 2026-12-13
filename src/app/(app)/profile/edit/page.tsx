@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Camera } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/profile/panel-header";
 import { PageLoader } from "@/components/ui/loading";
 
 const schema = z.object({
@@ -42,7 +43,8 @@ export default function EditProfilePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    watch,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
@@ -53,6 +55,8 @@ export default function EditProfilePage() {
       });
     }
   }, [data, reset]);
+
+  const bioLength = watch("bio")?.length ?? 0;
 
   const save = useMutation({
     mutationFn: (values: FormValues) =>
@@ -101,89 +105,107 @@ export default function EditProfilePage() {
   });
 
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <PageLoader />;
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <PageHeader
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <PanelHeader
+        eyebrow="Account"
         title="Edit profile"
         subtitle="This is how buyers and sellers see you."
-        crumbs={[
-          { label: "Account", href: "/profile" },
-          { label: "Edit profile" },
-        ]}
       />
-      <form
-        onSubmit={handleSubmit((v) => save.mutate(v))}
-        className="flex flex-col gap-5 rounded-[16px] border border-card-border bg-surface p-5 md:p-8"
-      >
-        <div className="flex items-center gap-4">
-          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-accent-soft">
+
+      <div className="flex flex-col items-center gap-5 rounded-[22px] bg-bg p-6 text-center sm:flex-row sm:gap-6 sm:text-left">
+        <button
+          type="button"
+          aria-label="Change photo"
+          disabled={photo.isPending}
+          onClick={() => fileRef.current?.click()}
+          className="group relative h-28 w-28 shrink-0 rounded-full"
+        >
+          <span className="block h-full w-full overflow-hidden rounded-full bg-surface ring-4 ring-primary">
             {data?.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={data.avatarUrl}
                 alt=""
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
-              <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-primary">
+              <span className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary">
                 {data?.fullName?.slice(0, 1).toUpperCase()}
               </span>
             )}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-base font-bold">{data?.fullName}</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              disabled={photo.isPending}
-              onClick={() => fileRef.current?.click()}
-            >
-              {photo.isPending
-                ? "Uploading…"
-                : data?.avatarUrl
-                  ? "Change photo"
-                  : "Upload photo"}
-            </Button>
-            <p className="mt-1 text-xs text-muted">
-              JPG or PNG, up to {MAX_PHOTO_MB} MB.
-            </p>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) photo.mutate(file);
-              }}
-            />
-          </div>
+          </span>
+          <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-surface shadow-md ring-4 ring-bg transition-transform group-hover:scale-110">
+            <Camera className="h-4 w-4" />
+          </span>
+        </button>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-semibold">{data?.fullName}</p>
+          <p className="mt-0.5 text-sm text-muted">
+            JPG or PNG, up to {MAX_PHOTO_MB} MB.
+          </p>
+          <button
+            type="button"
+            disabled={photo.isPending}
+            onClick={() => fileRef.current?.click()}
+            className="mt-3 inline-flex h-9 items-center rounded-pill bg-surface px-5 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-surface disabled:opacity-60"
+          >
+            {photo.isPending
+              ? "Uploading…"
+              : data?.avatarUrl
+                ? "Change photo"
+                : "Upload photo"}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) photo.mutate(file);
+            }}
+          />
         </div>
+      </div>
+
+      <form
+        onSubmit={handleSubmit((v) => save.mutate(v))}
+        className="flex flex-col gap-5"
+      >
         <Input
           label="Full name"
+          hint="Shown on your profile and listings."
+          className="border-transparent bg-bg"
           error={errors.fullName?.message}
           {...register("fullName")}
         />
-        <Textarea
-          label="Bio"
-          error={errors.bio?.message}
-          {...register("bio")}
-        />
-        <Button
-          type="submit"
-          className="sm:self-end sm:px-12"
-          disabled={isSubmitting || save.isPending}
-        >
-          Save changes
-        </Button>
+        <div>
+          <Textarea
+            label="Bio"
+            placeholder="Tell buyers what you love and what you sell…"
+            maxLength={300}
+            className="min-h-[140px] rounded-[16px] border-transparent bg-bg px-4 focus:ring-2 focus:ring-accent-soft"
+            error={errors.bio?.message}
+            {...register("bio")}
+          />
+          <p className="mt-1.5 text-right text-xs tabular-nums text-muted">
+            {bioLength}/300
+          </p>
+        </div>
+        <div className="flex justify-end pt-1">
+          <Button
+            type="submit"
+            className="w-full sm:w-auto sm:px-12"
+            disabled={isSubmitting || save.isPending || !isDirty}
+          >
+            Save changes
+          </Button>
+        </div>
       </form>
     </div>
   );

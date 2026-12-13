@@ -5,7 +5,15 @@ import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ProductCardItem } from "@repose/api-types";
-import { Package, Plus, Share2 } from "lucide-react";
+import {
+  EyeOff,
+  Package,
+  Pencil,
+  Plus,
+  Share2,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { usePagedList } from "@/lib/paged";
 import { LoadMore } from "@/components/ui/load-more";
@@ -18,7 +26,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/profile/panel-header";
 import { Segmented } from "@/components/ui/segmented";
 import { ListSkeleton, LoadError } from "@/components/ui/loading";
 
@@ -106,21 +114,22 @@ export default function MyListingsPage() {
     if (result === "failed") toast("Could not copy link", "error");
   }
 
+  const pill =
+    "inline-flex h-8 items-center gap-1.5 rounded-pill bg-bg px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-surface disabled:opacity-50";
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PageHeader
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PanelHeader
+        eyebrow="Selling"
         title="My listings"
         subtitle="Manage what's in your closet."
-        crumbs={[
-          { label: "Account", href: "/profile" },
-          { label: "My listings" },
-        ]}
         action={
-          <Link href="/sell">
-            <Button size="sm">
-              <Plus className="h-4 w-4" />
-              List new item
-            </Button>
+          <Link
+            href="/sell"
+            className="inline-flex h-10 items-center gap-2 rounded-pill bg-primary px-5 text-[13px] font-semibold text-surface transition-opacity hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            List new item
           </Link>
         }
       />
@@ -129,12 +138,13 @@ export default function MyListingsPage() {
         label="Listing status"
         value={status}
         onChange={setStatus}
+        size="sm"
         options={[
           { value: "ACTIVE", label: "Active" },
           { value: "SOLD", label: "Sold" },
           { value: "DRAFT", label: "Drafts" },
         ]}
-        className="sm:max-w-md"
+        className="sm:max-w-sm"
       />
 
       {isLoading ? (
@@ -146,7 +156,6 @@ export default function MyListingsPage() {
         />
       ) : !(data ?? []).length ? (
         <EmptyState
-          className="rounded-[16px] border border-card-border bg-surface"
           title="Nothing here"
           description={
             status === "DRAFT"
@@ -161,119 +170,121 @@ export default function MyListingsPage() {
           }
         />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-card-border">
           {(data ?? []).map((item) => (
-            <li
-              key={item.id}
-              className="overflow-hidden rounded-[16px] border border-card-border bg-surface"
-            >
-              <div className="flex gap-4 p-4">
-                <Link
-                  href={
-                    status === "DRAFT"
-                      ? continueHref(item)
-                      : `/listing/${item.id}`
-                  }
-                  className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-[10px] bg-[#ebe6dc] sm:w-28"
-                >
-                  {item.mainImageUrl ? (
-                    <Image
-                      src={item.mainImageUrl}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="112px"
-                    />
-                  ) : null}
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-base font-semibold">
+            <li key={item.id} className="flex gap-4 py-4">
+              <Link
+                href={
+                  status === "DRAFT"
+                    ? continueHref(item)
+                    : `/listing/${item.id}`
+                }
+                className="relative aspect-[4/5] w-20 shrink-0 self-start overflow-hidden rounded-[12px] bg-[#ebe6dc] sm:w-24"
+              >
+                {item.mainImageUrl ? (
+                  <Image
+                    src={item.mainImageUrl}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="96px"
+                  />
+                ) : null}
+              </Link>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="line-clamp-2 text-[15px] font-semibold leading-snug">
                     {item.title || "Untitled draft"}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    {item.priceAed ? (
-                      <span className="text-lg font-bold text-text">
-                        {formatAed(item.priceAed)}
-                      </span>
-                    ) : null}
-                    {typeof item.viewCount === "number" ? (
-                      <span>{item.viewCount} views</span>
-                    ) : null}
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {status === "DRAFT" ? (
-                      <>
-                        <Link href={continueHref(item)}>
-                          <Button size="sm">Continue</Button>
-                        </Link>
-                        {item.mainImageUrl && item.title && item.priceAed ? (
-                          <Link href={`/sell/${item.id}/condition-price`}>
-                            <Button size="sm" variant="outline">
-                              Publish
-                            </Button>
-                          </Link>
-                        ) : null}
-                      </>
-                    ) : null}
-                    {status === "ACTIVE" ? (
-                      <>
-                        <Link href={`/sell/${item.id}/edit`}>
-                          <Button size="sm" variant="outline">
-                            Edit
-                          </Button>
-                        </Link>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setPriceItem(item);
-                            setPriceAed(item.priceAed ?? "");
-                          }}
-                        >
-                          Price
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void shareItem(item)}
-                        >
-                          <Share2 className="h-3.5 w-3.5" />
-                          Share
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setUnpublishId(item.id)}
-                        >
-                          Unpublish
-                        </Button>
-                      </>
-                    ) : null}
-                    {status === "SOLD" ? (
-                      <Button
-                        size="sm"
-                        disabled={relist.isPending}
-                        onClick={() => relist.mutate(item.id)}
+                  {item.priceAed ? (
+                    <span className="shrink-0 text-base font-bold tabular-nums text-primary">
+                      {formatAed(item.priceAed)}
+                    </span>
+                  ) : null}
+                </div>
+                {typeof item.viewCount === "number" ? (
+                  <p className="mt-0.5 text-xs text-muted">
+                    {item.viewCount} {item.viewCount === 1 ? "view" : "views"}
+                  </p>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {status === "DRAFT" ? (
+                    <>
+                      <Link
+                        href={continueHref(item)}
+                        className="inline-flex h-8 items-center rounded-pill bg-primary px-4 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
                       >
-                        Relist
-                      </Button>
-                    ) : null}
-                    {status !== "SOLD" ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setRemoveId(item.id)}
-                      >
-                        Delete
-                      </Button>
-                    ) : (
-                      <Link href={`/listing/${item.id}`}>
-                        <Button size="sm" variant="outline">
-                          View
-                        </Button>
+                        Continue
                       </Link>
-                    )}
-                  </div>
+                      {item.mainImageUrl && item.title && item.priceAed ? (
+                        <Link
+                          href={`/sell/${item.id}/condition-price`}
+                          className={pill}
+                        >
+                          Publish
+                        </Link>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {status === "ACTIVE" ? (
+                    <>
+                      <Link href={`/sell/${item.id}/edit`} className={pill}>
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        className={pill}
+                        onClick={() => {
+                          setPriceItem(item);
+                          setPriceAed(item.priceAed ?? "");
+                        }}
+                      >
+                        <Tag className="h-3.5 w-3.5" />
+                        Price
+                      </button>
+                      <button
+                        type="button"
+                        className={pill}
+                        onClick={() => void shareItem(item)}
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        Share
+                      </button>
+                      <button
+                        type="button"
+                        className={pill}
+                        onClick={() => setUnpublishId(item.id)}
+                      >
+                        <EyeOff className="h-3.5 w-3.5" />
+                        Unpublish
+                      </button>
+                    </>
+                  ) : null}
+                  {status === "SOLD" ? (
+                    <button
+                      type="button"
+                      className="inline-flex h-8 items-center rounded-pill bg-primary px-4 text-xs font-semibold text-surface transition-opacity hover:opacity-90 disabled:opacity-50"
+                      disabled={relist.isPending}
+                      onClick={() => relist.mutate(item.id)}
+                    >
+                      Relist
+                    </button>
+                  ) : null}
+                  {status !== "SOLD" ? (
+                    <button
+                      type="button"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-pill px-3 text-xs font-semibold text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                      onClick={() => setRemoveId(item.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  ) : (
+                    <Link href={`/listing/${item.id}`} className={pill}>
+                      View
+                    </Link>
+                  )}
                 </div>
               </div>
             </li>

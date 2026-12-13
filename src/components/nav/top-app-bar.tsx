@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnnouncementBar } from "@/components/nav/announcement-bar";
 import { useLayoutEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -76,9 +77,7 @@ export function TopAppBar() {
   return (
     <>
       {/* Scrolls away, so only the navigation stays pinned. */}
-      <p className="flex h-7 items-center justify-center truncate bg-primary px-4 text-[10px] tracking-wide text-white md:text-[11px]">
-        Pre-loved fashion in the UAE · Protected payments · New arrivals daily
-      </p>
+      <AnnouncementBar />
 
       <header ref={headerRef} className="sticky top-0 z-40 w-full bg-bg font-sans">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2 md:py-3 lg:px-8">

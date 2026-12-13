@@ -118,10 +118,10 @@ export default function SellStartPage() {
                     aria-pressed={chosen}
                     onClick={() => setSelected(c.id)}
                     className={cn(
-                      "relative flex h-28 w-full flex-col items-center justify-center gap-2 rounded-card border-2 text-sm font-semibold transition-colors",
+                      "relative flex h-28 w-full flex-col items-center justify-center gap-2 rounded-[20px] border-2 text-sm font-semibold transition-colors",
                       chosen
-                        ? "border-primary bg-accent-soft text-primary"
-                        : "border-card-border bg-surface hover:border-primary",
+                        ? "border-primary bg-tint text-primary"
+                        : "border-transparent bg-bg hover:border-primary/40",
                     )}
                   >
                     {chosen ? (
@@ -143,9 +143,11 @@ export default function SellStartPage() {
       )}
 
       {drafts?.length ? (
-        <section className="mt-8">
+        <section className="mt-10">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-bold">Finish a draft</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Finish a draft
+            </h2>
             <Link
               href="/profile/listings"
               className="inline-flex min-h-[44px] items-center text-xs font-semibold text-primary hover:underline"
@@ -153,12 +155,12 @@ export default function SellStartPage() {
               View all
             </Link>
           </div>
-          <ul className="flex flex-col gap-2">
+          <ul className="mt-2 flex flex-col gap-2">
             {drafts.slice(0, 3).map((d) => (
               <li key={d.id}>
                 <Link
                   href={continueHref(d)}
-                  className="flex items-center gap-3 rounded-card border border-card-border bg-surface p-2.5 hover:border-primary"
+                  className="flex items-center gap-3 rounded-[16px] bg-bg p-2.5 transition-colors hover:bg-tint"
                 >
                   <span className="relative flex h-14 w-[45px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-accent-soft text-muted">
                     {d.mainImageUrl ? (

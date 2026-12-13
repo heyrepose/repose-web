@@ -207,7 +207,7 @@ function CheckoutInner() {
   const displayTotal = listing?.priceAed ?? order?.totalAed ?? "0";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 pt-2 md:pt-4">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <div className="rounded-[20px] border border-card-border bg-surface px-4 py-5">
         <CheckoutSteps current={step === "address" ? 0 : 1} />
       </div>

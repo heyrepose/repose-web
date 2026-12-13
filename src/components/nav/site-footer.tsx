@@ -18,15 +18,15 @@ const shopLinks = [
 
 const sellLinks = [
   { href: "/sell", label: "Start selling" },
-  { href: "/help#selling", label: "Selling guide" },
-  { href: "/help#conditions", label: "Item conditions" },
-  { href: "/help#payouts", label: "Getting paid" },
+  { href: "/help", label: "Selling guide" },
+  { href: "/help", label: "Item conditions" },
+  { href: "/help", label: "Getting paid" },
 ] as const;
 
 const supportLinks = [
   { href: "/help", label: "Help" },
-  { href: "/help#buying", label: "Buying and payment" },
-  { href: "/help#safety", label: "Safety" },
+  { href: "/help", label: "Buying and payment" },
+  { href: "/help", label: "Safety" },
   { href: "/contact", label: "Contact us" },
   { href: "/about", label: "About" },
 ] as const;

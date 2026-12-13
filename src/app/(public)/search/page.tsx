@@ -176,7 +176,7 @@ function SearchInner() {
 
   return (
     <div className="flex flex-col gap-3 md:gap-4">
-      <header className="flex min-h-[2rem] flex-wrap items-baseline gap-x-4 gap-y-1 pt-2 md:pt-4">
+      <header className="flex min-h-[2rem] flex-wrap items-baseline gap-x-4 gap-y-1">
         <h1 className="text-[28px] font-semibold leading-tight tracking-tight md:text-[40px]">
           {qParam
             ? `Results for “${qParam}”`

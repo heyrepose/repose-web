@@ -22,16 +22,17 @@ export default function ContactPage() {
           <Link href="/help" className="font-medium text-primary">
             Help
           </Link>
-          . For anything else, email us.
+          . For anything else, email us at{" "}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-bold text-primary underline-offset-4 hover:underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          .
         </p>
       }
     >
-      <a
-        href={`mailto:${SUPPORT_EMAIL}`}
-        className="mt-6 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-sm font-semibold text-surface"
-      >
-        {SUPPORT_EMAIL}
-      </a>
       <ContentSection title="What to include">
         <ul>
           <li>For an order, the order number shown on its page.</li>

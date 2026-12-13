@@ -87,7 +87,7 @@ export function CuratedTrustSection({
           className="group relative flex aspect-[3/2] w-full flex-col md:aspect-[16/10] overflow-hidden rounded-card bg-primary"
         >
           {/* Top image slot — cropped above the baked-in bottom caption */}
-          <div className="relative w-full flex-[68] overflow-hidden bg-accent-soft">
+          <div className="relative w-full flex-[78] overflow-hidden bg-accent-soft">
             <Image
               src="/images/ImageSlot.png"
               alt=""
@@ -98,7 +98,7 @@ export function CuratedTrustSection({
           </div>
 
           {/* Bottom dark green panel */}
-          <div className="relative z-10 flex flex-[32] items-center justify-between gap-4 bg-primary px-5 py-4 sm:px-7 md:px-8">
+          <div className="relative z-10 flex flex-[22] items-center justify-between gap-4 bg-primary px-5 py-2.5 sm:px-7 md:px-8">
             <div className="min-w-0">
               <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/80 sm:text-[11px]">
                 Curated for you
@@ -171,7 +171,7 @@ export function CuratedTrustSection({
 
         <div className="mt-6 text-center">
           <Link
-            href="/help#buying"
+            href="/help"
             className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
           >
             How buying works

@@ -217,7 +217,7 @@ export default function OrderDetailPage() {
     ["PAID_HELD", "SHIPPED", "DELIVERED"].includes(order.status);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 pt-2 md:pt-4">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <PageHeader
         title={`Order #${order.id.slice(0, 8).toUpperCase()}`}
         subtitle={

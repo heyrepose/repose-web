@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ProductCardItem } from "@repose/api-types";
+import { Reveal } from "@/components/ui/reveal";
 import { jsonLdScript } from "@/lib/json-ld";
 import { HomeHero } from "@/components/home/home-hero";
 import {
@@ -98,11 +99,11 @@ export default async function HomePage() {
 
       {/* Full-bleed past the shell's max-width and gutters, like the hero */}
       <div className="relative left-1/2 -ml-[50vw] mt-10 flex w-screen flex-col gap-10 px-4 pb-8 sm:px-5 md:mt-10 md:gap-12 md:pb-10 lg:px-6">
-        <ShopByCategory categories={categories} />
-        <NewArrivals items={arrivals.items} totalCount={arrivals.totalCount} />
-        <ClosetWorthBanner />
-        <CuratedTrustSection menListingCount={menListingCount} />
-        <MemberAndBrandsSection />
+        <Reveal><ShopByCategory categories={categories} /></Reveal>
+        <Reveal><NewArrivals items={arrivals.items} totalCount={arrivals.totalCount} /></Reveal>
+        <Reveal><ClosetWorthBanner /></Reveal>
+        <Reveal><CuratedTrustSection menListingCount={menListingCount} /></Reveal>
+        <Reveal><MemberAndBrandsSection /></Reveal>
       </div>
     </div>
   );

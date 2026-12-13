@@ -237,16 +237,19 @@ export default async function ListingPage({
 
             <TrustSection />
 
-            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-card-border bg-card-border">
+            {/* Plain rows, no card: label on the left, value on the right */}
+            <dl className="mt-6 border-t border-card-border">
               {details.map((d) => (
                 <div
                   key={d.label}
-                  className="bg-surface px-5 py-4 last:odd:col-span-2"
+                  className="flex items-baseline justify-between gap-6 border-b border-card-border py-3.5"
                 >
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
                     {d.label}
                   </dt>
-                  <dd className="mt-1 text-[15px] font-semibold">{d.value}</dd>
+                  <dd className="text-right text-[15px] font-medium">
+                    {d.value}
+                  </dd>
                 </div>
               ))}
             </dl>

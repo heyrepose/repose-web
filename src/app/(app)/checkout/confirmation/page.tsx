@@ -125,7 +125,7 @@ function ConfirmationInner() {
   const cancelled = data.status === "CANCELLED";
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 pt-2 md:pt-4">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <CheckoutSteps current={pending ? 1 : cancelled ? 1 : 3} />
 
       <div className="overflow-hidden rounded-[28px] border border-card-border bg-surface">

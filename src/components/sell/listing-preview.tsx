@@ -80,7 +80,7 @@ export function ListingPreview({
       />
 
       {view === "card" ? (
-        <div className="rounded-card border border-dashed border-card-border bg-tint p-6">
+        <div className="rounded-[20px] border border-dashed border-card-border bg-bg p-6">
           {/* Not clickable: the listing has no public page yet. */}
           <div
             className="pointer-events-none mx-auto max-w-[240px]"
@@ -104,7 +104,7 @@ export function ListingPreview({
       ) : (
         <article
           aria-label="Listing preview"
-          className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card md:grid md:grid-cols-2"
+          className="overflow-hidden rounded-[24px] border border-card-border bg-surface md:grid md:grid-cols-2"
         >
           <div className="relative min-w-0 pb-3">
             <PreviewPhotos images={listing.images} />

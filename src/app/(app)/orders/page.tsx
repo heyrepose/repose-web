@@ -107,11 +107,10 @@ function OrdersInner() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5 pt-2 md:pt-4">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <PageHeader
         title="Orders"
         subtitle="Track what you've bought and manage what you've sold."
-        crumbs={[{ label: "Account", href: "/profile" }, { label: "Orders" }]}
       />
 
       <Segmented
@@ -122,10 +121,11 @@ function OrdersInner() {
           { value: "buyer", label: "Buying" },
           { value: "seller", label: "Selling" },
         ]}
-        className="sm:max-w-xs"
+        size="sm"
+        className="sm:max-w-[260px]"
       />
 
-      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+      <div className="no-scrollbar -mt-1 flex gap-2 overflow-x-auto pb-1">
         {STATUS_FILTERS.map((f) => (
           <button
             key={f.value || "all"}
@@ -133,7 +133,7 @@ function OrdersInner() {
             aria-pressed={status === f.value}
             onClick={() => setStatus(f.value)}
             className={cn(
-              "min-h-[42px] shrink-0 rounded-pill border px-5 text-[13px] font-semibold transition-colors",
+              "min-h-[34px] shrink-0 rounded-pill border px-4 text-xs font-semibold transition-colors",
               status === f.value
                 ? "border-primary bg-primary text-surface"
                 : "border-card-border bg-surface text-text hover:border-primary",
@@ -174,7 +174,7 @@ function OrdersInner() {
           }
         />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="overflow-hidden rounded-[16px] border border-card-border">
           {data.map((o) => {
             const thumb =
               o.mainImageUrl ?? o.items?.[0]?.listing.mainImageUrl ?? null;
@@ -183,41 +183,47 @@ function OrdersInner() {
               o.items?.[0]?.listing.title ??
               `Order ${o.id.slice(0, 8)}`;
             return (
-              <li key={o.id}>
+              <li
+                key={o.id}
+                className="border-b border-card-border last:border-b-0"
+              >
                 <Link
                   href={`/orders/${o.id}`}
-                  className="group flex items-center gap-4 rounded-[20px] border border-card-border bg-surface p-4 transition-all hover:border-primary hover:shadow-card sm:gap-5 sm:p-5"
+                  className="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-bg sm:gap-4 sm:px-4"
                 >
-                  <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[14px] bg-[#ebe6dc] sm:w-24">
+                  <div className="relative aspect-[4/5] w-12 shrink-0 overflow-hidden rounded-[8px] bg-[#ebe6dc] sm:w-14">
                     {thumb ? (
                       <Image
                         src={thumb}
                         alt=""
                         fill
                         className="object-cover"
-                        sizes="80px"
+                        sizes="56px"
                       />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <OrderStatusChip status={o.status} />
-                      <span className="text-xs text-muted">
+                    <p className="line-clamp-1 text-sm font-semibold">
+                      {title}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                      <OrderStatusChip
+                        status={o.status}
+                        className="px-2 py-0.5 text-[10px]"
+                      />
+                      <span>
                         #{o.id.slice(0, 8).toUpperCase()}
                         {o.createdAt ? ` · ${formatDate(o.createdAt)}` : ""}
                       </span>
-                    </div>
-                    <p className="mt-2 line-clamp-1 text-[15px] font-semibold">
-                      {title}
                     </p>
-                    <p className="mt-0.5 text-[13px] font-medium text-primary">
+                    <p className="mt-1 line-clamp-1 text-xs font-medium text-primary">
                       {nextStep(o.status, role)}
                     </p>
-                    <p className="mt-1.5 text-lg font-bold tracking-tight tabular-nums">
-                      {formatAed(o.totalAed)}
-                    </p>
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                  <p className="shrink-0 text-sm font-bold tabular-nums sm:text-[15px]">
+                    {formatAed(o.totalAed)}
+                  </p>
+                  <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary sm:block" />
                 </Link>
               </li>
             );

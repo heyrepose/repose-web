@@ -28,8 +28,10 @@ type Check = {
 
 function Checklist({ listingId, checks }: { listingId: string; checks: Check[] }) {
   return (
-    <div className="rounded-card border border-card-border bg-surface p-4">
-      <h2 className="text-sm font-bold">Before you publish</h2>
+    <div className="rounded-[20px] bg-bg p-5">
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+        Before you publish
+      </h2>
       <ul className="mt-2">
         {checks.map((check) => {
           const missing = !check.done && !check.optional;
@@ -192,7 +194,7 @@ export default function SellPublishPage() {
           <Checklist listingId={listingId} checks={checks} />
           <EarningsSummary amounts={earnings(listing.priceAed)} />
           {needsPayoutSetup ? (
-            <p className="rounded-card border border-card-border bg-tint p-4 text-sm">
+            <p className="rounded-[20px] bg-tint p-5 text-sm">
               You can publish now. Before shipping a sold item,{" "}
               <Link
                 href="/profile/wallet"

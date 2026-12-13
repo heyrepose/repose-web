@@ -4,8 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type ComponentType } from "react";
 import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
+import {
+  ArrowUpRight,
   BarChart3,
   ChevronRight,
   ExternalLink,
@@ -19,6 +26,7 @@ import {
   Receipt,
   Settings,
   ShoppingBag,
+  Star,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -30,13 +38,146 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { PageLoader } from "@/components/ui/loading";
 import OrdersPage from "@/app/(app)/orders/page";
-import SavedPage from "@/app/(app)/saved/page";
+import { PanelHeader } from "@/components/profile/panel-header";
+import { ConversationList } from "@/components/chat/conversation-list";
+import { SavedView } from "@/components/profile/saved-view";
 import SettingsPage from "@/app/(app)/settings/page";
 import AddressesPage from "@/app/(app)/profile/addresses/page";
 import EditProfilePage from "@/app/(app)/profile/edit/page";
 import MyListingsPage from "@/app/(app)/profile/listings/page";
 import SellerDashboardPage from "@/app/(app)/profile/seller/page";
 import WalletPage from "@/app/(app)/profile/wallet/page";
+
+function MessagesPanel() {
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PanelHeader
+        eyebrow="Buying"
+        title="Messages"
+        subtitle="Chat with sellers and buyers."
+      />
+      <ConversationList embedded />
+    </div>
+  );
+}
+
+/** Horizontally scrolling pills: fades at the edge, wheel and drag scroll sideways, keeps the chosen one in view. */
+function SectionPills({
+  sections,
+  activeId,
+  onSelect,
+}: {
+  sections: Section[];
+  activeId: string;
+  onSelect: (section: Section) => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const chosen = el?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!el || !chosen) return;
+    el.scrollTo({
+      left: chosen.offsetLeft - (el.clientWidth - chosen.clientWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [activeId]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // A mouse wheel moves the row sideways instead of the page.
+    const onWheel = (e: WheelEvent) => {
+      if (
+        el.scrollWidth <= el.clientWidth ||
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      )
+        return;
+      const max = el.scrollWidth - el.clientWidth;
+      const next = el.scrollLeft + e.deltaY;
+      if (
+        (e.deltaY < 0 && el.scrollLeft <= 0) ||
+        (e.deltaY > 0 && el.scrollLeft >= max)
+      )
+        return;
+      e.preventDefault();
+      el.scrollLeft = Math.max(0, Math.min(max, next));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    // Click-and-drag for mouse users.
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startLeft = 0;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startLeft = el.scrollLeft;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      el.scrollLeft = startLeft - dx;
+    };
+    const onUp = () => {
+      down = false;
+    };
+    const onClick = (e: MouseEvent) => {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }
+    };
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    el.addEventListener("click", onClick, true);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      el.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  return (
+    <nav
+      ref={ref}
+      aria-label="Account sections"
+      className="no-scrollbar relative -mx-5 mt-6 flex cursor-grab snap-x gap-2 overflow-x-auto scroll-smooth px-5 pr-12 [mask-image:linear-gradient(to_right,black_90%,transparent)] active:cursor-grabbing sm:-mx-8 sm:px-8 sm:pr-14 lg:hidden"
+    >
+      {sections.map((section) => {
+        const selected = section.id === activeId;
+        return (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => onSelect(section)}
+            aria-current={selected ? "page" : undefined}
+            className={cn(
+              "inline-flex h-11 shrink-0 snap-start select-none items-center gap-2 rounded-pill px-4 text-sm font-medium transition-colors",
+              selected
+                ? "bg-primary text-white"
+                : "bg-bg text-text hover:bg-tint hover:text-primary",
+            )}
+          >
+            <section.icon className="h-4 w-4" strokeWidth={1.75} />
+            {section.label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SavedPanel() {
+  return <SavedView embedded />;
+}
 
 type Me = {
   id: string;
@@ -86,7 +227,7 @@ const GROUPS: Array<{ title: string; items: Section[] }> = [
         label: "Saved items",
         hint: "Your wishlist",
         icon: Heart,
-        Panel: SavedPage,
+        Panel: SavedPanel,
       },
       {
         id: "addresses",
@@ -100,7 +241,7 @@ const GROUPS: Array<{ title: string; items: Section[] }> = [
         label: "Messages",
         hint: "Chat with sellers and buyers",
         icon: MessageCircle,
-        href: "/messages",
+        Panel: MessagesPanel,
       },
     ],
   },
@@ -181,28 +322,59 @@ function Overview({
   hasRating: boolean;
   ratingAvg: number | null;
 }) {
+  const firstName = me?.fullName?.split(" ")[0];
   const stats = [
-    { label: "Sold", value: me?.itemsSoldCount ?? 0 },
-    { label: "Bought", value: me?.itemsBoughtCount ?? 0 },
-    { label: "Rating", value: hasRating ? ratingAvg!.toFixed(1) : "—" },
+    { label: "Items sold", value: me?.itemsSoldCount ?? 0, icon: Package },
+    {
+      label: "Items bought",
+      value: me?.itemsBoughtCount ?? 0,
+      icon: ShoppingBag,
+    },
+    {
+      label: "Seller rating",
+      value: hasRating ? ratingAvg!.toFixed(1) : "—",
+      icon: Star,
+    },
+  ];
+  const shortcuts = [
+    GROUPS[0].items[0],
+    GROUPS[1].items[0],
+    GROUPS[1].items[1],
+    GROUPS[2].items[0],
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Overview</h2>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+          Overview
+        </p>
+        <h2 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight md:text-[32px]">
+          {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+        </h2>
+        <p className="mt-1.5 text-sm text-muted">
           Pick anything from the menu to manage it right here.
         </p>
       </div>
 
-      <dl className="grid grid-cols-3 divide-x divide-card-border rounded-[20px] border border-card-border">
+      {/* Numbers: soft tiles, no outlines */}
+      <dl className="grid grid-cols-3 gap-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="px-3 py-6 text-center">
-            <dd className="text-3xl font-bold tracking-tight text-primary md:text-4xl">
-              {stat.value}
-            </dd>
-            <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+          <div
+            key={stat.label}
+            className="flex flex-col gap-3 rounded-[18px] bg-bg px-4 py-5 sm:px-5"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-primary">
+              <stat.icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </span>
+            <div>
+              <dd className="text-3xl font-semibold tracking-tight text-primary md:text-4xl">
+                {stat.value}
+              </dd>
+              <dt className="mt-0.5 text-xs text-muted sm:text-sm">
+                {stat.label}
+              </dt>
+            </div>
           </div>
         ))}
       </dl>
@@ -210,42 +382,61 @@ function Overview({
       {wallet ? (
         <Link
           href="/profile?tab=wallet"
-          className="group flex items-center justify-between gap-6 rounded-[20px] bg-primary px-7 py-6 text-surface"
+          className="group relative flex items-center justify-between gap-6 overflow-hidden rounded-[22px] bg-primary px-6 py-7 text-surface sm:px-8"
         >
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-soft">
+          {/* Soft rings for depth */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/[0.06]"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-20 right-24 h-44 w-44 rounded-full bg-white/[0.05]"
+          />
+          <div className="relative">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-soft">
               Wallet balance
             </p>
-            <p className="mt-1.5 text-3xl font-bold tabular-nums">
+            <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
               {formatAed(wallet.balanceAed)}
             </p>
+            <p className="mt-1 text-sm text-accent-soft">
+              Earnings and withdrawals
+            </p>
           </div>
-          <ChevronRight className="h-6 w-6 text-accent-soft transition-transform group-hover:translate-x-1" />
+          <span className="relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-[#c3dc63] px-5 text-sm font-semibold text-primary transition-colors group-hover:bg-[#d2e87a]">
+            Open wallet
+            <ChevronRight className="h-4 w-4" />
+          </span>
         </Link>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {[
-          GROUPS[0].items[0],
-          GROUPS[1].items[0],
-          GROUPS[1].items[1],
-          GROUPS[2].items[0],
-        ].map((item) => (
-          <Link
-            key={item.id}
-            href={sectionHref(item)}
-            className="group flex items-center gap-4 rounded-[18px] border border-card-border p-4 transition-colors hover:border-primary"
-          >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-              <item.icon className="h-6 w-6" strokeWidth={1.6} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold">{item.label}</span>
-              <span className="block text-sm text-muted">{item.hint}</span>
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-          </Link>
-        ))}
+      <div>
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-muted">
+          Quick actions
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {shortcuts.map((item) => (
+            <Link
+              key={item.id}
+              href={sectionHref(item)}
+              className="group flex items-center gap-4 rounded-[18px] bg-bg p-4 transition-colors hover:bg-accent-soft/70"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-primary transition-colors group-hover:bg-primary group-hover:text-surface">
+                <item.icon className="h-6 w-6" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold">
+                  {item.label}
+                </span>
+                <span className="block truncate text-sm text-muted">
+                  {item.hint}
+                </span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -337,9 +528,12 @@ function ProfileView() {
       router.push(section.href);
       return;
     }
-    router.replace(`${pathname}${sectionHref(section).slice("/profile".length)}`, {
-      scroll: false,
-    });
+    router.replace(
+      `${pathname}${sectionHref(section).slice("/profile".length)}`,
+      {
+        scroll: false,
+      },
+    );
   };
 
   return (
@@ -410,31 +604,11 @@ function ProfileView() {
           </p>
 
           {/* Phones and tablets: a scrolling row of pills */}
-          <nav
-            aria-label="Account sections"
-            className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:hidden"
-          >
-            {ALL_SECTIONS.map((section) => {
-              const selected = section.id === activeSection.id;
-              return (
-                <button
-                  key={section.id}
-                  type="button"
-                  onClick={() => go(section)}
-                  aria-current={selected ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-11 shrink-0 items-center gap-2 rounded-pill border px-4 text-sm font-medium transition-colors",
-                    selected
-                      ? "border-primary bg-primary text-white"
-                      : "border-card-border bg-surface text-text hover:border-primary",
-                  )}
-                >
-                  <section.icon className="h-4 w-4" strokeWidth={1.75} />
-                  {section.label}
-                </button>
-              );
-            })}
-          </nav>
+          <SectionPills
+            sections={ALL_SECTIONS}
+            activeId={activeSection.id}
+            onSelect={go}
+          />
 
           {/* Desktop: grouped side menu */}
           <nav

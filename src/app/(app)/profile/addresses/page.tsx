@@ -167,17 +167,19 @@ export default function AddressesPage() {
           action={<Button onClick={openAdd}>Add address</Button>}
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {addresses.map((a) => (
             <li
               key={a.id}
               className={cn(
-                "flex flex-col rounded-[20px] border bg-surface p-5 transition-colors",
-                a.isDefault ? "border-primary" : "border-card-border",
+                "flex flex-col rounded-[20px] p-5 transition-colors",
+                a.isDefault
+                  ? "bg-tint ring-[1.5px] ring-primary"
+                  : "bg-bg hover:bg-[#f3efe6]",
               )}
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-primary">
                   {/^work|office/i.test(a.label ?? "") ? (
                     <Briefcase className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   ) : (
@@ -193,7 +195,7 @@ export default function AddressesPage() {
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                  <p className="mt-2 text-sm leading-relaxed text-[#5f594d]">
                     {a.line1}
                     {a.line2 ? `, ${a.line2}` : ""}
                     <br />
@@ -210,7 +212,7 @@ export default function AddressesPage() {
                   <button
                     type="button"
                     aria-label={`Edit ${a.label || "address"}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-surface"
                     onClick={() => {
                       startEdit(a);
                       setFormOpen(true);
@@ -221,7 +223,7 @@ export default function AddressesPage() {
                   <button
                     type="button"
                     aria-label={`Delete ${a.label || "address"}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-red-600"
                     onClick={() => setRemoveId(a.id)}
                   >
                     <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -231,7 +233,7 @@ export default function AddressesPage() {
               {!a.isDefault ? (
                 <button
                   type="button"
-                  className="mt-4 self-start rounded-pill border border-card-border px-4 py-2 text-xs font-semibold text-primary transition-colors hover:border-primary"
+                  className="mt-4 self-start rounded-pill bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-surface"
                   disabled={setDefault.isPending}
                   onClick={() => setDefault.mutate(a.id)}
                 >
@@ -244,7 +246,7 @@ export default function AddressesPage() {
             <button
               type="button"
               onClick={openAdd}
-              className="flex h-full min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#264a2e66] text-sm font-semibold text-primary transition-colors hover:bg-tint"
+              className="flex h-full min-h-[150px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#264a2e55] text-sm font-semibold text-primary transition-colors hover:bg-bg"
             >
               <Plus className="h-5 w-5" />
               Add another address

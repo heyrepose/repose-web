@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { BottomNav } from "@/components/nav/bottom-nav";
+import { cn } from "@/lib/utils";
 import { SiteFooter } from "@/components/nav/site-footer";
 import { TopAppBar } from "@/components/nav/top-app-bar";
 
@@ -16,6 +17,19 @@ export function AppShell({
   showFooter?: boolean;
 }) {
   const pathname = usePathname();
+  // Every page opens at the top (unless the address points at a section).
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, [pathname]);
+  // Pages that open with a full-width banner cancel the shell's top padding
+  // themselves; chat is a fixed-height screen. Everything else gets room to breathe.
+  const bannerTop =
+    pathname === "/" ||
+    pathname === "/profile" ||
+    pathname === "/designers" ||
+    pathname.startsWith("/seller/") ||
+    pathname.startsWith("/category/");
+  const chat = pathname.startsWith("/messages");
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return <>{children}</>;
   }
@@ -38,7 +52,15 @@ export function AppShell({
         Skip to content
       </a>
       <TopAppBar />
-      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1440px] flex-1 px-4 lg:px-8 py-4 pb-24 md:pb-8">
+      <main id="main" key={pathname} tabIndex={-1} className={cn(
+          "animate-page-in",
+          "mx-auto w-full max-w-[1440px] flex-1 px-4 outline-none lg:px-8",
+          chat
+            ? "py-4 pb-24 md:pb-8"
+            : bannerTop
+              ? "pt-4 pb-24 md:pb-16"
+              : "pb-28 pt-8 md:pb-20 md:pt-12",
+        )}>
         {children}
       </main>
       {showFooter ? <SiteFooter /> : null}

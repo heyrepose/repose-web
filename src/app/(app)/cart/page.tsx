@@ -66,7 +66,7 @@ export default function CartPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 pt-2 md:pt-4">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         title="Your bag"
         subtitle={

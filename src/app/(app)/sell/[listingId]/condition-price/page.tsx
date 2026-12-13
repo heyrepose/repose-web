@@ -132,10 +132,10 @@ export default function SellConditionPricePage() {
               <label
                 key={c}
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-card border-2 p-3 transition-colors",
+                  "flex cursor-pointer items-start gap-3 rounded-[18px] border-2 p-4 transition-colors",
                   condition === c
-                    ? "border-primary bg-accent-soft"
-                    : "border-card-border bg-surface hover:border-primary",
+                    ? "border-primary bg-tint"
+                    : "border-transparent bg-bg hover:border-primary/40",
                 )}
               >
                 <input
@@ -174,7 +174,7 @@ export default function SellConditionPricePage() {
               autoComplete="off"
               aria-invalid={errors.priceAed ? true : undefined}
               className={cn(
-                "min-h-[64px] w-full rounded-card border-2 border-card-border bg-surface pl-16 pr-4 text-2xl font-bold outline-none focus:border-primary",
+                "min-h-[64px] w-full rounded-[18px] border-2 border-transparent bg-bg pl-16 pr-4 text-2xl font-bold outline-none focus:border-primary",
                 errors.priceAed && "border-text",
               )}
               {...register("priceAed")}

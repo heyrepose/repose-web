@@ -6,8 +6,7 @@ import { PagedGrid } from "@/components/product/paged-grid";
 import { CategoryFilters } from "@/components/filters/category-filters";
 import { CategoryNoResults } from "@/components/filters/category-no-results";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
-import { categoryIcon } from "@/lib/category-icons";
-import { Breadcrumbs } from "@/components/ui/page-header";
+import { CategoryBanner } from "@/components/category/category-banner";
 
 export const revalidate = 120;
 
@@ -80,55 +79,28 @@ export default async function CategoryPage({
   const filtered = ["brand", "size", "minPrice", "maxPrice", "condition"].some(
     (key) => qs.has(key),
   );
-  const Icon = categoryIcon(params.slug);
+  const count = search.meta?.resultCount ?? listings.length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Explore", href: "/search" },
-            { label: category?.name ?? params.slug },
-          ]}
-        />
-        <header className="flex items-center justify-between gap-4 overflow-hidden rounded-card bg-primary px-5 py-8 text-surface md:px-10 md:py-12">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent-soft">
-              Pre-loved
-            </p>
-            <h1 className="mt-2 text-3xl font-bold capitalize tracking-tight md:text-5xl">
-              {category?.name ?? params.slug}
-            </h1>
-            {category?.description ? (
-              <p className="mt-2 max-w-lg text-sm text-accent-soft">
-                {category.description}
-              </p>
-            ) : null}
-            {!search.error ? (
-              <p className="mt-3 text-sm text-accent-soft">
-                {search.meta?.resultCount ?? listings.length}{" "}
-                {(search.meta?.resultCount ?? listings.length) === 1
-                  ? "piece"
-                  : "pieces"}{" "}
-                available
-              </p>
-            ) : null}
-            {catError ? (
-              <p className="mt-2 text-sm text-accent-soft">
-                Category details unavailable.
-              </p>
-            ) : null}
-          </div>
-          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.1)] text-accent-soft md:h-28 md:w-28">
-            <Icon
-              className="h-10 w-10 md:h-14 md:w-14"
-              strokeWidth={1.25}
-              aria-hidden
-            />
-          </span>
-        </header>
-      </div>
+    <div className="flex flex-col gap-6 pb-8">
+      <CategoryBanner
+        slug={params.slug}
+        eyebrow="Pre-loved"
+        title={category?.name ?? params.slug}
+        description={
+          catError ? "Category details unavailable." : category?.description
+        }
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Explore", href: "/search" },
+          { label: category?.name ?? params.slug },
+        ]}
+        meta={
+          !search.error
+            ? `${count.toLocaleString("en-US")} ${count === 1 ? "piece" : "pieces"} available`
+            : undefined
+        }
+      />
 
       <Suspense fallback={null}>
         <CategoryFilters slug={params.slug} />

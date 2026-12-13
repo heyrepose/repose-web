@@ -81,7 +81,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pt-2 md:pt-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[28px] font-semibold leading-tight tracking-tight md:text-[36px]">Notifications</h1>
