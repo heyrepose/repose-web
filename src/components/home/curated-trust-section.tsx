@@ -171,7 +171,7 @@ export function CuratedTrustSection({
 
         <div className="mt-6 text-center">
           <Link
-            href="/help"
+            href="/help#buying"
             className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
           >
             How buying works

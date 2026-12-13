@@ -29,7 +29,7 @@ export function ContentSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="mt-10 scroll-mt-24">
+    <section id={id} className="mt-10 scroll-mt-[calc(var(--app-header-height,8rem)+1rem)]">
       <h2 className="text-lg font-semibold text-text">{title}</h2>
       <div className="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-muted [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
         {children}
