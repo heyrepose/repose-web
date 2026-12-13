@@ -345,7 +345,7 @@ function ProfileView() {
   return (
     /* Full-bleed past the shell's gutters, like the home hero */
     <div className="relative left-1/2 -ml-[50vw] -mt-4 w-screen">
-      <div className="relative h-56 overflow-hidden bg-[#dcd3bf] sm:h-72 md:h-80 lg:h-[26rem]">
+      <div className="relative h-40 overflow-hidden bg-[#dcd3bf] sm:h-52 md:h-60 lg:h-72">
         <Image
           src="/images/banner-profile.png"
           alt=""
@@ -437,7 +437,11 @@ function ProfileView() {
           </nav>
 
           {/* Desktop: grouped side menu */}
-          <nav aria-label="Account sections" className="mt-8 hidden lg:block">
+          <nav
+            aria-label="Account sections"
+            // Pinned under the header and scrolls on its own when taller than the window.
+            className="thin-scrollbar mt-8 hidden overscroll-contain pr-1 lg:sticky lg:top-[calc(var(--app-header-height,8rem)+1.5rem)] lg:block lg:max-h-[calc(100dvh-var(--app-header-height,8rem)-3rem)] lg:overflow-y-auto"
+          >
             <ul className="flex flex-col gap-1">
               <MenuRow
                 section={OVERVIEW}

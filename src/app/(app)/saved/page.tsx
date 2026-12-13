@@ -20,7 +20,7 @@ export default function SavedPage() {
   const { items: data, isLoading, error, refetch, hasNextPage } = list;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8 pt-2 md:pt-4">
       <PageHeader
         title="Saved items"
         subtitle={
@@ -55,6 +55,7 @@ export default function SavedPage() {
       ) : (
         <>
           <ProductGrid
+            className="gap-x-4 gap-y-8 md:gap-x-5"
             items={data}
             enableSave
             savedIds={data.map((i) => i.id)}

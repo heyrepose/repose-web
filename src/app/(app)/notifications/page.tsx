@@ -1,7 +1,14 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import {
+  Bell,
+  MessageCircle,
+  Package,
+  ShoppingBag,
+  Tag,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { usePagedList } from "@/lib/paged";
@@ -22,6 +29,17 @@ type NotificationItem = {
   isRead?: boolean;
   createdAt: string;
 };
+
+/** Picks an icon from what the notification points at. */
+function iconFor(n: NotificationItem): LucideIcon {
+  const d = n.data ?? {};
+  if (typeof d.conversationId === "string") return MessageCircle;
+  if (typeof d.orderId === "string") return Package;
+  if (d.route === "my-listings") return Tag;
+  if (typeof d.listingId === "string") return ShoppingBag;
+  return Bell;
+}
+
 
 export default function NotificationsPage() {
   const qc = useQueryClient();
@@ -63,10 +81,10 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pt-2 md:pt-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Notifications</h1>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight md:text-[36px]">Notifications</h1>
           <p className="mt-1 text-sm text-muted">
             {typeof meta?.unreadCount === "number"
               ? `${meta.unreadCount} unread`
@@ -99,65 +117,96 @@ export default function NotificationsPage() {
           icon={<Bell className="h-6 w-6" />}
         />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((n) => {
-            const unread = !(n.isRead || n.readAt);
-            const href = hrefFor(n);
-            const content = (
-              <div
-                className={cn(
-                  "rounded-card border border-card-border p-4 shadow-card transition-colors",
-                  unread ? "bg-tint" : "bg-surface",
-                )}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-semibold">{n.title}</p>
-                  {unread ? (
-                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                  ) : null}
-                </div>
-                <p className="mt-1 text-sm text-muted">{n.body}</p>
-                <p className="mt-2 text-xs text-muted">
-                  {new Date(n.createdAt).toLocaleString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </div>
-            );
+        <ul className="overflow-hidden rounded-[16px] border border-card-border bg-surface">
+                {items.map((n) => {
+                  const unread = !(n.isRead || n.readAt);
+                  const href = hrefFor(n);
+                  const Icon = iconFor(n);
+                  const content = (
+                    <div
+                      className={cn(
+                        "flex items-start gap-3 px-3.5 py-2.5 transition-colors hover:bg-bg sm:px-4",
+                        unread && "bg-tint",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+                          unread
+                            ? "bg-primary text-surface"
+                            : "bg-accent-soft text-primary",
+                        )}
+                      >
+                        <Icon className="h-4 w-4" strokeWidth={1.75} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={cn(
+                            "line-clamp-1 text-sm",
+                            unread ? "font-semibold" : "font-medium",
+                          )}
+                        >
+                          {n.title}
+                        </p>
+                        <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">
+                          {n.body}
+                        </p>
+                      </div>
+                      {/* Date and unread dot sit at the end of the row */}
+                      <div className="flex shrink-0 flex-col items-end gap-1.5 self-center pl-2 text-right">
+                        <time
+                          dateTime={n.createdAt}
+                          className="whitespace-nowrap text-[11px] text-muted"
+                        >
+                          {new Date(n.createdAt).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </time>
+                        {unread ? (
+                          <span
+                            className="h-2 w-2 rounded-full bg-primary"
+                            aria-label="Unread"
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  );
 
-            return (
-              <li key={n.id}>
-                {href ? (
-                  <Link
-                    href={href}
-                    onClick={() => {
-                      if (unread) markRead.mutate(n.id);
-                    }}
-                    className="block"
-                  >
-                    {content}
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="w-full text-left"
-                    onClick={() => {
-                      if (unread) markRead.mutate(n.id);
-                    }}
-                  >
-                    {content}
-                  </button>
-                )}
-              </li>
-            );
-          })}
+                  return (
+                    <li
+                      key={n.id}
+                      className="border-b border-card-border last:border-b-0"
+                    >
+                      {href ? (
+                        <Link
+                          href={href}
+                          onClick={() => {
+                            if (unread) markRead.mutate(n.id);
+                          }}
+                          className="block"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          className="w-full text-left"
+                          onClick={() => {
+                            if (unread) markRead.mutate(n.id);
+                          }}
+                        >
+                          {content}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
         </ul>
       )}
       <LoadMore list={list} />
     </div>
   );
 }
+

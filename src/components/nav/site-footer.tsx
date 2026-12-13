@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MessageCircle, ShieldCheck, Tag } from "lucide-react";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,25 @@ const supportLinks = [
   { href: "/help#safety", label: "Safety" },
   { href: "/contact", label: "Contact us" },
   { href: "/about", label: "About" },
+] as const;
+
+/** Only what the product does today (see /help). */
+const PROMISES = [
+  {
+    icon: ShieldCheck,
+    title: "Protected payments",
+    text: "Your money is held until you confirm the item arrived.",
+  },
+  {
+    icon: Tag,
+    title: "Free to list",
+    text: "Sell from your closet and keep 90% of the price.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Talk to the seller",
+    text: "Ask questions before you buy, right in the app.",
+  },
 ] as const;
 
 /** Comfortable to tap on phones, tighter with a mouse. */
@@ -71,12 +91,30 @@ export function SiteFooter() {
     <footer className="mt-auto bg-primary pb-20 text-surface md:pb-0">
       {/* Same width and gutters as the header, so edges line up. */}
       <div className="mx-auto w-full max-w-[1440px] px-4 py-10 md:py-14 lg:px-8">
+        <ul className="mb-10 grid gap-6 border-b border-white/15 pb-10 sm:grid-cols-3 md:mb-12 md:pb-12">
+          {PROMISES.map((p) => (
+            <li key={p.title} className="flex items-start gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-surface">
+                <p.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span>
+                <span className="block text-[15px] font-semibold text-surface">
+                  {p.title}
+                </span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-accent-soft">
+                  {p.text}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
             <Link
               href="/"
               aria-label="Repose home"
-              className="inline-flex min-h-[44px] items-center font-brand text-[1.85rem] leading-none text-surface"
+              className="inline-flex min-h-[44px] items-center font-brand text-[2.25rem] leading-none text-surface"
             >
               Repose
             </Link>

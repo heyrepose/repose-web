@@ -5,8 +5,8 @@ const STATUS: Record<string, { label: string; className: string }> = {
     label: "Awaiting payment",
     className: "border border-card-border bg-surface text-text",
   },
-  PAID_HELD: { label: "Paid", className: "bg-accent-soft text-primary" },
-  SHIPPED: { label: "Shipped", className: "bg-accent-soft text-primary" },
+  PAID_HELD: { label: "Paid", className: "bg-[#fdf1d8] text-[#7a5410]" },
+  SHIPPED: { label: "Shipped", className: "bg-[#e3edf7] text-[#1f4a73]" },
   DELIVERED: { label: "Delivered", className: "bg-primary text-surface" },
   RELEASED: { label: "Complete", className: "bg-primary text-surface" },
   CANCELLED: {
@@ -17,7 +17,7 @@ const STATUS: Record<string, { label: string; className: string }> = {
     label: "Refunded",
     className: "border border-card-border bg-surface text-muted",
   },
-  DISPUTED: { label: "Disputed", className: "bg-text text-surface" },
+  DISPUTED: { label: "Disputed", className: "bg-[#fbe4e1] text-[#9b2c1f]" },
 };
 
 export function orderStatusLabel(status: string): string {
@@ -34,7 +34,7 @@ export function OrderStatusChip({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-pill px-3 py-1 text-[11px] font-bold uppercase tracking-wide",
+        "inline-flex shrink-0 items-center rounded-pill px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]",
         STATUS[status]?.className ?? "bg-accent-soft text-primary",
         className,
       )}

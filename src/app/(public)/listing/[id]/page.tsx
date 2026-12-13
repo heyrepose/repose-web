@@ -175,7 +175,7 @@ export default async function ListingPage({
             { label: listing.title },
           ]}
         />
-        <div className="grid items-start gap-8 lg:grid-cols-[11fr_9fr] xl:gap-14">
+        <div className="grid items-start gap-8 lg:grid-cols-[11fr_9fr] xl:gap-16">
           <div className="relative min-w-0">
             <ImageGallery images={listing.images ?? []} alt={listing.title} />
             {listing.isFeatured ? (
@@ -190,15 +190,16 @@ export default async function ListingPage({
             ) : null}
           </div>
 
+          
           <div className="flex min-w-0 flex-col">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 {listing.brand ? (
-                  <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#8d8272]">
                     {listing.brand}
                   </h2>
                 ) : null}
-                <h1 className="text-2xl font-bold leading-tight tracking-tight text-text lg:text-4xl">
+                <h1 className="text-[26px] font-semibold leading-[1.15] tracking-tight text-text lg:text-[38px]">
                   {listing.title}
                 </h1>
               </div>
@@ -214,14 +215,14 @@ export default async function ListingPage({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <PriceTag priceAed={listing.priceAed} className="text-4xl" />
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-y border-card-border py-5">
+              <PriceTag priceAed={listing.priceAed} className="text-[34px] text-primary lg:text-[40px]" />
               <ConditionBadge
                 condition={listing.condition}
                 className="px-3 py-1.5 text-[11px]"
               />
             </div>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               {CONDITION_DESCRIPTION[listing.condition]}
             </p>
 
@@ -236,16 +237,16 @@ export default async function ListingPage({
 
             <TrustSection />
 
-            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-card-border bg-card-border">
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-card-border bg-card-border">
               {details.map((d) => (
                 <div
                   key={d.label}
-                  className="bg-surface px-4 py-3 last:odd:col-span-2"
+                  className="bg-surface px-5 py-4 last:odd:col-span-2"
                 >
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                     {d.label}
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold">{d.value}</dd>
+                  <dd className="mt-1 text-[15px] font-semibold">{d.value}</dd>
                 </div>
               ))}
             </dl>

@@ -207,33 +207,37 @@ function CheckoutInner() {
   const displayTotal = listing?.priceAed ?? order?.totalAed ?? "0";
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <CheckoutSteps current={step === "address" ? 0 : 1} />
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 pt-2 md:pt-4">
+      <div className="rounded-[20px] border border-card-border bg-surface px-4 py-5">
+        <CheckoutSteps current={step === "address" ? 0 : 1} />
+      </div>
       <PageHeader
         title="Checkout"
         subtitle="One listing per order — you pay and receive it from that seller."
         crumbs={[{ label: "Bag", href: "/cart" }, { label: "Checkout" }]}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">
           {step === "address" ? (
             <>
               {canceled ? (
-                <p className="rounded-card bg-tint px-4 py-3 text-sm text-primary">
+                <p className="rounded-[16px] border border-[#f1d9a8] bg-[#fdf6e6] px-4 py-3 text-sm text-[#7a5410]">
                   Payment was cancelled — you haven&apos;t been charged. Choose
                   an address to try again.
                 </p>
               ) : null}
-              <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 className="flex items-center gap-2 text-base font-bold">
-                    <MapPin className="h-5 w-5 text-primary" />
+              <section className="rounded-[24px] border border-card-border bg-surface p-6">
+                <div className="mb-5 flex items-center justify-between gap-3">
+                  <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
+                      <MapPin className="h-[18px] w-[18px] text-primary" />
+                    </span>
                     Delivery address
                   </h2>
                   <button
                     type="button"
-                    className="flex min-h-[44px] items-center gap-1 text-sm font-bold text-primary"
+                    className="flex min-h-[44px] items-center gap-1 rounded-pill px-3 text-sm font-semibold text-primary hover:bg-tint"
                     onClick={() => setAddOpen(true)}
                   >
                     <Plus className="h-4 w-4" />
@@ -244,7 +248,7 @@ function CheckoutInner() {
                   <button
                     type="button"
                     onClick={() => setAddOpen(true)}
-                    className="w-full rounded-card border border-dashed border-primary p-6 text-sm text-muted hover:bg-tint"
+                    className="w-full rounded-[18px] border-[1.5px] border-dashed border-[#264a2e66] p-8 text-sm text-muted hover:bg-tint"
                   >
                     Add a delivery address to continue.
                   </button>
@@ -259,7 +263,7 @@ function CheckoutInner() {
                             aria-pressed={selected}
                             onClick={() => setAddressId(a.id)}
                             className={cn(
-                              "relative h-full w-full rounded-card border-[1.5px] p-4 pr-12 text-left text-sm transition-colors",
+                              "relative h-full w-full rounded-[18px] border-[1.5px] p-5 pr-12 text-left text-sm transition-colors",
                               selected
                                 ? "border-primary bg-tint"
                                 : "border-card-border bg-surface hover:border-primary",
@@ -295,7 +299,7 @@ function CheckoutInner() {
               <SandboxTestCards />
             </>
           ) : order ? (
-            <div className="flex flex-col items-center gap-4 rounded-card border border-card-border bg-surface px-5 py-12 text-center shadow-card">
+            <div className="flex flex-col items-center gap-4 rounded-[24px] border border-card-border bg-surface px-5 py-14 text-center">
               <Spinner />
               <p className="text-sm text-muted">
                 Taking you to our secure payment page…
@@ -314,12 +318,13 @@ function CheckoutInner() {
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-5 shadow-card lg:sticky lg:top-32">
-          <h2 className="text-base font-bold">Order summary</h2>
+        <aside className="flex flex-col gap-5 rounded-[24px] border border-card-border bg-surface p-6 lg:sticky lg:top-[calc(var(--app-header-height,8rem)+1.5rem)]">
+          <h2 className="text-lg font-semibold tracking-tight">Order summary</h2>
           {listing ? (
             <div className="flex gap-3">
-              <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+              <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-[14px] bg-[#ebe6dc]">
                 {imageUrl ? (
+
                   <Image
                     src={imageUrl}
                     alt=""
@@ -330,7 +335,7 @@ function CheckoutInner() {
                 ) : null}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-sm font-semibold">
+                <p className="line-clamp-2 text-[15px] font-semibold leading-snug">
                   {listing.title}
                 </p>
                 <p className="mt-1 text-xs text-muted">Quantity 1</p>
@@ -345,7 +350,7 @@ function CheckoutInner() {
             </div>
             <div className="mt-3 flex items-baseline justify-between border-t border-card-border pt-3">
               <span className="text-base font-bold">Total</span>
-              <span className="text-xl font-bold tabular-nums">
+              <span className="text-2xl font-bold tracking-tight text-primary tabular-nums">
                 {formatAed(displayTotal)}
               </span>
             </div>
@@ -368,7 +373,7 @@ function CheckoutInner() {
             </Button>
           ) : null}
 
-          <div className="flex gap-3 rounded-card bg-tint p-3">
+          <div className="flex gap-3 rounded-[16px] bg-tint p-4">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <p className="text-xs leading-relaxed text-text">
               You pay the listed price — platform commission comes from the

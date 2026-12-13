@@ -20,14 +20,14 @@ export function CheckoutSteps({ current }: { current: number }) {
               <span
                 aria-hidden
                 className={cn(
-                  "h-0.5 w-6 sm:w-16",
+                  "h-0.5 w-8 rounded-full sm:w-20",
                   i <= current ? "bg-primary" : "bg-card-border",
                 )}
               />
             ) : null}
             <span
               className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
                 done || active
                   ? "bg-primary text-surface"
                   : "border border-card-border bg-surface text-muted",
@@ -38,7 +38,7 @@ export function CheckoutSteps({ current }: { current: number }) {
             <span
               className={cn(
                 "text-xs font-semibold sm:text-sm",
-                active ? "text-text" : "hidden text-muted sm:inline",
+                active ? "text-text" : done ? "hidden text-primary sm:inline" : "hidden text-muted sm:inline",
               )}
             >
               {label}

@@ -107,7 +107,7 @@ function OrdersInner() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5 pt-2 md:pt-4">
       <PageHeader
         title="Orders"
         subtitle="Track what you've bought and manage what you've sold."
@@ -133,10 +133,10 @@ function OrdersInner() {
             aria-pressed={status === f.value}
             onClick={() => setStatus(f.value)}
             className={cn(
-              "min-h-[44px] shrink-0 rounded-pill border px-4 text-xs font-bold transition-colors",
+              "min-h-[42px] shrink-0 rounded-pill border px-5 text-[13px] font-semibold transition-colors",
               status === f.value
-                ? "border-primary bg-accent-soft text-primary"
-                : "border-card-border bg-surface text-muted hover:text-primary",
+                ? "border-primary bg-primary text-surface"
+                : "border-card-border bg-surface text-text hover:border-primary",
             )}
           >
             {f.label}
@@ -186,9 +186,9 @@ function OrdersInner() {
               <li key={o.id}>
                 <Link
                   href={`/orders/${o.id}`}
-                  className="group flex items-center gap-4 rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:border-primary"
+                  className="group flex items-center gap-4 rounded-[20px] border border-card-border bg-surface p-4 transition-all hover:border-primary hover:shadow-card sm:gap-5 sm:p-5"
                 >
-                  <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                  <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[14px] bg-[#ebe6dc] sm:w-24">
                     {thumb ? (
                       <Image
                         src={thumb}
@@ -207,13 +207,13 @@ function OrdersInner() {
                         {o.createdAt ? ` · ${formatDate(o.createdAt)}` : ""}
                       </span>
                     </div>
-                    <p className="mt-2 line-clamp-1 text-sm font-bold">
+                    <p className="mt-2 line-clamp-1 text-[15px] font-semibold">
                       {title}
                     </p>
-                    <p className="mt-0.5 text-xs text-primary">
+                    <p className="mt-0.5 text-[13px] font-medium text-primary">
                       {nextStep(o.status, role)}
                     </p>
-                    <p className="mt-1 text-base font-bold tabular-nums">
+                    <p className="mt-1.5 text-lg font-bold tracking-tight tabular-nums">
                       {formatAed(o.totalAed)}
                     </p>
                   </div>

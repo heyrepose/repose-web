@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { TrendingRail } from "@/components/product/recommendation-rails";
 import { useToast } from "@/components/ui/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { ShieldCheck, ShoppingBag } from "lucide-react";
+import { Heart, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { useState } from "react";
 import { PageLoader } from "@/components/ui/loading";
@@ -57,9 +57,16 @@ export default function CartPage() {
   }
 
   const empty = !cart || cart.itemCount === 0;
+  const availableItems = (cart?.groups ?? [])
+    .flatMap((group) => group.items)
+    .filter((item) => item.isAvailable);
+  const bagValue = availableItems.reduce(
+    (sum, item) => sum + Number(item.listing.priceAed ?? 0),
+    0,
+  );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 pt-2 md:pt-4">
       <PageHeader
         title="Your bag"
         subtitle={
@@ -87,108 +94,112 @@ export default function CartPage() {
           <TrendingRail title="Inspired for you" />
         </>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-2">
             {cart.groups.map((group) => (
-              <section key={group.seller.id} className="flex flex-col gap-3">
-                <Link
-                  href={
-                    group.seller.username
-                      ? `/seller/${group.seller.username}`
-                      : "#"
-                  }
-                  className="text-sm font-bold text-primary"
-                >
-                  @{group.seller.username ?? "seller"}
-                </Link>
-                <ul className="flex flex-col gap-3">
+              <section key={group.seller.id}>
+                <ul className="flex flex-col gap-2">
                   {group.items.map((item) => (
                     <li
                       key={item.listingId}
                       className={
-                        "flex flex-col gap-4 rounded-card border border-card-border bg-surface p-4 shadow-card sm:flex-row sm:items-stretch " +
+                        "relative flex gap-3 rounded-[16px] border border-card-border bg-surface p-3 sm:gap-4 " +
                         (!item.isAvailable ? "opacity-60" : "")
                       }
                     >
-                      <div className="flex min-w-0 flex-1 gap-3">
-                        <Link
-                          href={`/listing/${item.listingId}`}
-                          className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-card bg-accent-soft sm:w-28"
-                        >
-                          {item.listing.mainImageUrl ? (
-                            <Image
-                              src={item.listing.mainImageUrl}
-                              alt=""
-                              fill
-                              className="object-cover"
-                              sizes="112px"
-                            />
-                          ) : null}
-                        </Link>
-                        <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/listing/${item.listingId}`}
+                        className="relative aspect-[4/5] w-[72px] shrink-0 self-start overflow-hidden rounded-[10px] bg-[#ebe6dc] sm:w-20"
+                      >
+                        {item.listing.mainImageUrl ? (
+                          <Image
+                            src={item.listing.mainImageUrl}
+                            alt=""
+                            fill
+                            className="object-cover"
+                            sizes="80px"
+                          />
+                        ) : null}
+                      </Link>
+
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex items-start justify-between gap-3">
                           <Link
                             href={`/listing/${item.listingId}`}
-                            className="line-clamp-2 text-base font-semibold"
+                            className="line-clamp-1 pr-1 text-sm font-semibold leading-snug hover:text-primary"
                           >
                             {item.listing.title ?? "Listing"}
                           </Link>
-                          <p className="mt-1 text-lg font-bold">
-                            {formatAed(item.listing.priceAed ?? "0")}
-                          </p>
-                          {!item.isAvailable ? (
-                            <p className="mt-1 text-xs text-muted">
-                              No longer available
-                            </p>
-                          ) : (
-                            <p className="mt-1 text-xs text-muted">
-                              One of a kind · buy on its own
-                            </p>
-                          )}
-                          <div className="mt-2 flex flex-wrap gap-3">
-                            <button
-                              type="button"
-                              className="min-h-[44px] text-xs font-semibold text-muted underline-offset-2 hover:underline"
-                              disabled={remove.isPending}
-                              onClick={() => setRemoveId(item.listingId)}
-                            >
-                              Remove
-                            </button>
+                          <div className="-mr-1.5 -mt-1.5 flex shrink-0">
                             {item.isAvailable ? (
                               <button
                                 type="button"
-                                className="min-h-[44px] text-xs font-semibold text-primary underline-offset-2 hover:underline"
+                                aria-label="Save for later"
+                                title="Save for later"
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
                                 disabled={move.isPending}
                                 onClick={() => move.mutate(item.listingId)}
                               >
-                                Save for later
+                                <Heart className="h-4 w-4" strokeWidth={1.75} />
                               </button>
                             ) : null}
+                            <button
+                              type="button"
+                              aria-label="Remove from bag"
+                              title="Remove"
+                              className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                              disabled={remove.isPending}
+                              onClick={() => setRemoveId(item.listingId)}
+                            >
+                              <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                            </button>
                           </div>
                         </div>
-                      </div>
-                      {item.isAvailable ? (
-                        <div className="flex shrink-0 items-end sm:flex-col sm:justify-end">
+
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+                          <span>Sold by</span>
                           <Link
-                            href={`/checkout?listingId=${item.listingId}`}
-                            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-pill bg-primary px-8 text-sm font-bold text-surface transition-shadow hover:shadow-[0_6px_16px_rgba(38,74,46,0.28)] sm:w-auto"
-                            onClick={() => {
-                              sessionStorage.setItem(
-                                "repose_checkout_listing",
-                                JSON.stringify({
-                                  listingId: item.listingId,
-                                  priceAed: item.listing.priceAed ?? "0",
-                                }),
-                              );
-                            }}
+                            href={
+                              group.seller.username
+                                ? `/seller/${group.seller.username}`
+                                : "#"
+                            }
+                            className="font-semibold text-text hover:text-primary"
                           >
-                            Checkout
+                            @{group.seller.username ?? "seller"}
                           </Link>
+                          {!item.isAvailable ? (
+                            <span>· No longer available</span>
+                          ) : null}
+                        </p>
+
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+                          <p className="text-base font-bold tracking-tight text-primary tabular-nums">
+                            {formatAed(item.listing.priceAed ?? "0")}
+                          </p>
+                          {item.isAvailable ? (
+                            <Link
+                              href={`/checkout?listingId=${item.listingId}`}
+                              className="inline-flex min-h-[36px] items-center justify-center rounded-pill bg-primary px-5 text-[13px] font-semibold text-surface transition-shadow hover:shadow-[0_6px_16px_rgba(38,74,46,0.28)]"
+                              onClick={() => {
+                                sessionStorage.setItem(
+                                  "repose_checkout_listing",
+                                  JSON.stringify({
+                                    listingId: item.listingId,
+                                    priceAed: item.listing.priceAed ?? "0",
+                                  }),
+                                );
+                              }}
+                            >
+                              Checkout
+                            </Link>
+                          ) : (
+                            <Button size="sm" className="min-h-[36px] px-4" disabled>
+                              Unavailable
+                            </Button>
+                          )}
                         </div>
-                      ) : (
-                        <Button className="w-full sm:w-auto" disabled>
-                          Unavailable
-                        </Button>
-                      )}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -196,14 +207,26 @@ export default function CartPage() {
             ))}
           </div>
 
-          <aside className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-5 shadow-card lg:sticky lg:top-32">
-            <h2 className="text-base font-bold">How checkout works</h2>
-            <p className="text-sm text-muted">
+          <aside className="flex flex-col gap-4 rounded-[20px] border border-card-border bg-surface p-5 lg:sticky lg:top-[calc(var(--app-header-height,8rem)+1.5rem)]">
+            <h2 className="text-base font-semibold tracking-tight">Bag summary</h2>
+            <dl className="flex flex-col gap-2.5 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Available pieces</dt>
+                <dd className="tabular-nums">{availableItems.length}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-t border-card-border pt-3">
+                <dt className="font-semibold">Bag value</dt>
+                <dd className="text-xl font-bold tracking-tight tabular-nums">
+                  {formatAed(String(bagValue))}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-[13px] leading-relaxed text-muted">
               Each piece comes from its own seller, so you check out one at a
               time. Payment and shipping stay linked to that seller.
             </p>
-            <div className="flex gap-3 rounded-card bg-tint p-4">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div className="flex gap-2.5 rounded-[12px] bg-tint p-3">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <p className="text-xs leading-relaxed text-text">
                 <strong className="text-text">Buyer protection.</strong> Your
                 payment is held until you confirm delivery.
@@ -211,7 +234,7 @@ export default function CartPage() {
             </div>
             <Link
               href="/search"
-              className="flex min-h-[48px] items-center justify-center rounded-pill border-[1.5px] border-primary text-sm font-bold text-primary hover:bg-tint"
+              className="flex min-h-[42px] items-center justify-center rounded-pill border-[1.5px] border-primary text-sm font-semibold text-primary hover:bg-tint"
             >
               Continue shopping
             </Link>

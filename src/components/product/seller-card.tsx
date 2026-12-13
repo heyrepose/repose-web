@@ -17,7 +17,7 @@ export function SellerCard({ seller }: Props) {
   return (
     <Link
       href={`/seller/${seller.username}`}
-      className="group mt-6 flex items-center justify-between gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card transition-colors hover:border-primary"
+      className="group mt-6 flex items-center justify-between gap-3 rounded-[18px] border border-card-border bg-surface p-5 transition-colors hover:border-primary"
     >
       <div className="flex items-center gap-3 min-w-0">
         <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full bg-accent-soft">

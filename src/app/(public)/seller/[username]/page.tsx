@@ -76,7 +76,7 @@ export default async function SellerPage({
   return (
     /* Full-bleed past the shell's gutters, like the home hero */
     <div className="relative left-1/2 -ml-[50vw] -mt-4 w-screen">
-      <div className="relative h-56 overflow-hidden bg-[#dcd3bf] sm:h-72 md:h-80 lg:h-[26rem]">
+      <div className="relative h-40 overflow-hidden bg-[#dcd3bf] sm:h-52 md:h-60 lg:h-72">
         <Image
           src="/images/banner-profile.png"
           alt=""

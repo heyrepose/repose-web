@@ -16,7 +16,8 @@ import { useToast } from "@/components/ui/toast";
 import { OrderStatusTimeline } from "@/components/orders/order-status-timeline";
 import { LeaveReview } from "@/components/orders/leave-review";
 import { useAuth } from "@/lib/hooks";
-import { MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { Copy, MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { copyText } from "@/lib/copy-text";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   OrderStatusChip,
@@ -216,7 +217,7 @@ export default function OrderDetailPage() {
     ["PAID_HELD", "SHIPPED", "DELIVERED"].includes(order.status);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 pt-2 md:pt-4">
       <PageHeader
         title={`Order #${order.id.slice(0, 8).toUpperCase()}`}
         subtitle={
@@ -237,7 +238,7 @@ export default function OrderDetailPage() {
 
       <OrderStatusTimeline status={order.status} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-4">
           {isSeller && shipHint ? (
             <div
@@ -257,8 +258,8 @@ export default function OrderDetailPage() {
           ) : null}
 
           {order.status === "PAID_HELD" && isSeller ? (
-            <div className="flex flex-col gap-4 rounded-card border border-card-border bg-surface p-5 shadow-card">
-              <h2 className="text-base font-bold">Ship this order</h2>
+            <div className="flex flex-col gap-4 rounded-[24px] border border-card-border bg-surface p-6">
+              <h2 className="text-lg font-semibold tracking-tight">Ship this order</h2>
               {walletLoading ? (
                 <div className="flex justify-center py-4">
                   <Spinner />
@@ -323,7 +324,7 @@ export default function OrderDetailPage() {
           ) : null}
 
           {order.status === "SHIPPED" && isBuyer ? (
-            <div className="flex flex-col gap-3 rounded-card border-[1.5px] border-primary bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-[24px] border-[1.5px] border-primary bg-tint p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-base font-bold">Has your item arrived?</p>
                 <p className="mt-1 text-sm text-muted">
@@ -340,8 +341,8 @@ export default function OrderDetailPage() {
             </div>
           ) : null}
 
-          <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
-            <h2 className="text-base font-bold">
+          <section className="rounded-[24px] border border-card-border bg-surface p-6">
+            <h2 className="text-lg font-semibold tracking-tight">
               {order.items?.length === 1 ? "Item" : "Items"}
             </h2>
             <ul className="mt-3 flex flex-col gap-4">
@@ -351,7 +352,7 @@ export default function OrderDetailPage() {
                     href={`/listing/${item.listing.id}`}
                     className="group flex items-center gap-4"
                   >
-                    <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                    <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-[14px] bg-[#ebe6dc]">
                       {item.listing.mainImageUrl ? (
                         <Image
                           src={item.listing.mainImageUrl}
@@ -363,10 +364,10 @@ export default function OrderDetailPage() {
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-semibold group-hover:text-primary">
+                      <p className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:text-primary">
                         {item.listing.title}
                       </p>
-                      <p className="mt-1 text-base font-bold tabular-nums">
+                      <p className="mt-1.5 text-lg font-bold tracking-tight text-primary tabular-nums">
                         {formatAed(item.priceAed)}
                       </p>
                     </div>
@@ -388,8 +389,8 @@ export default function OrderDetailPage() {
           </section>
 
           {order.statusHistory?.length ? (
-            <section className="rounded-card border border-card-border bg-surface p-5 shadow-card">
-              <h2 className="text-base font-bold">Order history</h2>
+            <section className="rounded-[24px] border border-card-border bg-surface p-6">
+              <h2 className="text-lg font-semibold tracking-tight">Order history</h2>
               <ol className="ml-1.5 mt-4 space-y-4 border-l-2 border-accent-soft pl-5">
                 {order.statusHistory.map((h, i) => (
                   <li key={i} className="relative text-xs text-muted">
@@ -407,9 +408,9 @@ export default function OrderDetailPage() {
           {canReview ? <LeaveReview orderId={order.id} /> : null}
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-32">
-          <div className="rounded-card border border-card-border bg-surface p-5 shadow-card">
-            <h2 className="text-base font-bold">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height,8rem)+1.5rem)]">
+          <div className="rounded-[24px] border border-card-border bg-surface p-6">
+            <h2 className="text-lg font-semibold tracking-tight">
               {isSeller ? "Sale summary" : "Payment summary"}
             </h2>
             <dl className="mt-3 flex flex-col gap-2 text-sm">
@@ -429,7 +430,7 @@ export default function OrderDetailPage() {
                 <dt className="font-bold">
                   {isSeller ? "Your earnings" : "Total"}
                 </dt>
-                <dd className="text-xl font-bold tabular-nums">
+                <dd className="text-2xl font-bold tracking-tight text-primary tabular-nums">
                   {formatAed(
                     isSeller
                       ? Number(order.subtotalAed) - Number(order.commissionAed)
@@ -441,8 +442,8 @@ export default function OrderDetailPage() {
           </div>
 
           {order.courierName || order.trackingNumber ? (
-            <div className="rounded-card border border-card-border bg-surface p-5 text-sm shadow-card">
-              <p className="flex items-center gap-2 font-bold">
+            <div className="rounded-[24px] border border-card-border bg-surface p-6 text-sm">
+              <p className="flex items-center gap-2 text-base font-semibold">
                 <Truck className="h-5 w-5 text-primary" />
                 Shipping
               </p>
@@ -450,16 +451,35 @@ export default function OrderDetailPage() {
                 <p className="mt-2 text-muted">{order.courierName}</p>
               ) : null}
               {order.trackingNumber ? (
-                <p className="mt-1 break-all font-bold text-primary">
-                  {order.trackingNumber}
-                </p>
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] bg-bg px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                      Tracking number
+                    </span>
+                    <span className="block break-all font-mono text-[15px] font-semibold text-primary">
+                      {order.trackingNumber}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Copy tracking number"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
+                    onClick={async () => {
+                      if (await copyText(order.trackingNumber ?? "")) {
+                        toast("Tracking number copied", "success");
+                      }
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                </div>
               ) : null}
             </div>
           ) : null}
 
           {order.address ? (
-            <div className="rounded-card border border-card-border bg-surface p-5 text-sm shadow-card">
-              <p className="flex items-center gap-2 font-bold">
+            <div className="rounded-[24px] border border-card-border bg-surface p-6 text-sm">
+              <p className="flex items-center gap-2 text-base font-semibold">
                 <MapPin className="h-5 w-5 text-primary" />
                 Delivery address
               </p>
@@ -482,7 +502,7 @@ export default function OrderDetailPage() {
           ) : null}
 
           {isBuyer ? (
-            <div className="flex gap-3 rounded-card bg-tint p-4 text-sm">
+            <div className="flex gap-3 rounded-[20px] bg-tint p-5 text-sm">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div>
                 <p className="font-bold text-primary">Buyer protection</p>

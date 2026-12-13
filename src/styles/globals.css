@@ -63,6 +63,18 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  /* Slim, quiet scrollbar for side panels that scroll on their own. */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(38, 74, 46, 0.25) transparent;
+  }
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(38, 74, 46, 0.25);
+  }
   .animate-marquee {
     display: flex;
     width: max-content;

@@ -1,13 +1,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Trash2 } from "lucide-react";
+import { Briefcase, Home, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/loading";
+import { PageHeader } from "@/components/ui/page-header";
+import { Sheet } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 interface Address {
   id: string;
@@ -51,6 +56,7 @@ export default function AddressesPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [removeId, setRemoveId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const create = useMutation({
     mutationFn: () =>
@@ -61,6 +67,7 @@ export default function AddressesPage() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["addresses"] });
       setForm(emptyForm);
+      setFormOpen(false);
       toast("Address saved", "success");
     },
     onError: (e) =>
@@ -77,6 +84,7 @@ export default function AddressesPage() {
       void qc.invalidateQueries({ queryKey: ["addresses"] });
       setEditingId(null);
       setForm(emptyForm);
+      setFormOpen(false);
       toast("Address updated", "success");
     },
     onError: (e) =>
@@ -122,150 +130,201 @@ export default function AddressesPage() {
     });
   }
 
+  function openAdd() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFormOpen(true);
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
+  const saving = create.isPending || update.isPending;
+
   return (
-    <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold">Addresses</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Addresses"
+        subtitle="Where your orders are delivered."
+        action={
+          <Button size="sm" onClick={openAdd}>
+            <Plus className="h-4 w-4" />
+            Add address
+          </Button>
+        }
+      />
 
       {isLoading ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <ListSkeleton rows={2} />
       ) : addresses.length === 0 ? (
-        <p className="text-sm text-muted">No addresses yet. Add one below.</p>
+        <EmptyState
+          title="No addresses yet"
+          description="Add a delivery address so checkout is one tap."
+          icon={<MapPin className="h-6 w-6" />}
+          action={<Button onClick={openAdd}>Add address</Button>}
+        />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {addresses.map((a) => (
             <li
               key={a.id}
-              className="flex items-center justify-between gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card"
+              className={cn(
+                "flex flex-col rounded-[20px] border bg-surface p-5 transition-colors",
+                a.isDefault ? "border-primary" : "border-card-border",
+              )}
             >
-              <div className="min-w-0">
-                <p className="font-medium">
-                  {a.label || "Address"}
-                  {a.isDefault ? (
-                    <span className="ml-2 text-xs text-primary">Default</span>
-                  ) : null}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  {a.line1}
-                  {a.line2 ? `, ${a.line2}` : ""}
-                  <br />
-                  {a.city}, {a.emirate}
-                </p>
-                {!a.isDefault ? (
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+                  {/^work|office/i.test(a.label ?? "") ? (
+                    <Briefcase className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  ) : (
+                    <Home className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                    {a.label || "Address"}
+                    {a.isDefault ? (
+                      <span className="rounded-pill bg-primary px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-surface">
+                        Default
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {a.line1}
+                    {a.line2 ? `, ${a.line2}` : ""}
+                    <br />
+                    {a.city}, {a.emirate}
+                    {a.phone ? (
+                      <>
+                        <br />
+                        {a.phone}
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="-mr-2 -mt-1 flex shrink-0 items-center">
                   <button
                     type="button"
-                    className="mt-2 text-xs text-primary underline"
-                    onClick={() => setDefault.mutate(a.id)}
+                    aria-label={`Edit ${a.label || "address"}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
+                    onClick={() => {
+                      startEdit(a);
+                      setFormOpen(true);
+                    }}
                   >
-                    Set default
+                    <Pencil className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   </button>
-                ) : null}
+                  <button
+                    type="button"
+                    aria-label={`Delete ${a.label || "address"}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                    onClick={() => setRemoveId(a.id)}
+                  >
+                    <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  </button>
+                </div>
               </div>
-
-              <div className="flex shrink-0 items-center gap-1">
+              {!a.isDefault ? (
                 <button
                   type="button"
-                  aria-label={`Edit ${a.label || "address"}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent-soft"
-                  onClick={() => startEdit(a)}
+                  className="mt-4 self-start rounded-pill border border-card-border px-4 py-2 text-xs font-semibold text-primary transition-colors hover:border-primary"
+                  disabled={setDefault.isPending}
+                  onClick={() => setDefault.mutate(a.id)}
                 >
-                  <Pencil className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  Set as default
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Delete ${a.label || "address"}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-50 hover:text-red-600"
-                  onClick={() => setRemoveId(a.id)}
-                >
-                  <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                </button>
-              </div>
+              ) : null}
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              onClick={openAdd}
+              className="flex h-full min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#264a2e66] text-sm font-semibold text-primary transition-colors hover:bg-tint"
+            >
+              <Plus className="h-5 w-5" />
+              Add another address
+            </button>
+          </li>
         </ul>
       )}
 
-      <form
-        className="space-y-3 rounded-card border border-card-border bg-surface p-4 shadow-card"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (editingId) update.mutate();
-          else create.mutate();
-        }}
-      >
-        <h2 className="font-medium text-primary">
-          {editingId ? "Edit address" : "Add address"}
-        </h2>
-        <Input
-          placeholder="Label"
-          value={form.label}
-          onChange={(e) => setForm({ ...form, label: e.target.value })}
-        />
-        <Input
-          required
-          placeholder="Line 1"
-          value={form.line1}
-          onChange={(e) => setForm({ ...form, line1: e.target.value })}
-        />
-        <Input
-          placeholder="Line 2"
-          value={form.line2}
-          onChange={(e) => setForm({ ...form, line2: e.target.value })}
-        />
-        <div className="grid grid-cols-2 gap-3">
-          <Input
-            required
-            placeholder="City"
-            value={form.city}
-            onChange={(e) => setForm({ ...form, city: e.target.value })}
-          />
-          <Input
-            required
-            placeholder="Emirate"
-            value={form.emirate}
-            onChange={(e) => setForm({ ...form, emirate: e.target.value })}
-          />
-        </div>
-        <Input
-          placeholder="Phone"
-          value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-        />
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={form.isDefault}
-            onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
-          />
-          Set as default
-        </label>
-        <div className="flex gap-2">
+      <Sheet
+        open={formOpen}
+        onClose={closeForm}
+        title={editingId ? "Edit address" : "Add address"}
+        footer={
           <Button
             type="submit"
-            disabled={create.isPending || update.isPending}
-            className="flex-1"
+            form="address-form"
+            className="w-full"
+            disabled={saving}
           >
-            {editingId
-              ? update.isPending
-                ? "Saving…"
-                : "Update address"
-              : create.isPending
-                ? "Saving…"
-                : "Save address"}
+            {saving ? "Saving…" : editingId ? "Update address" : "Save address"}
           </Button>
-          {editingId ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setEditingId(null);
-                setForm(emptyForm);
-              }}
-            >
-              Cancel
-            </Button>
-          ) : null}
-        </div>
-      </form>
+        }
+      >
+        <form
+          id="address-form"
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (editingId) update.mutate();
+            else create.mutate();
+          }}
+        >
+          <Input
+            label="Label"
+            placeholder="Home, Work…"
+            value={form.label}
+            onChange={(e) => setForm({ ...form, label: e.target.value })}
+          />
+          <Input
+            required
+            label="Address line 1"
+            value={form.line1}
+            onChange={(e) => setForm({ ...form, line1: e.target.value })}
+          />
+          <Input
+            label="Address line 2"
+            value={form.line2}
+            onChange={(e) => setForm({ ...form, line2: e.target.value })}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              required
+              label="City"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+            />
+            <Input
+              required
+              label="Emirate"
+              value={form.emirate}
+              onChange={(e) => setForm({ ...form, emirate: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Phone"
+            type="tel"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+          <label className="flex min-h-[44px] items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[#264a2e]"
+              checked={form.isDefault}
+              onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
+            />
+            Use as my default address
+          </label>
+        </form>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(removeId)}

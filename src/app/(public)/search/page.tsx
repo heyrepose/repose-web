@@ -175,16 +175,16 @@ function SearchInner() {
   }
 
   return (
-    <div className="flex flex-col gap-2 md:gap-3">
-      <header className="flex min-h-[2rem] flex-wrap items-baseline gap-x-3">
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+    <div className="flex flex-col gap-3 md:gap-4">
+      <header className="flex min-h-[2rem] flex-wrap items-baseline gap-x-4 gap-y-1 pt-2 md:pt-4">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight md:text-[40px]">
           {qParam
             ? `Results for “${qParam}”`
             : filtersFromUrl.category
               ? categoryName(filtersFromUrl.category)
               : "Explore"}
         </h1>
-        <p className="text-sm text-muted" role="status">
+        <p className="text-sm text-muted md:text-[15px]" role="status">
           {typeof resultCount === "number" && !showInitialSkeleton
             ? `${resultCount} ${resultCount === 1 ? "piece" : "pieces"} available`
             : null}
@@ -201,10 +201,10 @@ function SearchInner() {
       <div className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <aside
           aria-label="Filters"
-          className="sticky top-[calc(var(--app-header-height,8rem)+1rem)] hidden max-h-[calc(100dvh-var(--app-header-height,8rem)-2rem)] overflow-y-auto rounded-card border border-card-border bg-surface px-4 py-2 lg:block"
+          className="thin-scrollbar sticky top-[calc(var(--app-header-height,8rem)+1rem)] hidden max-h-[calc(100dvh-var(--app-header-height,8rem)-2rem)] overflow-y-auto overscroll-contain rounded-[20px] border border-card-border bg-surface px-5 py-3 lg:block"
         >
-          <div className="flex min-h-[44px] items-center justify-between border-b border-card-border">
-            <h2 className="text-base font-bold">Filters</h2>
+          <div className="flex min-h-[48px] items-center justify-between border-b border-card-border">
+            <h2 className="text-lg font-semibold tracking-tight">Filters</h2>
             {activeFilterCount > 0 ? (
               <button
                 type="button"
@@ -229,7 +229,7 @@ function SearchInner() {
           className="flex min-w-0 scroll-mt-[var(--app-header-height,8rem)] flex-col gap-4"
         >
           {/* Stays under the header while scrolling through results. */}
-          <div className="sticky top-[var(--app-header-height,8rem)] z-20 -mx-4 flex items-center gap-2 border-b border-card-border bg-bg px-4 py-2 md:mx-0 md:px-0">
+          <div className="sticky top-[var(--app-header-height,8rem)] z-20 -mx-4 flex items-center gap-3 border-b border-card-border bg-bg px-4 py-3 md:mx-0 md:px-0">
             <Button
               type="button"
               variant="outline"
@@ -246,7 +246,7 @@ function SearchInner() {
                 </span>
               ) : null}
             </Button>
-            <h2 className="hidden text-base font-bold lg:block">
+            <h2 className="hidden text-lg font-semibold tracking-tight lg:block">
               {hasQueryContext ? "Matching pieces" : "All pieces"}
             </h2>
             {hasQueryContext && !noResults ? (
@@ -321,7 +321,7 @@ function SearchInner() {
               >
                 <ProductGrid
                   items={items}
-                  className="lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4"
+                  className="gap-x-4 gap-y-8 md:gap-x-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4"
                 />
               </div>
               <AutoLoad

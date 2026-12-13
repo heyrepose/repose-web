@@ -10,7 +10,7 @@ import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { OrderStatusChip } from "@/components/orders/order-status";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { useToast } from "@/components/ui/toast";
-import { formatAed } from "@/lib/utils";
+import { cn, formatAed } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -125,12 +125,30 @@ function ConfirmationInner() {
   const cancelled = data.status === "CANCELLED";
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 pt-2 md:pt-4">
       <CheckoutSteps current={pending ? 1 : cancelled ? 1 : 3} />
 
-      <div className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
-        <div className="flex flex-col items-center gap-3 bg-tint px-5 py-8 text-center">
-          <div className="flex h-20 w-20 animate-scale-in items-center justify-center rounded-full bg-primary text-surface ring-8 ring-accent-soft">
+      <div className="overflow-hidden rounded-[28px] border border-card-border bg-surface">
+        <div
+          className={cn(
+            "flex flex-col items-center gap-3 px-6 py-10 text-center md:py-12",
+            pending
+              ? "bg-[#fdf6e6]"
+              : cancelled
+                ? "bg-[#fbeeec]"
+                : "bg-tint",
+          )}
+        >
+          <div
+            className={cn(
+              "flex h-20 w-20 animate-scale-in items-center justify-center rounded-full text-surface ring-8 md:h-24 md:w-24",
+              pending
+                ? "bg-[#b7791f] ring-[#f6e3bd]"
+                : cancelled
+                  ? "bg-[#b4321f] ring-[#f6d5cf]"
+                  : "bg-primary ring-accent-soft",
+            )}
+          >
             {pending ? (
               <Spinner className="border-surface border-t-surface" />
             ) : cancelled ? (
@@ -139,14 +157,14 @@ function ConfirmationInner() {
               <Check className="h-10 w-10" strokeWidth={2.5} />
             )}
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+          <h1 className="mt-3 text-[28px] font-semibold leading-tight tracking-tight md:text-[36px]">
             {pending
               ? "Processing payment…"
               : cancelled
                 ? "Payment not completed"
                 : "Order confirmed"}
           </h1>
-          <p className="max-w-sm text-sm text-text">
+          <p className="max-w-md text-[15px] leading-relaxed text-text">
             {pending
               ? "We're confirming your payment with Stripe. This usually takes a few seconds — if you left the payment page early, you can try again below."
               : cancelled
@@ -155,7 +173,7 @@ function ConfirmationInner() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-4 p-6 md:p-8">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold">
               Order #{data.id.slice(0, 8).toUpperCase()}
@@ -167,7 +185,7 @@ function ConfirmationInner() {
             <ul className="flex flex-col gap-3 border-t border-card-border pt-4">
               {data.items.map((item, i) => (
                 <li key={i} className="flex items-center gap-3">
-                  <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                  <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[14px] bg-[#ebe6dc]">
                     {item.listing.mainImageUrl ? (
                       <Image
                         src={item.listing.mainImageUrl}
@@ -193,7 +211,7 @@ function ConfirmationInner() {
             <span className="text-sm font-bold">
               {pending || cancelled ? "Total" : "Total paid"}
             </span>
-            <span className="text-xl font-bold tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-primary tabular-nums">
               {formatAed(data.totalAed)}
             </span>
           </div>
@@ -217,16 +235,16 @@ function ConfirmationInner() {
       </div>
 
       {!pending && !cancelled ? (
-        <div className="rounded-card border border-card-border bg-surface p-5 shadow-card">
-          <h2 className="text-base font-bold">What happens next</h2>
-          <ol className="mt-3 flex flex-col gap-3">
+        <div className="rounded-[24px] border border-card-border bg-surface p-6 md:p-8">
+          <h2 className="text-lg font-semibold tracking-tight">What happens next</h2>
+          <ol className="mt-4 flex flex-col gap-4">
             {[
               "The seller ships your item and adds the tracking number.",
               "You receive it and check it matches the listing.",
               "You confirm receipt, and the seller gets paid.",
             ].map((text, i) => (
               <li key={text} className="flex items-start gap-3 text-sm">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-primary">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-surface">
                   {i + 1}
                 </span>
                 <span className="text-text">{text}</span>
@@ -236,7 +254,7 @@ function ConfirmationInner() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-3">
         {!cancelled ? (
           <Link href={`/orders/${data.id}`} className="w-full">
             <Button className="w-full">Track order</Button>

@@ -53,15 +53,15 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("flex flex-col gap-1", className)}>
+    <header className={cn("flex flex-col gap-1.5", className)}>
       {crumbs ? <Breadcrumbs items={crumbs} /> : null}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-text md:text-[36px]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-1 text-sm text-muted">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-muted md:text-[15px]">{subtitle}</p>
           ) : null}
         </div>
         {action}
