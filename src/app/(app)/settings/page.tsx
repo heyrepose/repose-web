@@ -66,15 +66,15 @@ export default function SettingsPage() {
   });
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-semibold">Settings</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings</h1>
         <p className="mt-1 text-sm text-muted">
           Signed in as {user?.fullName ?? user?.phone ?? user?.email ?? "you"}.
         </p>
       </header>
 
-      <nav className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card">
+      <nav className="overflow-hidden rounded-[16px] border border-card-border bg-surface">
         {items.map((item, i) => (
           <Link
             key={item.href}
@@ -91,8 +91,8 @@ export default function SettingsPage() {
         ))}
       </nav>
 
-      <section className="rounded-card border border-card-border bg-surface p-4 shadow-card">
-        <h2 className="text-sm font-semibold">Notification preferences</h2>
+      <section className="rounded-[16px] border border-card-border bg-surface p-4">
+        <h2 className="text-base font-semibold tracking-tight">Notification preferences</h2>
         <p className="mt-1 text-xs text-muted">
           Choose what reaches your inbox.
         </p>

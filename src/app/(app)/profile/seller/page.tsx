@@ -66,9 +66,9 @@ export default function SellerDashboardPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-semibold">Seller dashboard</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Seller dashboard</h1>
         <p className="mt-1 text-sm text-muted">
           Listings, sales, and wallet at a glance.
         </p>
@@ -83,7 +83,7 @@ export default function SellerDashboardPage() {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-card border border-card-border bg-surface p-4 shadow-card"
+            className="rounded-[16px] border border-card-border bg-surface p-4"
           >
             <p className="text-xs text-muted">{card.label}</p>
             <p className="mt-1 text-xl font-bold text-primary">{card.value}</p>
@@ -92,7 +92,7 @@ export default function SellerDashboardPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-card bg-primary px-5 py-5 text-surface shadow-card">
+        <div className="rounded-[20px] bg-primary px-5 py-5 text-surface">
           <p className="text-xs text-accent-soft">Available</p>
           <p className="mt-1 text-2xl font-bold">
             {formatAed(overview.balanceAed)}
@@ -101,14 +101,14 @@ export default function SellerDashboardPage() {
             Pending · {formatAed(overview.pendingAed)}
           </p>
         </div>
-        <div className="rounded-card border border-card-border bg-surface px-5 py-5 shadow-card">
+        <div className="rounded-[16px] border border-card-border bg-surface px-5 py-5">
           <p className="text-xs text-muted">Sales this month (net)</p>
           <p className="mt-1 text-2xl font-bold text-primary">
             {formatAed(overview.salesAedThisMonth)}
           </p>
           {!overview.onboardingComplete ? (
             <Link
-              href="/profile/wallet"
+              href="/profile?tab=wallet"
               className="mt-3 inline-block text-xs font-medium text-primary underline"
             >
               Complete payout setup
@@ -118,19 +118,19 @@ export default function SellerDashboardPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Link href="/profile/listings">
+        <Link href="/profile?tab=listings">
           <Button size="sm" variant="outline">
             <Package className="h-4 w-4" />
             My listings
           </Button>
         </Link>
-        <Link href="/orders?role=seller">
+        <Link href="/profile?tab=orders&role=seller">
           <Button size="sm" variant="outline">
             <ShoppingBag className="h-4 w-4" />
             Sales
           </Button>
         </Link>
-        <Link href="/profile/wallet">
+        <Link href="/profile?tab=wallet">
           <Button size="sm" variant="outline">
             <Wallet className="h-4 w-4" />
             Wallet
@@ -141,9 +141,9 @@ export default function SellerDashboardPage() {
       <section>
         <div className="mb-3 flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Sales · last 30 days</h2>
+          <h2 className="text-base font-semibold tracking-tight">Sales · last 30 days</h2>
         </div>
-        <div className="flex h-36 items-end gap-0.5 rounded-card border border-card-border bg-surface p-3 shadow-card">
+        <div className="flex h-36 items-end gap-0.5 rounded-[16px] border border-card-border bg-surface p-3">
           {salesOverTime.map((d) => {
             const h = (Number(d.amountAed) / maxSale) * 100;
             return (
@@ -162,7 +162,7 @@ export default function SellerDashboardPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Top listings</h2>
+        <h2 className="mb-3 text-base font-semibold tracking-tight">Top listings</h2>
         {topListings.length === 0 ? (
           <p className="text-sm text-muted">No listings yet.</p>
         ) : (
@@ -171,9 +171,9 @@ export default function SellerDashboardPage() {
               <li key={l.id}>
                 <Link
                   href={`/listing/${l.id}`}
-                  className="flex gap-3 rounded-card border border-card-border bg-surface p-3 shadow-card"
+                  className="flex gap-3 rounded-[16px] border border-card-border bg-surface p-3"
                 >
-                  <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-card bg-accent-soft">
+                  <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-[10px] bg-[#ebe6dc]">
                     {l.mainImageUrl ? (
                       <Image
                         src={l.mainImageUrl}
@@ -205,7 +205,7 @@ export default function SellerDashboardPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Recent sales</h2>
+        <h2 className="mb-3 text-base font-semibold tracking-tight">Recent sales</h2>
         {recentSales.length === 0 ? (
           <p className="text-sm text-muted">No sales yet.</p>
         ) : (
@@ -214,7 +214,7 @@ export default function SellerDashboardPage() {
               <li key={`${s.orderId}-${s.createdAt}`}>
                 <Link
                   href={`/orders/${s.orderId}`}
-                  className="flex items-center justify-between rounded-card border border-card-border bg-surface px-4 py-3 text-sm shadow-card"
+                  className="flex items-center justify-between rounded-[16px] border border-card-border bg-surface px-4 py-3 text-sm"
                 >
                   <div className="min-w-0">
                     <p className="line-clamp-1 font-medium">

@@ -71,7 +71,7 @@ export function TopAppBar() {
   });
 
   const iconLink =
-    "relative h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors hover:bg-tint";
+    "relative h-11 w-11 shrink-0 items-center justify-center rounded-full text-text transition-colors hover:bg-tint hover:text-primary";
 
   return (
     <>
@@ -81,7 +81,7 @@ export function TopAppBar() {
       </p>
 
       <header ref={headerRef} className="sticky top-0 z-40 w-full bg-bg font-sans">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2 md:py-3 lg:px-8">
           <Link
             href="/"
             aria-label="Repose home"
@@ -135,7 +135,7 @@ export function TopAppBar() {
                 >
                   <Bell className="h-5 w-5" strokeWidth={1.75} />
                   {unreadCount > 0 ? (
-                    <span className="absolute right-3 top-2.5 h-2 w-2 rounded-full bg-primary" />
+                    <span className="absolute right-2.5 top-2 h-2.5 w-2.5 rounded-full bg-[#c3dc63] ring-2 ring-bg" />
                   ) : null}
                 </Link>
                 <Link

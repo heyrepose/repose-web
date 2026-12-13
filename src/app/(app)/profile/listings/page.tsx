@@ -107,7 +107,7 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <PageHeader
         title="My listings"
         subtitle="Manage what's in your closet."
@@ -146,7 +146,7 @@ export default function MyListingsPage() {
         />
       ) : !(data ?? []).length ? (
         <EmptyState
-          className="rounded-card border border-card-border bg-surface"
+          className="rounded-[16px] border border-card-border bg-surface"
           title="Nothing here"
           description={
             status === "DRAFT"
@@ -165,7 +165,7 @@ export default function MyListingsPage() {
           {(data ?? []).map((item) => (
             <li
               key={item.id}
-              className="overflow-hidden rounded-card border border-card-border bg-surface shadow-card"
+              className="overflow-hidden rounded-[16px] border border-card-border bg-surface"
             >
               <div className="flex gap-4 p-4">
                 <Link
@@ -174,7 +174,7 @@ export default function MyListingsPage() {
                       ? continueHref(item)
                       : `/listing/${item.id}`
                   }
-                  className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-card bg-accent-soft sm:w-28"
+                  className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-[10px] bg-[#ebe6dc] sm:w-28"
                 >
                   {item.mainImageUrl ? (
                     <Image

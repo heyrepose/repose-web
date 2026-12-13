@@ -279,8 +279,8 @@ export function SearchBox({
         onSubmit={onSubmit}
         role="search"
         className={cn(
-          "flex items-center rounded-pill border bg-surface pl-4 pr-1 shadow-sm transition-shadow",
-          "border-card-border focus-within:border-primary focus-within:ring-2 focus-within:ring-accent-soft",
+          "flex items-center rounded-pill border bg-surface pl-4 pr-1 transition-[border-color,box-shadow]",
+          "border-card-border hover:border-[#c9c1b2] focus-within:border-primary focus-within:shadow-[0_0_0_4px_rgba(214,228,218,0.7)]",
           size === "lg" ? "h-[52px]" : "h-11",
         )}
       >

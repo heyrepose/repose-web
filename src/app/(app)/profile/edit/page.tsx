@@ -107,7 +107,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <PageHeader
         title="Edit profile"
         subtitle="This is how buyers and sellers see you."
@@ -118,7 +118,7 @@ export default function EditProfilePage() {
       />
       <form
         onSubmit={handleSubmit((v) => save.mutate(v))}
-        className="flex flex-col gap-5 rounded-card border border-card-border bg-surface p-5 shadow-card md:p-8"
+        className="flex flex-col gap-5 rounded-[16px] border border-card-border bg-surface p-5 md:p-8"
       >
         <div className="flex items-center gap-4">
           <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-accent-soft">

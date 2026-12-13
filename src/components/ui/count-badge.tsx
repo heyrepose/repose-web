@@ -12,7 +12,7 @@ export function CountBadge({
   return (
     <span
       className={cn(
-        "absolute -right-1 -top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-accent-soft px-1 text-[9px] font-bold text-primary shadow-sm",
+        "absolute -right-1 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-surface ring-2 ring-bg",
         className,
       )}
     >

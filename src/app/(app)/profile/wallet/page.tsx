@@ -81,10 +81,10 @@ export default function WalletPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Wallet</h1>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <h1 className="text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Wallet</h1>
 
-      <div className="rounded-card bg-primary px-5 py-8 text-surface shadow-card">
+      <div className="rounded-[20px] bg-primary px-5 py-8 text-surface">
         <p className="text-sm text-accent-soft">Available balance</p>
         <p className="mt-2 font-brand text-4xl">
           {formatAed(data?.balanceAed ?? "0")}
@@ -97,7 +97,7 @@ export default function WalletPage() {
       </div>
 
       {!data?.onboardingComplete ? (
-        <div className="rounded-card border border-card-border bg-surface p-4 shadow-card">
+        <div className="rounded-[16px] border border-card-border bg-surface p-4">
           <p className="text-sm font-semibold">Set up payouts</p>
           <p className="mt-1 text-sm text-muted">
             Connect Stripe to withdraw your earnings.
@@ -111,7 +111,7 @@ export default function WalletPage() {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-card border border-card-border bg-surface p-4 shadow-card">
+        <div className="flex flex-col gap-3 rounded-[16px] border border-card-border bg-surface p-4">
           <Input
             label="Withdraw amount (AED)"
             value={amount}
@@ -127,7 +127,7 @@ export default function WalletPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Activity</h2>
+        <h2 className="mb-3 text-base font-semibold tracking-tight">Activity</h2>
         {(data?.ledger ?? []).length === 0 ? (
           <EmptyState
             title="No transactions"
@@ -139,7 +139,7 @@ export default function WalletPage() {
             {data!.ledger.map((row, i) => (
               <li
                 key={i}
-                className="flex items-center justify-between rounded-card border border-card-border bg-surface px-4 py-3 text-sm shadow-card"
+                className="flex items-center justify-between rounded-[16px] border border-card-border bg-surface px-4 py-3 text-sm"
               >
                 <div>
                   <p className="font-medium">
