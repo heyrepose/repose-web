@@ -45,6 +45,7 @@ export function LoginView() {
   const [verifyPhone, setVerifyPhone] = useState<string | null>(null);
   const [sendingCode, setSendingCode] = useState(false);
   const isDev = process.env.NODE_ENV === "development";
+  const isDemo = isDev || process.env.DEMO_MODE === "true";
 
   const {
     register,
@@ -54,7 +55,7 @@ export function LoginView() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: isDev ? DEV_LOGIN_DEFAULTS : undefined,
+    defaultValues: isDemo ? DEV_LOGIN_DEFAULTS : undefined,
   });
 
   /** Texts a code and moves to the code screen. */
@@ -140,10 +141,17 @@ export function LoginView() {
         <GoogleSignInButton />
       </div>
 
-      {isDev ? (
+      {isDemo ? (
         <p className="mt-4 rounded-card bg-tint px-4 py-3 text-xs text-primary">
           Demo account filled in for you. Just press <strong>Log in</strong>.
         </p>
+      ) : null}
+      {isDemo ? (
+        <div className="mt-2 rounded-card bg-tint px-4 py-3 text-xs text-primary">
+          <p className="font-semibold">Test accounts (password: password123)</p>
+          <p>Buyers: khalid@repose.ae, sara@repose.ae</p>
+          <p>Sellers: amara@repose.ae, noura@repose.ae</p>
+        </div>
       ) : null}
 
       <form

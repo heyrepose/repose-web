@@ -373,6 +373,15 @@ function CheckoutInner() {
             </Button>
           ) : null}
 
+          {process.env.NODE_ENV === "development" ||
+          process.env.DEMO_MODE === "true" ? (
+            <div className="rounded-[16px] bg-tint p-4 text-xs leading-relaxed text-primary">
+              <p className="font-semibold">Test mode — no real money</p>
+              <p>On the payment page use card 4242 4242 4242 4242,</p>
+              <p>any future expiry, any CVC and any postcode.</p>
+            </div>
+          ) : null}
+
           <div className="flex gap-3 rounded-[16px] bg-tint p-4">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <p className="text-xs leading-relaxed text-text">

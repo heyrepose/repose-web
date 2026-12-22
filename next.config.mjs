@@ -105,6 +105,8 @@ const nextConfig = {
     SITE_URL: process.env.SITE_URL ?? "http://localhost:4001",
     // Public OAuth client id (not a secret). Blank = Google sign-in buttons are hidden.
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
+    // "true" on test deployments only: pre-fills demo login and shows the Stripe test card hint.
+    DEMO_MODE: process.env.DEMO_MODE ?? "",
   },
   // Proxy /api/v1/* → real API (used in Docker where INTERNAL_API_URL is set).
   // In non-Docker environments INTERNAL_API_URL is unset and this rewrite is a no-op.
