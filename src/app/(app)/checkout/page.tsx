@@ -7,7 +7,12 @@ import { Suspense, useEffect, useState } from "react";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
 import { useRequireAuth } from "@/lib/hooks";
 import { formatAed, cn } from "@/lib/utils";
-import { SandboxTestCards } from "@/components/checkout/sandbox-test-cards";
+import {
+  DEMO_SCENARIOS,
+  DemoScenarioPicker,
+  isDemoCheckout,
+  type DemoScenario,
+} from "@/components/checkout/demo-scenario-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -139,6 +144,8 @@ function CheckoutInner() {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingIdParam]);
+
+  const [scenario, setScenario] = useState<DemoScenario>(DEMO_SCENARIOS[0]);
 
   async function createOrder() {
     if (!addressId || !listing) return;
@@ -296,7 +303,7 @@ function CheckoutInner() {
                 )}
               </section>
 
-              <SandboxTestCards />
+              <DemoScenarioPicker value={scenario.id} onChange={setScenario} />
             </>
           ) : order ? (
             <div className="flex flex-col items-center gap-4 rounded-[24px] border border-card-border bg-surface px-5 py-14 text-center">
@@ -371,15 +378,6 @@ function CheckoutInner() {
               )}
               Continue to payment
             </Button>
-          ) : null}
-
-          {process.env.NODE_ENV === "development" ||
-          process.env.DEMO_MODE === "true" ? (
-            <div className="rounded-[16px] bg-tint p-4 text-xs leading-relaxed text-primary">
-              <p className="font-semibold">Test mode — no real money</p>
-              <p>On the payment page use card 4242 4242 4242 4242,</p>
-              <p>any future expiry, any CVC and any postcode.</p>
-            </div>
           ) : null}
 
           <div className="flex gap-3 rounded-[16px] bg-tint p-4">
