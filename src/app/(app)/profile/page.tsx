@@ -36,17 +36,71 @@ import { cn, formatAed } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
-import { PageLoader } from "@/components/ui/loading";
-import OrdersPage from "@/app/(app)/orders/page";
+import dynamic from "next/dynamic";
+import {
+  FormSkeleton,
+  PanelListSkeleton,
+  ProfileHubSkeleton,
+  SettingsRowsSkeleton,
+  DashboardSkeleton,
+  WalletSkeleton,
+  AddressCardsSkeleton,
+  ListingRowsSkeleton,
+  PanelHeaderSkeleton,
+} from "@/components/ui/page-skeletons";
+import { GridSkeleton } from "@/components/ui/loading";
 import { PanelHeader } from "@/components/profile/panel-header";
-import { ConversationList } from "@/components/chat/conversation-list";
-import { SavedView } from "@/components/profile/saved-view";
-import SettingsPage from "@/app/(app)/settings/page";
-import AddressesPage from "@/app/(app)/profile/addresses/page";
-import EditProfilePage from "@/app/(app)/profile/edit/page";
-import MyListingsPage from "@/app/(app)/profile/listings/page";
-import SellerDashboardPage from "@/app/(app)/profile/seller/page";
-import WalletPage from "@/app/(app)/profile/wallet/page";
+
+/**
+ * Each section loads only when it is opened, so /profile does not ship all of them up front.
+ * While a section loads it shows a placeholder shaped like that section.
+ */
+const OrdersPage = dynamic(() => import("@/app/(app)/orders/page"), {
+  loading: () => <PanelListSkeleton />,
+});
+const ConversationList = dynamic(
+  () => import("@/components/chat/conversation-list").then((m) => m.ConversationList),
+  { loading: () => <PanelListSkeleton rows={5} /> },
+);
+const SavedView = dynamic(
+  () => import("@/components/profile/saved-view").then((m) => m.SavedView),
+  {
+    loading: () => (
+      <div className="flex flex-col gap-6">
+        <PanelHeaderSkeleton />
+        <GridSkeleton items={6} />
+      </div>
+    ),
+  },
+);
+const SettingsPage = dynamic(() => import("@/app/(app)/settings/page"), {
+  loading: () => <SettingsRowsSkeleton />,
+});
+const AddressesPage = dynamic(() => import("@/app/(app)/profile/addresses/page"), {
+  loading: () => (
+    <div className="flex flex-col gap-6">
+      <PanelHeaderSkeleton action />
+      <AddressCardsSkeleton />
+    </div>
+  ),
+});
+const EditProfilePage = dynamic(() => import("@/app/(app)/profile/edit/page"), {
+  loading: () => <FormSkeleton fields={5} />,
+});
+const MyListingsPage = dynamic(() => import("@/app/(app)/profile/listings/page"), {
+  loading: () => (
+    <div className="flex flex-col gap-6">
+      <PanelHeaderSkeleton action />
+      <ListingRowsSkeleton />
+    </div>
+  ),
+});
+const SellerDashboardPage = dynamic(() => import("@/app/(app)/profile/seller/page"), {
+  loading: () => <DashboardSkeleton />,
+});
+const WalletPage = dynamic(() => import("@/app/(app)/profile/wallet/page"), {
+  loading: () => <WalletSkeleton />,
+});
 
 function MessagesPanel() {
   return (
@@ -316,7 +370,9 @@ function Overview({
   wallet,
   hasRating,
   ratingAvg,
+  onSelect,
 }: {
+  onSelect: (section: Section) => void;
   me?: Me;
   wallet?: WalletSummary;
   hasRating: boolean;
@@ -382,6 +438,12 @@ function Overview({
       {wallet ? (
         <Link
           href="/profile?tab=wallet"
+          onClick={(e) => {
+            const wallet = ALL_SECTIONS.find((x) => x.id === "wallet");
+            if (!wallet || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            onSelect(wallet);
+          }}
           className="group relative flex items-center justify-between gap-6 overflow-hidden rounded-[22px] bg-primary px-6 py-7 text-surface sm:px-8"
         >
           {/* Soft rings for depth */}
@@ -420,6 +482,11 @@ function Overview({
             <Link
               key={item.id}
               href={sectionHref(item)}
+              onClick={(e) => {
+                if (item.href || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                onSelect(item);
+              }}
               className="group flex items-center gap-4 rounded-[18px] bg-bg p-4 transition-colors hover:bg-accent-soft/70"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-primary transition-colors group-hover:bg-primary group-hover:text-surface">
@@ -505,7 +572,7 @@ function ProfileView() {
   });
 
   if (isLoading) {
-    return <PageLoader />;
+    return <ProfileHubSkeleton />;
   }
 
   // Orders and Sales share one page and differ only by the role parameter.
@@ -528,11 +595,11 @@ function ProfileView() {
       router.push(section.href);
       return;
     }
-    router.replace(
+    // Client-only URL update: no navigation, so no loading boundary and no scroll reset.
+    window.history.replaceState(
+      null,
+      "",
       `${pathname}${sectionHref(section).slice("/profile".length)}`,
-      {
-        scroll: false,
-      },
     );
   };
 
@@ -554,14 +621,15 @@ function ProfileView() {
         {/* ── Left: identity + menu ─────────────────────────────── */}
         <aside className="min-w-0 lg:pb-10">
           <div className="relative z-10 -mt-20 h-40 w-40 lg:-mt-32 lg:h-56 lg:w-56">
-            <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-bg shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[5px] ring-primary">
+            <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-bg shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[5px] ring-primary">
               {me?.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={me.avatarUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                <Image
+                    src={me.avatarUrl}
+                    alt=""
+                    fill
+                    sizes="224px"
+                    className="object-cover"
+                  />
               ) : (
                 <span className="text-5xl font-bold text-primary lg:text-7xl">
                   {initials}
@@ -660,6 +728,7 @@ function ProfileView() {
             <Panel />
           ) : (
             <Overview
+              onSelect={go}
               me={me}
               wallet={wallet}
               hasRating={hasRating}
@@ -699,7 +768,7 @@ function ProfileView() {
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<ProfileHubSkeleton />}>
       <ProfileView />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckoutSkeleton } from "@/components/ui/page-skeletons";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,7 +22,6 @@ import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { Check, Lock, MapPin, Plus, ShieldCheck } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { PageLoader } from "@/components/ui/loading";
 
 type OrderCreate = {
   orderId: string;
@@ -193,9 +193,7 @@ function CheckoutInner() {
   }
 
   if (loading) {
-    return (
-      <PageLoader />
-    );
+    return <CheckoutSkeleton />;
   }
 
   if (error && !listing && !order) {
@@ -457,9 +455,7 @@ function CheckoutInner() {
 export default function CheckoutPage() {
   return (
     <Suspense
-      fallback={
-        <PageLoader />
-      }
+      fallback={<CheckoutSkeleton />}
     >
       <CheckoutInner />
     </Suspense>

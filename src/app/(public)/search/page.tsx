@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import type { ProductCardItem } from "@repose/api-types";
@@ -26,7 +26,6 @@ import { cn } from "@/lib/utils";
 
 function SearchInner() {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   const qParam = searchParams.get("q")?.trim() ?? "";
   // empty browse → newest; keyword search → relevance unless user set sort
@@ -160,7 +159,7 @@ function SearchInner() {
       if (v) params.set(k, String(v));
     });
     const qs = params.toString();
-    router.push(qs ? `/search?${qs}` : "/search", { scroll: false });
+    window.history.pushState(null, "", qs ? `/search?${qs}` : "/search");
     // Someone far down the old results starts at the top of the new ones.
     const section = resultsRef.current;
     const header = parseFloat(

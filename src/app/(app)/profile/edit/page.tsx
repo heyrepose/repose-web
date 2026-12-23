@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "@/components/ui/image";
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera } from "lucide-react";
@@ -14,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { PanelHeader } from "@/components/profile/panel-header";
-import { PageLoader } from "@/components/ui/loading";
 
 const schema = z.object({
   fullName: z.string().min(2).max(80),
@@ -105,7 +106,7 @@ export default function EditProfilePage() {
   });
 
   if (isLoading) {
-    return <PageLoader />;
+    return <FormSkeleton fields={5} />;
   }
 
   return (
@@ -124,14 +125,15 @@ export default function EditProfilePage() {
           onClick={() => fileRef.current?.click()}
           className="group relative h-28 w-28 shrink-0 rounded-full"
         >
-          <span className="block h-full w-full overflow-hidden rounded-full bg-surface ring-4 ring-primary">
+          <span className="relative block h-full w-full overflow-hidden rounded-full bg-surface ring-4 ring-primary">
             {data?.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={data.avatarUrl}
-                alt=""
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              <Image
+                  src={data.avatarUrl}
+                  alt=""
+                  fill
+                  sizes="160px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
             ) : (
               <span className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary">
                 {data?.fullName?.slice(0, 1).toUpperCase()}

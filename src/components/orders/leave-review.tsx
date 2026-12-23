@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/ui/confetti";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Star } from "lucide-react";
@@ -32,7 +33,8 @@ export function LeaveReview({ orderId }: { orderId: string }) {
 
   if (done) {
     return (
-      <p className="rounded-card border border-card-border bg-tint p-4 text-sm text-primary">
+      <p className="animate-pop-in rounded-card border border-card-border bg-tint p-4 text-sm text-primary">
+        <Confetti pieces={18} />
         Review submitted — thank you.
       </p>
     );

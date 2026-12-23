@@ -40,7 +40,7 @@ export function BottomNav() {
                 )}
               >
                 <Icon
-                  className="h-5 w-5"
+                  className={cn("h-5 w-5", active && "animate-pop-in")}
                   strokeWidth={active ? 2.5 : 1.75}
                 />
                 {label}
@@ -79,7 +79,7 @@ export function BottomNav() {
                 )}
               >
                 <Icon
-                  className="h-5 w-5"
+                  className={cn("h-5 w-5", active && "animate-pop-in")}
                   strokeWidth={active ? 2.5 : 1.75}
                 />
                 {label}

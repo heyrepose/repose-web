@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -142,9 +143,12 @@ export default function PeoplePage() {
         <ul className="flex flex-col divide-y divide-card-border rounded-card border border-card-border bg-surface">
           {people.map((p) => (
             <li key={p.id} className="flex items-center gap-3 p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {p.avatarUrl ? <img src={p.avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : (
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-primary">
+              {p.avatarUrl ? (
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-accent-soft">
+                  <Image src={p.avatarUrl} alt="" fill sizes="44px" className="object-cover" />
+                </span>
+              ) : (
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-primary">
                   {p.fullName.slice(0, 2).toUpperCase()}
                 </span>
               )}

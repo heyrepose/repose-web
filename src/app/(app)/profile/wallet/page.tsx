@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -15,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
-import { PageLoader } from "@/components/ui/loading";
 import { PanelHeader } from "@/components/profile/panel-header";
 
 type Wallet = {
@@ -81,9 +81,7 @@ export default function WalletPage() {
   });
 
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <WalletSkeleton />;
   }
 
   return (

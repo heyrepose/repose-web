@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ListingCondition } from "@repose/api-types";
 import { CONDITION_BADGE } from "@repose/ui";
@@ -22,7 +23,6 @@ import {
   toListingPhotos,
   type ListingPhoto,
 } from "@/lib/listing-photos";
-import { PageLoader } from "@/components/ui/loading";
 
 const CONDITIONS = Object.keys(CONDITION_BADGE) as ListingCondition[];
 
@@ -129,9 +129,7 @@ export default function EditListingPage() {
   }
 
   if (isLoading || !listing) {
-    return (
-      <PageLoader />
-    );
+    return <FormSkeleton fields={5} />;
   }
 
   if (listing.status !== "ACTIVE" && listing.status !== "DRAFT") {

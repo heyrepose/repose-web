@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -10,7 +11,6 @@ import { z } from "zod";
 import { SellShell, SellTip } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageLoader } from "@/components/ui/loading";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
@@ -110,7 +110,7 @@ export default function SellDetailsPage() {
     }
   }
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <FormSkeleton fields={5} />;
 
   return (
     <SellShell

@@ -56,7 +56,7 @@ export function CategoryFilters({ slug }: { slug: string }) {
       if (v) params.set(k, v);
     });
     const qs = params.toString();
-    router.push(`/category/${slug}${qs ? `?${qs}` : ""}`);
+    router.push(`/category/${slug}${qs ? `?${qs}` : ""}`, { scroll: false });
   }
 
   const activeExtra = Object.entries(filtersFromUrl).filter(

@@ -1,5 +1,6 @@
 "use client";
 
+import { Confetti } from "@/components/ui/confetti";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -126,6 +127,7 @@ function ConfirmationInner() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      {!pending && !cancelled ? <Confetti onceKey={`order-${orderId}`} /> : null}
       <CheckoutSteps current={pending ? 1 : cancelled ? 1 : 3} />
 
       <div className="overflow-hidden rounded-[28px] border border-card-border bg-surface">

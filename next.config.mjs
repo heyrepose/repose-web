@@ -75,6 +75,10 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Import only the icons and hooks that are used.
+    optimizePackageImports: ["lucide-react", "@tanstack/react-query"],
+  },
   // Lets a verification build run beside a live `next dev` (which locks .next).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,

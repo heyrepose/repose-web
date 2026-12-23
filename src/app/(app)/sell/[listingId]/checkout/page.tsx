@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import {
 import { PublishSuccess } from "@/components/sell/publish-success";
 import { EarningsSummary, SellShell } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
-import { LoadError, PageLoader } from "@/components/ui/loading";
+import { LoadError } from "@/components/ui/loading";
 import { Spinner } from "@/components/ui/spinner";
 import { apiFetch, getErrorToastMessage } from "@/lib/api-client";
 import { earnings, useDraftListing } from "@/lib/sell";
@@ -124,7 +125,7 @@ export default function SellPublishPage() {
     }
   }
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <FormSkeleton fields={3} />;
   if (!listing) {
     return (
       <LoadError

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "@/components/ui/image";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetchWithMeta } from "@/lib/api-client";
 import { Spinner } from "@/components/ui/spinner";
@@ -99,14 +100,15 @@ export function SellerReviews({ userId }: { userId: string }) {
             className="rounded-card border border-card-border bg-surface p-4 shadow-card"
           >
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-xs font-semibold text-primary">
+              <div className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-xs font-semibold text-primary">
                 {r.reviewer.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={r.reviewer.avatarUrl}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  <Image
+                      src={r.reviewer.avatarUrl}
+                      alt=""
+                      fill
+                      sizes="32px"
+                      className="object-cover"
+                    />
                 ) : (
                   (r.reviewer.username ?? r.reviewer.fullName).slice(0, 1)
                 )}

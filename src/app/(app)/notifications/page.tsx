@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationRowsSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
@@ -18,7 +19,7 @@ import { LoadMore } from "@/components/ui/load-more";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import { ListSkeleton, LoadError } from "@/components/ui/loading";
+import { LoadError } from "@/components/ui/loading";
 
 type NotificationItem = {
   id: string;
@@ -112,7 +113,7 @@ export default function NotificationsPage() {
       </header>
 
       {isLoading ? (
-        <ListSkeleton />
+        <NotificationRowsSkeleton />
       ) : error ? (
         <LoadError
           message="Could not load notifications."
@@ -125,7 +126,7 @@ export default function NotificationsPage() {
           icon={<Bell className="h-6 w-6" />}
         />
       ) : (
-        <ul className="overflow-hidden rounded-[16px] border border-card-border bg-surface">
+        <ul className="stagger overflow-hidden rounded-[16px] border border-card-border bg-surface">
                 {items.map((n) => {
                   const unread = !(n.isRead || n.readAt);
                   const href = hrefFor(n);

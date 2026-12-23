@@ -1,5 +1,6 @@
 "use client";
 
+import { ConversationRowsSkeleton } from "@/components/ui/page-skeletons";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { MessageCircle, Search } from "lucide-react";
@@ -7,7 +8,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/chat/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ListSkeleton, LoadError } from "@/components/ui/loading";
+import { LoadError } from "@/components/ui/loading";
 import { inboxTime, useConversations, type Conversation } from "@/lib/chat";
 import { useAuth } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -99,9 +100,7 @@ export function ConversationList({
 
       <div className={cn(!embedded && "min-h-0 flex-1 overflow-y-auto")}>
         {isLoading ? (
-          <div className="p-3">
-            <ListSkeleton />
-          </div>
+          <ConversationRowsSkeleton />
         ) : error ? (
           <div className="p-3">
             <LoadError
@@ -125,7 +124,7 @@ export function ConversationList({
             No conversations match.
           </p>
         ) : (
-          <ul>
+          <ul className="stagger">
             {rows.map((c) => (
               <li key={c.id}>
                 <Row

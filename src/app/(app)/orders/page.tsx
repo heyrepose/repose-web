@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderRowsSkeleton, PanelHeaderSkeleton } from "@/components/ui/page-skeletons";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useEffect, useState, Suspense } from "react";
@@ -17,7 +18,7 @@ import { LoadMore } from "@/components/ui/load-more";
 import { formatAed, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ListSkeleton, LoadError, PageLoader } from "@/components/ui/loading";
+import { LoadError } from "@/components/ui/loading";
 
 type OrderSummary = {
   id: string;
@@ -74,7 +75,10 @@ export default function OrdersPage() {
   return (
     <Suspense
       fallback={
-        <PageLoader />
+        <div className="flex flex-col gap-6">
+          <PanelHeaderSkeleton />
+          <OrderRowsSkeleton />
+        </div>
       }
     >
       <OrdersInner />
@@ -145,7 +149,7 @@ function OrdersInner() {
       </div>
 
       {isLoading ? (
-        <ListSkeleton />
+        <OrderRowsSkeleton />
       ) : error ? (
         <LoadError
           message="Could not load orders."
@@ -174,7 +178,7 @@ function OrdersInner() {
           }
         />
       ) : (
-        <ul className="overflow-hidden rounded-[16px] border border-card-border">
+        <ul className="stagger overflow-hidden rounded-[16px] border border-card-border">
           {data.map((o) => {
             const thumb =
               o.mainImageUrl ?? o.items?.[0]?.listing.mainImageUrl ?? null;

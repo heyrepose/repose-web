@@ -1,5 +1,6 @@
 "use client";
 
+import { CartSkeleton } from "@/components/ui/page-skeletons";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Heart, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { useState } from "react";
-import { PageLoader } from "@/components/ui/loading";
 
 export default function CartPage() {
   const { data: cart, isLoading, error } = useCart();
@@ -47,9 +47,7 @@ export default function CartPage() {
   });
 
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <CartSkeleton />;
   }
 
   if (error) {

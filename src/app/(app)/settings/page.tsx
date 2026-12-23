@@ -131,7 +131,7 @@ export default function SettingsPage() {
         <p className="mt-1 text-sm text-muted">
           Choose what reaches your inbox.
         </p>
-        <ul className="mt-2 divide-y divide-card-border">
+        <ul className="stagger mt-2 divide-y divide-card-border">
           {(
             [
               ["notifyOrderUpdates", "Order updates", "Payments, shipping and delivery"],

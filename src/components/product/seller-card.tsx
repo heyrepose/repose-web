@@ -1,3 +1,4 @@
+import Image from "@/components/ui/image";
 import Link from "next/link";
 
 type Props = {
@@ -22,12 +23,13 @@ export function SellerCard({ seller }: Props) {
       <div className="flex items-center gap-3 min-w-0">
         <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full bg-accent-soft">
           {seller.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={seller.avatarUrl}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <Image
+                src={seller.avatarUrl}
+                alt=""
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-sm font-semibold text-primary">
               {seller.username.slice(0, 1).toUpperCase()}

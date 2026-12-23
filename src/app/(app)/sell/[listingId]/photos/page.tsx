@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -15,7 +16,6 @@ import {
   toListingPhotos,
   type ListingPhoto,
 } from "@/lib/listing-photos";
-import { PageLoader } from "@/components/ui/loading";
 
 type ListingDetail = {
   images: Array<{ url: string; sortOrder: number }>;
@@ -70,7 +70,11 @@ export default function SellPhotosPage() {
 
   if (isLoading) {
     return (
-      <PageLoader />
+      <div role="status" aria-label="Loading photos" className="grid grid-cols-3 gap-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="aspect-[4/5] rounded-[12px]" />
+        ))}
+      </div>
     );
   }
 

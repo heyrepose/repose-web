@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -12,7 +13,6 @@ import { CONDITION_BADGE } from "@repose/ui";
 import { CONDITION_DESCRIPTION } from "@/components/product/condition-badge";
 import { EarningsSummary, SellShell } from "@/components/sell/sell-shell";
 import { Button } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/loading";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { apiFetch } from "@/lib/api-client";
@@ -90,7 +90,7 @@ export default function SellConditionPricePage() {
     }
   }
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <FormSkeleton fields={4} />;
 
   return (
     <SellShell

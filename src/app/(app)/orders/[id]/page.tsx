@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderDetailSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "@/components/ui/image";
 import Link from "next/link";
@@ -25,7 +26,6 @@ import {
   formatDateTime,
   orderStatusLabel,
 } from "@/components/orders/order-status";
-import { PageLoader } from "@/components/ui/loading";
 
 type OrderDetail = {
   id: string;
@@ -196,9 +196,7 @@ export default function OrderDetailPage() {
   }, [order]);
 
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <OrderDetailSkeleton />;
   }
 
   if (error || !order) {

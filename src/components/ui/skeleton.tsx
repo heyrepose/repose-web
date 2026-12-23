@@ -4,7 +4,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-card bg-tint",
+        "skeleton-shimmer rounded-card",
         className,
       )}
     />

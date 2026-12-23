@@ -4,6 +4,7 @@ import { Check, Share2 } from "lucide-react";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Confetti } from "@/components/ui/confetti";
 import { useToast } from "@/components/ui/toast";
 import type { DraftListing } from "@/lib/sell";
 import { shareLink } from "@/lib/share";
@@ -32,6 +33,7 @@ export function PublishSuccess({
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-6 text-center animate-scale-in">
+      <Confetti onceKey={`published-${listing.id}`} />
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-primary">
         <Check className="h-8 w-8" strokeWidth={2.5} />
       </div>

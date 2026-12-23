@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressCardsSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Home, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -9,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ListSkeleton } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/page-header";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -158,7 +158,7 @@ export default function AddressesPage() {
       />
 
       {isLoading ? (
-        <ListSkeleton rows={2} />
+        <AddressCardsSkeleton />
       ) : addresses.length === 0 ? (
         <EmptyState
           title="No addresses yet"

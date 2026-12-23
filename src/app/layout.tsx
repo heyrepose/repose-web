@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+import { Suspense } from "react";
+import { RouteProgress } from "@/components/layout/route-progress";
 import { AppShell } from "@/components/layout/app-shell";
 import { aileron, sarina } from "@/lib/fonts";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
@@ -35,6 +37,9 @@ export default function RootLayout({
     <html lang="en" className={`${aileron.variable} ${sarina.variable}`}>
       <body className={aileron.className}>
         <Providers>
+          <Suspense fallback={null}>
+            <RouteProgress />
+          </Suspense>
           <AppShell>{children}</AppShell>
         </Providers>
       </body>

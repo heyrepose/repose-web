@@ -65,7 +65,10 @@ export function ProductCard({ item, onSave, saved, className }: Props) {
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <Link href={`/listing/${item.id}`} className="flex flex-1 flex-col">
+      <Link
+        href={`/listing/${item.id}`}
+        className="flex flex-1 flex-col transition-transform duration-150 active:scale-[0.985]"
+      >
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-[#ebe6dc] md:rounded-[14px]">
           {item.mainImageUrl ? (
             <Image

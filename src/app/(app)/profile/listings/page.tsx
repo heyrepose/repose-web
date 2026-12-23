@@ -1,5 +1,6 @@
 "use client";
 
+import { ListingRowsSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "@/components/ui/image";
 import Link from "next/link";
@@ -28,7 +29,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { PanelHeader } from "@/components/profile/panel-header";
 import { Segmented } from "@/components/ui/segmented";
-import { ListSkeleton, LoadError } from "@/components/ui/loading";
+import { LoadError } from "@/components/ui/loading";
 
 type InventoryItem = ProductCardItem & {
   status?: string;
@@ -148,7 +149,7 @@ export default function MyListingsPage() {
       />
 
       {isLoading ? (
-        <ListSkeleton rows={3} />
+        <ListingRowsSkeleton rows={3} />
       ) : error ? (
         <LoadError
           message="Could not load listings."

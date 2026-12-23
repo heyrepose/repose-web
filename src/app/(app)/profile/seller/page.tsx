@@ -1,6 +1,8 @@
 "use client";
 
+import { DashboardSkeleton } from "@/components/ui/page-skeletons";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import Image from "@/components/ui/image";
 import Link from "next/link";
 import {
@@ -13,8 +15,23 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { formatAed, cn } from "@/lib/utils";
-import { PageLoader } from "@/components/ui/loading";
 import { PanelHeader } from "@/components/profile/panel-header";
+import { ClosetChecklist } from "@/components/profile/closet-checklist";
+import { LevelBadge } from "@/components/profile/level-badge";
+import { Confetti } from "@/components/ui/confetti";
+import { CountUp } from "@/components/ui/count-up";
+import { useToast } from "@/components/ui/toast";
+import { levelIndex, nextLevelHint, sellerLevel } from "@/lib/seller-level";
+
+type Me = {
+  avatarUrl?: string | null;
+  bio?: string | null;
+  ratingAvg?: number | string;
+  ratingCount?: number;
+  itemsSoldCount?: number;
+};
+
+const LEVEL_KEY = "repose:seller-level";
 
 type Dashboard = {
   overview: {
@@ -51,10 +68,34 @@ export default function SellerDashboardPage() {
     queryFn: () => apiFetch<Dashboard>("/seller/dashboard"),
   });
 
+  const { data: me } = useQuery({
+    queryKey: ["users", "me"],
+    queryFn: () => apiFetch<Me>("/users/me"),
+  });
+  const { toast } = useToast();
+
+  const sold = data?.overview.soldCount ?? me?.itemsSoldCount ?? 0;
+  const ratingAvg = me?.ratingAvg != null ? Number(me.ratingAvg) : null;
+  const level = sellerLevel({ itemsSold: sold, ratingAvg, ratingCount: me?.ratingCount });
+  const [levelUp, setLevelUp] = useState(false);
+
+  // Tell the seller when they reach a new level (remembered per browser).
+  useEffect(() => {
+    if (!data || !me) return;
+    try {
+      const before = localStorage.getItem(LEVEL_KEY);
+      if (before && levelIndex(level.key) > levelIndex(before as never)) {
+        setLevelUp(true);
+        toast(`You are now a ${level.label.toLowerCase()}!`, "success");
+      }
+      localStorage.setItem(LEVEL_KEY, level.key);
+    } catch {
+      /* storage unavailable: skip the celebration */
+    }
+  }, [data, me, level.key, level.label, toast]);
+
   if (isLoading) {
-    return (
-      <PageLoader />
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error || !data) {
@@ -68,14 +109,23 @@ export default function SellerDashboardPage() {
   );
 
   const stats = [
-    { label: "Active", value: String(overview.activeCount), icon: Package },
-    { label: "Drafts", value: String(overview.draftCount), icon: FileText },
-    { label: "Sold", value: String(overview.soldCount), icon: ShoppingBag },
-    { label: "Views", value: String(overview.totalViews), icon: Eye },
+    { label: "Active", value: overview.activeCount, icon: Package },
+    { label: "Drafts", value: overview.draftCount, icon: FileText },
+    { label: "Sold", value: overview.soldCount, icon: ShoppingBag },
+    { label: "Views", value: overview.totalViews, icon: Eye },
+  ];
+  const hint = nextLevelHint({ itemsSold: sold, ratingAvg, ratingCount: me?.ratingCount });
+  const steps = [
+    { key: "photo", label: "Add a profile photo", done: Boolean(me?.avatarUrl), href: "/profile?tab=edit" },
+    { key: "bio", label: "Write a short bio", done: Boolean(me?.bio?.trim()), href: "/profile?tab=edit" },
+    { key: "list", label: "List your first item", done: overview.activeCount + overview.soldCount > 0, href: "/sell" },
+    { key: "payout", label: "Set up payouts", done: overview.onboardingComplete, href: "/profile?tab=wallet" },
+    { key: "sale", label: "Make your first sale", done: overview.soldCount > 0, href: "/sell" },
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    <div className="stagger mx-auto flex w-full max-w-3xl flex-col gap-8">
+      {levelUp ? <Confetti /> : null}
       <PanelHeader
         eyebrow="Selling"
         title="Seller dashboard"
@@ -91,6 +141,23 @@ export default function SellerDashboardPage() {
         }
       />
 
+      <div className="flex flex-wrap items-center gap-3">
+        <LevelBadge itemsSold={sold} ratingAvg={ratingAvg} ratingCount={me?.ratingCount} />
+        {hint ? (
+          <p className="text-sm text-muted">
+            {hint.salesLeft > 0
+              ? `${hint.salesLeft} more ${hint.salesLeft === 1 ? "sale" : "sales"} to ${hint.next.label.toLowerCase()}`
+              : hint.needsReviews
+                ? `Good reviews will make you a ${hint.next.label.toLowerCase()}`
+                : `Almost a ${hint.next.label.toLowerCase()}`}
+          </p>
+        ) : (
+          <p className="text-sm text-muted">You have reached the top level. Thank you!</p>
+        )}
+      </div>
+
+      <ClosetChecklist steps={steps} />
+
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((card) => (
           <div
@@ -102,7 +169,7 @@ export default function SellerDashboardPage() {
             </span>
             <div>
               <dd className="text-3xl font-semibold tracking-tight text-primary">
-                {card.value}
+                <CountUp value={card.value} />
               </dd>
               <dt className="mt-0.5 text-xs text-muted sm:text-sm">
                 {card.label}

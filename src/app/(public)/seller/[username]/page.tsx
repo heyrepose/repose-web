@@ -5,6 +5,7 @@ import type { ProductCardItem } from "@repose/api-types";
 import { PagedGrid } from "@/components/product/paged-grid";
 import { SellerReviews } from "@/components/reviews/seller-reviews";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { LevelBadge } from "@/components/profile/level-badge";
 import { SellerActions } from "@/components/profile/seller-actions";
 import { serverFetch, serverFetchWithMeta } from "@/lib/api-client";
 
@@ -92,12 +93,13 @@ export default async function SellerPage({
         {/* Avatar straddles the banner's bottom edge, on the left */}
         <div className="relative z-10 -mt-20 flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-bg shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-[5px] ring-primary md:-mt-32 md:h-56 md:w-56">
           {seller.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={seller.avatarUrl}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <Image
+                src={seller.avatarUrl}
+                alt=""
+                fill
+                sizes="224px"
+                className="object-cover"
+              />
           ) : (
             <span className="text-3xl font-bold text-primary">{initials}</span>
           )}
@@ -109,6 +111,12 @@ export default async function SellerPage({
               {displayName}
             </h1>
             <p className="mt-1 text-base text-muted">@{seller.username}</p>
+            <LevelBadge
+              className="mt-2"
+              itemsSold={seller.itemsSoldCount ?? 0}
+              ratingAvg={ratingAvg}
+              ratingCount={seller.ratingCount ?? reviewCount}
+            />
 
             <p className="mt-2 text-sm">
               {hasRating ? (

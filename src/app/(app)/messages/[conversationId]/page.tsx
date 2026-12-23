@@ -1,5 +1,6 @@
 "use client";
 
+import { ThreadSkeleton } from "@/components/ui/page-skeletons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -298,9 +299,7 @@ function Thread({ conversationId }: { conversationId: string }) {
           aria-label="Messages"
         >
           {thread.isLoading ? (
-            <div className="flex justify-center py-8">
-              <Spinner />
-            </div>
+            <ThreadSkeleton />
           ) : thread.error ? (
             <LoadError
               message="Could not load this conversation."
