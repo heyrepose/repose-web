@@ -8,15 +8,22 @@ import { apiFetch } from "@/lib/api-client";
 import { copyText } from "@/lib/copy-text";
 import { useRequireAuth } from "@/lib/hooks";
 import { useToast } from "@/components/ui/toast";
+import {
+  FollowButton,
+  ProfileSafetyMenu,
+  useRelationship,
+} from "@/components/profile/seller-social";
 
 /** Contact + share row under the seller's bio. */
 export function SellerActions({
   sellerId,
   username,
   contactListingId,
+  displayName,
 }: {
   sellerId: string;
   username: string;
+  displayName?: string;
   /** A chat opens about a listing, so the button needs one of theirs. */
   contactListingId: string | null;
 }) {
@@ -24,6 +31,8 @@ export function SellerActions({
   const router = useRouter();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const rel = useRelationship(sellerId);
+  const blockedEitherWay = Boolean(rel.data?.isBlocked || rel.data?.hasBlockedYou);
 
   const contact = useMutation({
     mutationFn: () =>
@@ -53,8 +62,10 @@ export function SellerActions({
   }
 
   return (
+    <div className="flex flex-col gap-3">
+    <FollowButton userId={sellerId} />
     <div className="flex items-center gap-3">
-      {contactListingId ? (
+      {contactListingId && !blockedEitherWay ? (
         <button
           type="button"
           disabled={contact.isPending}
@@ -75,6 +86,8 @@ export function SellerActions({
       >
         {copied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
       </button>
+      <ProfileSafetyMenu userId={sellerId} name={displayName ?? `@${username}`} />
+    </div>
     </div>
   );
 }

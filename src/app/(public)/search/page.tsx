@@ -11,6 +11,7 @@ import { Discovery } from "@/components/explore/discovery";
 import { ProductGrid } from "@/components/product/product-grid";
 import { FilterChips } from "@/components/filters/filter-chips";
 import { FilterSections } from "@/components/filters/filter-sections";
+import { SaveSearchButton } from "@/components/filters/save-search-button";
 import { NoResults } from "@/components/filters/no-results";
 import { SearchBox } from "@/components/search/search-box";
 import {
@@ -257,6 +258,9 @@ function SearchInner() {
               >
                 Clear all
               </button>
+            ) : null}
+            {hasQueryContext && !noResults ? (
+              <SaveSearchButton q={qParam} filters={filtersFromUrl} />
             ) : null}
             <div
               className={cn(

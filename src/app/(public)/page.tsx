@@ -7,6 +7,8 @@ import {
   ShopByCategory,
   type HomeCategoryCard,
 } from "@/components/home/shop-by-category";
+import { FollowingFeed } from "@/components/home/following-feed";
+import { RecentlyViewedRail } from "@/components/product/recently-viewed-rail";
 import { NewArrivals } from "@/components/home/new-arrivals";
 import { ClosetWorthBanner } from "@/components/home/closet-worth-banner";
 import { CuratedTrustSection } from "@/components/home/curated-trust-section";
@@ -100,6 +102,8 @@ export default async function HomePage() {
       {/* Full-bleed past the shell's max-width and gutters, like the hero */}
       <div className="relative left-1/2 -ml-[50vw] mt-10 flex w-screen flex-col gap-10 px-4 pb-8 sm:px-5 md:mt-10 md:gap-12 md:pb-10 lg:px-6">
         <Reveal><ShopByCategory categories={categories} /></Reveal>
+        <FollowingFeed />
+        <RecentlyViewedRail title="Pick up where you left off" limit={5} className="" />
         <Reveal><NewArrivals items={arrivals.items} totalCount={arrivals.totalCount} /></Reveal>
         <Reveal><ClosetWorthBanner /></Reveal>
         <Reveal><CuratedTrustSection menListingCount={menListingCount} /></Reveal>

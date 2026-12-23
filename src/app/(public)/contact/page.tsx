@@ -4,6 +4,7 @@ import {
   ContentPage,
   ContentSection,
 } from "@/components/content/content-page";
+import { ContactForm } from "@/components/content/contact-form";
 import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function ContactPage() {
           <Link href="/help" className="font-medium text-primary">
             Help
           </Link>
-          . For anything else, email us at{" "}
+          . For anything else, use the form below or email us at{" "}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className="font-bold text-primary underline-offset-4 hover:underline"
@@ -33,6 +34,9 @@ export default function ContactPage() {
         </p>
       }
     >
+      <ContentSection title="Send us a message">
+        <ContactForm />
+      </ContentSection>
       <ContentSection title="What to include">
         <ul>
           <li>For an order, the order number shown on its page.</li>

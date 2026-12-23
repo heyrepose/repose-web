@@ -35,3 +35,6 @@ Thumbs.db
 *.pem
 
 .next-build/
+
+test-results/
+playwright-report/

@@ -96,3 +96,22 @@ export function searchParamsFor(
   }
   return params;
 }
+
+/** Body for POST /users/me/saved-searches, or null when there is nothing to save. */
+export function savedSearchBody(
+  q: string | undefined,
+  filters: FilterState,
+): Record<string, unknown> | null {
+  const body: Record<string, unknown> = {};
+  if (q?.trim()) body.q = q.trim();
+  if (filters.category) body.category = filters.category;
+  for (const key of ["condition", "brand", "size"] as const) {
+    const values = splitList(filters[key]);
+    if (values.length) body[key] = values;
+  }
+  if (filters.minPrice !== undefined && filters.minPrice !== "")
+    body.minPrice = Number(filters.minPrice);
+  if (filters.maxPrice !== undefined && filters.maxPrice !== "")
+    body.maxPrice = Number(filters.maxPrice);
+  return Object.keys(body).length ? body : null;
+}

@@ -25,22 +25,29 @@ function toGridItems(items: RecentViewItem[]): ProductCardItem[] {
 export function RecentlyViewedRail({
   excludeId,
   title = "Recently viewed",
+  limit,
+  className = "mt-10",
 }: {
   excludeId?: string;
   title?: string;
+  /** Show only the newest few. */
+  limit?: number;
+  className?: string;
 }) {
   const [items, setItems] = useState<RecentViewItem[]>([]);
 
   useEffect(() => {
     setItems(
-      getRecentlyViewed().filter((i) => (excludeId ? i.id !== excludeId : true)),
+      getRecentlyViewed()
+        .filter((i) => (excludeId ? i.id !== excludeId : true))
+        .slice(0, limit),
     );
-  }, [excludeId]);
+  }, [excludeId, limit]);
 
   if (!items.length) return null;
 
   return (
-    <section className="mt-10">
+    <section className={className}>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Button

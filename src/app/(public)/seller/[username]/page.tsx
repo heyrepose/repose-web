@@ -18,6 +18,7 @@ type SellerProfile = {
   ratingCount?: number;
   reviewCount?: number;
   itemsSoldCount?: number;
+  followerCount?: number;
 };
 
 export async function generateMetadata({
@@ -130,10 +131,11 @@ export default async function SellerPage({
           </div>
 
           <div className="flex flex-col gap-4">
-            <dl className="grid grid-cols-2 divide-x divide-card-border rounded-[20px] border border-card-border bg-surface">
+            <dl className="grid grid-cols-3 divide-x divide-card-border rounded-[20px] border border-card-border bg-surface">
               {[
                 { label: "Sales", value: seller.itemsSoldCount ?? 0 },
                 { label: "Active", value: activeCount },
+                { label: "Followers", value: seller.followerCount ?? 0 },
               ].map((stat) => (
                 <div key={stat.label} className="py-4 text-center">
                   <dd className="text-2xl font-bold text-primary">
@@ -147,6 +149,7 @@ export default async function SellerPage({
             <SellerActions
               sellerId={seller.id}
               username={seller.username}
+              displayName={displayName}
               contactListingId={listings.data?.[0]?.id ?? null}
             />
           </div>

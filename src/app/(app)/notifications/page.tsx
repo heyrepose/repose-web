@@ -5,6 +5,7 @@ import {
   Bell,
   MessageCircle,
   Package,
+  Search,
   ShoppingBag,
   Tag,
   type LucideIcon,
@@ -36,6 +37,7 @@ function iconFor(n: NotificationItem): LucideIcon {
   if (typeof d.conversationId === "string") return MessageCircle;
   if (typeof d.orderId === "string") return Package;
   if (d.route === "my-listings") return Tag;
+  if (d.route === "search") return Search;
   if (typeof d.listingId === "string") return ShoppingBag;
   return Bell;
 }
@@ -73,6 +75,12 @@ export default function NotificationsPage() {
   function hrefFor(n: NotificationItem): string | null {
     const d = n.data ?? {};
     if (d.route === "my-listings") return "/profile/listings";
+    if (
+      d.route === "search" &&
+      typeof d.searchPath === "string" &&
+      d.searchPath.startsWith("/search")
+    )
+      return d.searchPath;
     if (typeof d.orderId === "string") return `/orders/${d.orderId}`;
     if (typeof d.conversationId === "string")
       return `/messages/${d.conversationId}`;

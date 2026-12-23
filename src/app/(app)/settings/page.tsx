@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronRight, Bell, Shield, User, Wallet } from "lucide-react";
+import { ChevronRight, Bell, Shield, User, Users, Wallet } from "lucide-react";
 import { apiFetch, signOut } from "@/lib/api-client";
 import { useAuth } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,12 @@ const items = [
     label: "Wallet & payouts",
     hint: "Earnings and withdrawals",
     icon: Wallet,
+  },
+  {
+    href: "/settings/people",
+    label: "Following & saved searches",
+    hint: "Sellers you follow, blocked people and search alerts",
+    icon: Users,
   },
   {
     href: "/settings/security",

@@ -2,7 +2,7 @@
   "name": "repose-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Repose marketplace web — Next.js App Router",
+  "description": "Repose marketplace web \u2014 Next.js App Router",
   "packageManager": "pnpm@9.12.0",
   "engines": {
     "node": ">=20"
@@ -12,7 +12,9 @@
     "build": "next build",
     "start": "next start -p 4001",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "pnpm": {
     "overrides": {
@@ -43,6 +45,7 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49",
     "@types/node": "^20.16.10",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -51,6 +54,7 @@
     "eslint-config-next": "15.5.29",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "vitest": "^2"
   }
 }

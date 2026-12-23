@@ -7,6 +7,7 @@ import { TrendingRail } from "@/components/product/recommendation-rails";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { apiFetchWithMeta } from "@/lib/api-client";
+import { SaveSearchButton } from "@/components/filters/save-search-button";
 import { filterChips, searchParamsFor, type FilterState } from "@/lib/filters";
 
 type Props = {
@@ -88,9 +89,12 @@ export function NoResults({
               : "No listings match these filters."
           }
           action={
-            <Button variant="outline" onClick={clearAll}>
-              Clear all
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="outline" onClick={clearAll}>
+                Clear all
+              </Button>
+              <SaveSearchButton q={q} filters={filters} variant="primary" />
+            </div>
           }
         />
         {useful.length ? (
